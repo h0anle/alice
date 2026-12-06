@@ -204,30 +204,23 @@
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
-            <!-- Nút bấm chính OK kèm huy hiệu nhắc màu (dùng thẻ <a> để iOS Universal Link & Android Intent mở thẳng app Google Calendar) -->
+            <!-- Nút bấm chính OK (dùng thẻ <a> để iOS Universal Link & Android Intent mở thẳng app Google Calendar) -->
             <div class="space-y-2 pt-0.5">
                 <a id="submitBtn" href="https://calendar.google.com/calendar/render"
-                    class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none">
-                    <div class="flex items-center gap-2 text-base">
-                        <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                    <!-- Huy hiệu nhắc nhở màu sắc ngay trên nút bấm -->
-                    <span id="colorBadgeOnBtn" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-amber-900">
-                        <span id="colorDotOnBtn" class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-600"></span>
-                        <span id="colorTextOnBtn">Nhớ chọn màu Vàng (Banana)</span>
-                    </span>
+                    class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none">
+                    <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
                 </a>
 
-                <!-- Xem trước tiêu đề & Hướng dẫn nhỏ ngay dưới nút Lưu -->
+                <!-- Xem trước tiêu đề & ghi chú mặc định lịch Alice -->
                 <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center space-y-0.5">
                     <p class="text-xs text-slate-600">
                         Tiêu đề: <strong id="previewTitle" class="text-slate-900">🍼 Sữa: 120 ml</strong> <span id="previewDuration" class="text-slate-400">(30 phút)</span>
                     </p>
                     <p class="text-[11px] leading-snug text-slate-500">
-                        🎨 <strong>Màu quy định:</strong> <span class="text-amber-600 font-bold">Vàng</span> (Sữa) / <span class="text-pink-600 font-bold">Hồng</span> (Cân nặng) / <span class="text-amber-900 font-bold">Nâu</span> (Đi ngoài) — chọn đúng màu trong Google Calendar trước khi bấm <strong>Lưu</strong>.
+                        🌸 Mặc định dùng <span class="text-pink-600 font-semibold">màu Hồng</span> của lịch Alice (có thể đổi màu tùy chọn khi lưu).
                     </p>
                 </div>
             </div>
@@ -266,7 +259,7 @@
             <div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900 border border-amber-200 space-y-1">
                 <p><strong>💡 Lưu ý khi lưu trên Google Calendar:</strong></p>
                 <p>1. Kiểm tra mục lịch đang chọn là <strong>Alice</strong>.</p>
-                <p>2. Chạm vào phần chọn màu của sự kiện và chọn đúng màu quy định: <strong>Vàng</strong> (Sữa), <strong>Hồng</strong> (Cân nặng), hoặc <strong>Nâu</strong> (Đi ngoài).</p>
+                <p>2. Mặc định sự kiện sẽ dùng màu <strong>Hồng</strong> của lịch Alice (bạn có thể đổi màu khác tùy ý nếu muốn).</p>
             </div>
             <button type="button" id="gotItBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">
                 Đã hiểu
@@ -279,7 +272,7 @@
         const ALICE_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
         const STORAGE_KEY = 'alice_care_history_v2';
 
-        // Cấu hình giao diện & quy tắc cho từng chế độ
+        // Cấu hình giao diện cho từng chế độ
         const TAB_CONFIG = {
             milk: {
                 icon: '🍼',
@@ -289,12 +282,9 @@
                 cardBorder: 'border-amber-200',
                 nowBtnColor: 'text-amber-600',
                 btnClass: 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-200/80',
-                badgeTextClass: 'text-amber-900',
-                dotClass: 'bg-yellow-400 border-yellow-600',
-                colorReminder: 'Nhớ chọn màu Vàng (Banana)',
                 notePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
                 durationText: '(30 phút)',
-                badgeLabel: 'Màu Vàng',
+                badgeLabel: 'Uống sữa',
                 badgeBg: 'bg-amber-100 text-amber-900'
             },
             weight: {
@@ -305,12 +295,9 @@
                 cardBorder: 'border-pink-200',
                 nowBtnColor: 'text-pink-600',
                 btnClass: 'bg-pink-500 hover:bg-pink-600 text-white shadow-pink-200/80',
-                badgeTextClass: 'text-pink-900',
-                dotClass: 'bg-pink-400 border-pink-600',
-                colorReminder: 'Nhớ chọn màu Hồng (Flamingo)',
                 notePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
                 durationText: '(Cả ngày)',
-                badgeLabel: 'Màu Hồng',
+                badgeLabel: 'Cân nặng',
                 badgeBg: 'bg-pink-100 text-pink-900'
             },
             poop: {
@@ -321,12 +308,9 @@
                 cardBorder: 'border-amber-800/25',
                 nowBtnColor: 'text-amber-800',
                 btnClass: 'bg-amber-900 hover:bg-amber-950 text-white shadow-stone-300',
-                badgeTextClass: 'text-amber-950',
-                dotClass: 'bg-amber-800 border-amber-950',
-                colorReminder: 'Nhớ chọn màu Nâu (Cocoa / Graphite)',
                 notePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
                 durationText: '(15 phút)',
-                badgeLabel: 'Màu Nâu',
+                badgeLabel: 'Đi ngoài',
                 badgeBg: 'bg-amber-900/15 text-amber-950'
             }
         };
@@ -356,9 +340,6 @@
         const entryNotesInput = document.getElementById('entryNotes');
 
         const submitBtn = document.getElementById('submitBtn');
-        const colorBadgeOnBtn = document.getElementById('colorBadgeOnBtn');
-        const colorDotOnBtn = document.getElementById('colorDotOnBtn');
-        const colorTextOnBtn = document.getElementById('colorTextOnBtn');
         const previewTitle = document.getElementById('previewTitle');
         const previewDuration = document.getElementById('previewDuration');
 
@@ -501,11 +482,8 @@
                 dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
             }
 
-            // Cập nhật nút OK và huy hiệu nhắc màu
-            submitBtn.className = `w-full py-3 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none`;
-            colorBadgeOnBtn.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 ${cfg.badgeTextClass}`;
-            colorDotOnBtn.className = `w-2.5 h-2.5 rounded-full border ${cfg.dotClass}`;
-            colorTextOnBtn.textContent = cfg.colorReminder;
+            // Cập nhật nút OK
+            submitBtn.className = `w-full py-3.5 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none`;
             entryNotesInput.placeholder = cfg.notePlaceholder;
 
             if (!hasManuallyEditedDateTime) {
