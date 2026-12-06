@@ -68,7 +68,7 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice 🌸</h1>
-                    <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
+                    <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 1 day - 5kg520g</p>
                 </div>
             </div>
             <!-- Nút cài đặt tự động & hướng dẫn -->
@@ -320,9 +320,12 @@
     <script>
         // ID lịch Google Calendar của Alice
         const ALICE_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
+        const ALICE_BIRTH_DATE = '2026-09-05';
+        const DEFAULT_LATEST_WEIGHT_KG = 5.52;
         const STORAGE_KEY = 'alice_care_history_v2';
         const GAS_URL_KEY = 'alice_gas_url_v1';
         const GAS_PIN_KEY = 'alice_family_pin_v1';
+        const LATEST_WEIGHT_KEY = 'alice_latest_weight_kg_v1';
 
         // Cấu hình giao diện cho từng chế độ
         const TAB_CONFIG = {
@@ -494,12 +497,64 @@
             }, 4000);
         }
 
+        function formatAliceAge(birthDateStr = ALICE_BIRTH_DATE) {
+            const [by, bm, bd] = birthDateStr.split('-').map(Number);
+            const now = new Date();
+            let years = now.getFullYear() - by;
+            let months = (now.getMonth() + 1) - bm;
+            let days = now.getDate() - bd;
+
+            if (days < 0) {
+                const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+                days += prevMonthDays;
+                months -= 1;
+            }
+            if (months < 0) {
+                months += 12;
+                years -= 1;
+            }
+            if (years < 0) return '0 days';
+
+            const parts = [];
+            if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+            if (months > 0) parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
+            if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+            return parts.join(' ');
+        }
+
+        function formatWeightKgG(kg) {
+            const num = parseFloat(kg);
+            if (!Number.isFinite(num) || num <= 0) return '';
+            const totalGrams = Math.round(num * 1000);
+            const wholeKg = Math.floor(totalGrams / 1000);
+            const grams = totalGrams % 1000;
+            if (grams === 0) return `${wholeKg}kg`;
+            return `${wholeKg}kg${String(grams).padStart(3, '0')}g`;
+        }
+
+        function getLatestWeightKg() {
+            const saved = parseFloat(localStorage.getItem(LATEST_WEIGHT_KEY));
+            return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_LATEST_WEIGHT_KG;
+        }
+
+        function setLatestWeightKg(kg) {
+            const num = parseFloat(kg);
+            if (Number.isFinite(num) && num > 0) {
+                localStorage.setItem(LATEST_WEIGHT_KEY, String(num));
+                updateHeaderSubtitle();
+            }
+        }
+
+        function updateHeaderSubtitle() {
+            const ageText = formatAliceAge();
+            const weightText = formatWeightKgG(getLatestWeightKg());
+            headerSubtitle.textContent = weightText ? `${ageText} - ${weightText}` : ageText;
+        }
+
         function syncModeUI() {
             const enabled = isAutoSyncEnabled();
             autoSyncDot.classList.toggle('hidden', !enabled);
-            headerSubtitle.textContent = enabled
-                ? 'Tự động lưu vào lịch Alice & tô màu'
-                : 'Ghi nhanh vào lịch Alice';
+            updateHeaderSubtitle();
             historyTitle.textContent = enabled
                 ? 'Vừa ghi gần đây (trên lịch Alice)'
                 : 'Vừa ghi gần đây (trên máy này)';
@@ -755,9 +810,14 @@
                 const q = new URLSearchParams({ action: 'recent', limit: '8', pin: getGasPin() });
                 const resp = await fetch(`${url}?${q.toString()}`);
                 const data = await resp.json();
-                if (data && data.ok && Array.isArray(data.items)) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data.items));
-                    renderHistory(data.items);
+                if (data && data.ok) {
+                    if (data.latestWeightKg) {
+                        setLatestWeightKg(data.latestWeightKg);
+                    }
+                    if (Array.isArray(data.items)) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(data.items));
+                        renderHistory(data.items);
+                    }
                 }
             } catch (e) {
                 console.warn('Không tải được lịch sử từ Google Calendar:', e);
@@ -876,6 +936,9 @@
                 updateSubmitLink();
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
+                if (currentTab === 'weight') {
+                    setLatestWeightKg(babyWeightInput.value);
+                }
                 saveToHistory({
                     mode: currentTab,
                     title: getFormattedTitle(),
@@ -930,6 +993,12 @@
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
 
+                if (res.latestWeightKg) {
+                    setLatestWeightKg(res.latestWeightKg);
+                } else if (currentTab === 'weight') {
+                    setLatestWeightKg(babyWeightInput.value);
+                }
+
                 if (Array.isArray(res.items)) {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(res.items));
                     renderHistory(res.items);
@@ -954,9 +1023,10 @@
             }
         });
 
-        // Khi mở lại ứng dụng từ màn hình chính sau > 1 phút, tự cập nhật lại giờ mặc định
+        // Khi mở lại ứng dụng từ màn hình chính sau > 1 phút, tự cập nhật lại giờ mặc định & số ngày tuổi
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
+                updateHeaderSubtitle();
                 if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
                     setDefaultDateTimeForTab(currentTab);
                     updatePreview();

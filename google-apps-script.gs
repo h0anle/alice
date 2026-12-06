@@ -67,6 +67,35 @@ function getRecentEvents_(cal, limit) {
   return list.slice(0, limit || 8);
 }
 
+function getLatestWeightKg_(cal) {
+  var now = new Date();
+  var from = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000);
+  var to = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  var events = cal.getEvents(from, to);
+  var bestMs = -1;
+  var bestKg = null;
+
+  for (var i = 0; i < events.length; i++) {
+    var title = (events[i].getTitle() || '').trim();
+    var mKgG = title.match(/(\d+)\s*kg\s*(\d+)/i);
+    var mDec = title.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
+    var kg = null;
+    if (mKgG) {
+      kg = parseFloat(mKgG[1] + '.' + mKgG[2]);
+    } else if (mDec) {
+      kg = parseFloat(mDec[1].replace(',', '.'));
+    }
+    if (kg && !isNaN(kg)) {
+      var ms = events[i].getStartTime().getTime();
+      if (ms >= bestMs) {
+        bestMs = ms;
+        bestKg = kg;
+      }
+    }
+  }
+  return bestKg;
+}
+
 function doGet(e) {
   try {
     var params = (e && e.parameter) || {};
@@ -78,10 +107,14 @@ function doGet(e) {
       return jsonResponse_({ ok: false, error: 'Không tìm thấy lịch Alice.' });
     }
     if (params.action === 'ping') {
-      return jsonResponse_({ ok: true, calendar: cal.getName() });
+      return jsonResponse_({ ok: true, calendar: cal.getName(), latestWeightKg: getLatestWeightKg_(cal) });
     }
     var limit = Math.min(20, Math.max(1, parseInt(params.limit || '8', 10) || 8));
-    return jsonResponse_({ ok: true, items: getRecentEvents_(cal, limit) });
+    return jsonResponse_({
+      ok: true,
+      items: getRecentEvents_(cal, limit),
+      latestWeightKg: getLatestWeightKg_(cal)
+    });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
   }
@@ -129,7 +162,8 @@ function doPost(e) {
       ok: true,
       id: ev.getId(),
       title: ev.getTitle(),
-      items: getRecentEvents_(cal, 8)
+      items: getRecentEvents_(cal, 8),
+      latestWeightKg: getLatestWeightKg_(cal)
     });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
