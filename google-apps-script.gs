@@ -20,6 +20,34 @@ const FAMILY_PIN = '2026'; // <-- Đổi thành mã PIN bí mật của gia đì
 const LEGACY_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
 
 const HEADERS = ['id', 'mode', 'date', 'time', 'amount', 'unit', 'category', 'title', 'notes', 'createdAt'];
+const CACHE_KEY = 'alice_entries_snapshot_v1';
+const CACHE_TTL_SEC = 15;
+
+function getCachedSnapshot_() {
+  try {
+    var raw = CacheService.getScriptCache().get(CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function setCachedSnapshot_(snapshot) {
+  try {
+    var json = JSON.stringify(snapshot);
+    if (json && json.length < 90000) {
+      CacheService.getScriptCache().put(CACHE_KEY, json, CACHE_TTL_SEC);
+    }
+  } catch (err) {
+    // Bỏ qua nếu vượt giới hạn cache hoặc không khả dụng
+  }
+}
+
+function clearCachedSnapshot_() {
+  try {
+    CacheService.getScriptCache().remove(CACHE_KEY);
+  } catch (err) {}
+}
 
 function jsonResponse_(obj) {
   return ContentService
@@ -162,26 +190,40 @@ function doGet(e) {
     if (!verifyPin_(params.pin)) {
       return jsonResponse_({ ok: false, error: 'Sai mã PIN gia đình.' });
     }
-    var ctx = getEntriesSheet_();
-    var tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
-    var parsed = readAllEntries_(ctx.sheet, tz);
+    var snapshot = getCachedSnapshot_();
+    var tz;
+    if (!snapshot) {
+      var ctx = getEntriesSheet_();
+      tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+      var parsed = readAllEntries_(ctx.sheet, tz);
+      snapshot = {
+        items: parsed.items,
+        latestWeightKg: parsed.latestWeightKg,
+        sheetName: ctx.ss.getName(),
+        sheetUrl: ctx.ss.getUrl(),
+        tz: tz
+      };
+      setCachedSnapshot_(snapshot);
+    } else {
+      tz = snapshot.tz || 'Europe/Paris';
+    }
 
     if (params.action === 'ping') {
       return jsonResponse_({
         ok: true,
-        sheetName: ctx.ss.getName(),
-        sheetUrl: ctx.ss.getUrl(),
-        count: parsed.items.length,
-        latestWeightKg: parsed.latestWeightKg
+        sheetName: snapshot.sheetName,
+        sheetUrl: snapshot.sheetUrl,
+        count: snapshot.items.length,
+        latestWeightKg: snapshot.latestWeightKg
       });
     }
 
-    var filtered = filterByDays_(parsed.items, params.days || 'all', tz);
+    var filtered = filterByDays_(snapshot.items, params.days || 'all', tz);
     return jsonResponse_({
       ok: true,
       items: filtered,
-      latestWeightKg: parsed.latestWeightKg,
-      sheetUrl: ctx.ss.getUrl(),
+      latestWeightKg: snapshot.latestWeightKg,
+      sheetUrl: snapshot.sheetUrl,
       serverTime: new Date().toISOString()
     });
   } catch (err) {
@@ -216,12 +258,20 @@ function doPost(e) {
         for (var i = 0; i < ids.length; i++) {
           if (String(ids[i][0] || '').trim() === targetId) {
             ctx.sheet.deleteRow(i + 2);
+            SpreadsheetApp.flush();
             deleted = true;
             break;
           }
         }
       }
       var afterDel = readAllEntries_(ctx.sheet, tz);
+      setCachedSnapshot_({
+        items: afterDel.items,
+        latestWeightKg: afterDel.latestWeightKg,
+        sheetName: ctx.ss.getName(),
+        sheetUrl: ctx.ss.getUrl(),
+        tz: tz
+      });
       return jsonResponse_({
         ok: true,
         deletedId: targetId,
@@ -253,8 +303,16 @@ function doPost(e) {
     var rowRange = ctx.sheet.getRange(nextRow, 1, 1, HEADERS.length);
     ctx.sheet.getRange(nextRow, 3, 1, 2).setNumberFormat('@');
     rowRange.setValues([[id, mode, dateStr, timeStr, amount, unit, category, title, notes, createdAt]]);
+    SpreadsheetApp.flush();
 
     var afterAdd = readAllEntries_(ctx.sheet, tz);
+    setCachedSnapshot_({
+      items: afterAdd.items,
+      latestWeightKg: afterAdd.latestWeightKg,
+      sheetName: ctx.ss.getName(),
+      sheetUrl: ctx.ss.getUrl(),
+      tz: tz
+    });
     return jsonResponse_({
       ok: true,
       item: {
@@ -356,6 +414,7 @@ function migrateFromCalendar() {
     ctx.sheet.getRange(startRow, 1, newRows.length, HEADERS.length).setValues(newRows);
   }
 
+  clearCachedSnapshot_();
   Logger.log('Đã đồng bộ ' + newRows.length + ' sự kiện từ Calendar sang Sheet: ' + ctx.ss.getUrl());
   return { imported: newRows.length, sheetUrl: ctx.ss.getUrl() };
 }

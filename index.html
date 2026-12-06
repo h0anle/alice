@@ -71,16 +71,12 @@
                     <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5kg520g</p>
                 </div>
             </div>
-            <!-- Nút cài đặt & hướng dẫn -->
+            <!-- Nút cài đặt -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" id="settingsBtn" aria-label="Cài đặt đồng bộ & chế độ ăn"
                     class="relative w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-base shadow-sm flex items-center justify-center active:scale-95 transition">
                     <span>⚙️</span>
                     <span id="autoSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
-                </button>
-                <button type="button" id="helpBtn" aria-label="Hướng dẫn sử dụng"
-                    class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-sm flex items-center justify-center active:scale-95 transition">
-                    ?
                 </button>
             </div>
         </header>
@@ -298,17 +294,21 @@
                 <h2 id="historyTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Vừa ghi gần đây
                 </h2>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-2">
                     <select id="historyDaysSelect" aria-label="Số ngày hiển thị"
-                        class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        class="h-9 bg-white border border-slate-200 rounded-xl px-2.5 text-xs font-bold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
                         <option value="2" selected>2 ngày</option>
                         <option value="7">7 ngày</option>
                         <option value="14">14 ngày</option>
                         <option value="30">30 ngày</option>
                     </select>
-                    <button type="button" id="refreshHistoryBtn"
-                        class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition">
-                        ↻
+                    <button type="button" id="refreshHistoryBtn" aria-label="Làm mới dữ liệu" title="Làm mới dữ liệu"
+                        class="h-9 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
+                        <svg id="refreshHistoryIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                            <polyline points="21 3 21 9 15 9" />
+                        </svg>
+                        <span>Làm mới</span>
                     </button>
                 </div>
             </div>
@@ -330,9 +330,12 @@
                     <button type="button" data-range="90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
                     <button type="button" data-range="all" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
                 </div>
-                <button type="button" id="dashRefreshBtn" aria-label="Làm mới dữ liệu tổng quan"
-                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 active:scale-95 transition">
-                    ↻
+                <button type="button" id="dashRefreshBtn" aria-label="Làm mới dữ liệu tổng quan" title="Làm mới dữ liệu"
+                    class="shrink-0 h-9 w-10 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center active:scale-95 transition">
+                    <svg id="dashRefreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                        <polyline points="21 3 21 9 15 9" />
+                    </svg>
                 </button>
             </div>
 
@@ -505,29 +508,6 @@
         </div>
     </div>
 
-    <!-- Modal hướng dẫn -->
-    <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Hướng dẫn sử dụng</h3>
-                <button type="button" id="closeHelpBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
-            </div>
-            <div class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                <p><strong>Android (Chrome):</strong> Bấm nút <strong>⋮</strong> góc trên phải → <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</p>
-                <p><strong>iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ</strong> (ô vuông mũi tên lên) → <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</p>
-            </div>
-            <div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900 border border-amber-200 space-y-1">
-                <p><strong>💡 Đồng bộ 2 vợ chồng &amp; Tổng quan:</strong></p>
-                <p>1. Kết nối Google Sheet trong mục <strong>⚙️</strong> để mọi dữ liệu ăn uống, cân nặng, đi ngoài tự động lưu lên Google Drive và đồng bộ 2 chiều giữa 2 máy.</p>
-                <p>2. Mở tab <strong>📊 Tổng quan</strong> để xem biểu đồ lượng sữa, cân nặng đối chiếu chuẩn <strong>WHO bé gái</strong> và tốc độ tăng cân.</p>
-                <p>3. Khi bé bắt đầu ăn dặm, bật công tắc <strong>🥣 Ăn dặm</strong> trong mục <strong>⚙️</strong>.</p>
-            </div>
-            <button type="button" id="gotItBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">
-                Đã hiểu
-            </button>
-        </div>
-    </div>
-
     <script>
         const ALICE_BIRTH_DATE = '2026-09-04';
         const DEFAULT_LATEST_WEIGHT_KG = 5.52;
@@ -688,11 +668,13 @@
         const historySection = document.getElementById('historySection');
         const historyDaysSelect = document.getElementById('historyDaysSelect');
         const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
+        const refreshHistoryIcon = document.getElementById('refreshHistoryIcon');
         const historyList = document.getElementById('historyList');
 
         // Dashboard DOM
         const dashRangeButtons = document.querySelectorAll('.dash-range-btn');
         const dashRefreshBtn = document.getElementById('dashRefreshBtn');
+        const dashRefreshIcon = document.getElementById('dashRefreshIcon');
         const dashKpiMl = document.getElementById('dashKpiMl');
         const dashKpiMlSub = document.getElementById('dashKpiMlSub');
         const dashKpiFeeds = document.getElementById('dashKpiFeeds');
@@ -724,11 +706,6 @@
         const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
         const clearSettingsBtn = document.getElementById('clearSettingsBtn');
 
-        const helpModal = document.getElementById('helpModal');
-        const helpBtn = document.getElementById('helpBtn');
-        const closeHelpBtn = document.getElementById('closeHelpBtn');
-        const gotItBtn = document.getElementById('gotItBtn');
-
         // App State
         let currentTab = 'milk';
         let selectedPoopStatus = 'Bình thường';
@@ -738,6 +715,12 @@
         let lastSubmitAt = 0;
         let isSubmitting = false;
         let isRefreshing = false;
+        let activeFetchController = null;
+        let syncVersion = 0;
+        let lastResumeSyncAt = 0;
+        const AUTO_SYNC_INTERVAL_MS = 15000;
+        const FETCH_TIMEOUT_MS = 12000;
+        const WRITE_TIMEOUT_MS = 20000;
         let toastTimer = null;
         let pendingDeleteId = null;
         let dashRange = '30';
@@ -1250,19 +1233,40 @@
         }
 
         // --- 2-Way Fetch & Sync ---
-        async function fetchEntries(showFeedback = false) {
+        function entriesSignature(list) {
+            if (!Array.isArray(list) || list.length === 0) return '0';
+            return `${list.length}|${list.map(e => `${e.id}:${e.date}:${e.time || ''}:${e.amount ?? ''}:${e.title || ''}:${e.notes || ''}`).join(';')}`;
+        }
+
+        async function fetchEntries(showFeedback = false, options = {}) {
+            const { force = false, silent = false } = options;
             const url = getGasUrl();
             if (!url) {
                 renderHistory();
                 if (currentTab === 'dashboard') renderDashboard();
                 return;
             }
-            if (isRefreshing) return;
+            if (isSubmitting && !force) return;
+            if (isRefreshing) {
+                if (!force) return;
+                if (activeFetchController) {
+                    activeFetchController.abort();
+                }
+            }
+
+            const controller = new AbortController();
+            activeFetchController = controller;
+            const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+            const reqVersion = syncVersion;
+            const prevSig = entriesSignature(allEntries);
+
             isRefreshing = true;
-            refreshHistoryBtn.disabled = true;
-            dashRefreshBtn.disabled = true;
-            refreshHistoryBtn.textContent = '⏳';
-            dashRefreshBtn.textContent = '⏳';
+            if (!silent) {
+                refreshHistoryIcon.classList.add('animate-spin');
+                dashRefreshIcon.classList.add('animate-spin');
+                refreshHistoryBtn.classList.add('opacity-75');
+                dashRefreshBtn.classList.add('opacity-75');
+            }
 
             try {
                 const q = new URLSearchParams({
@@ -1271,34 +1275,54 @@
                     pin: getGasPin(),
                     _t: String(Date.now())
                 });
-                const resp = await fetch(`${url}?${q.toString()}`, { cache: 'no-store' });
+                const resp = await fetch(`${url}?${q.toString()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
                 const data = await resp.json();
                 if (!data || !data.ok) {
                     throw new Error((data && data.error) || 'Không tải được dữ liệu từ Google Sheet.');
                 }
+                if (reqVersion !== syncVersion) {
+                    return;
+                }
                 if (data.sheetUrl) {
                     localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
                 }
-                saveCachedEntries(data.items || []);
+                const nextItems = data.items || [];
+                const changed = entriesSignature(nextItems) !== prevSig;
                 if (data.latestWeightKg) {
                     setLatestWeightKg(data.latestWeightKg);
                 }
-                syncModeUI();
-                renderHistory();
-                if (currentTab === 'dashboard') renderDashboard();
+                if (changed || !silent) {
+                    saveCachedEntries(nextItems);
+                    syncModeUI();
+                    renderHistory();
+                    if (currentTab === 'dashboard') renderDashboard();
+                } else {
+                    updateLastEntryBanner();
+                }
                 if (showFeedback) {
-                    showToast(`Đã đồng bộ ${(data.items || []).length} ghi chép từ Google Sheet.`, 'success');
+                    showToast(`Đã đồng bộ ${nextItems.length} ghi chép từ Google Sheet.`, 'success');
                 }
             } catch (err) {
-                if (showFeedback) {
-                    showToast(`Lỗi làm mới: ${err.message || err}`);
+                if (showFeedback && activeFetchController === controller) {
+                    if (err && err.name === 'AbortError') {
+                        showToast('Kết nối quá lâu (12s), vui lòng bấm Làm mới thử lại.');
+                    } else {
+                        showToast(`Lỗi làm mới: ${err.message || err}`);
+                    }
                 }
             } finally {
-                isRefreshing = false;
-                refreshHistoryBtn.disabled = false;
-                dashRefreshBtn.disabled = false;
-                refreshHistoryBtn.textContent = '↻';
-                dashRefreshBtn.textContent = '↻';
+                clearTimeout(timeoutId);
+                if (activeFetchController === controller) {
+                    activeFetchController = null;
+                    isRefreshing = false;
+                    refreshHistoryIcon.classList.remove('animate-spin');
+                    dashRefreshIcon.classList.remove('animate-spin');
+                    refreshHistoryBtn.classList.remove('opacity-75');
+                    dashRefreshBtn.classList.remove('opacity-75');
+                }
             }
         }
 
@@ -1345,10 +1369,17 @@
 
             confirmDeleteBtn.disabled = true;
             confirmDeleteBtn.textContent = 'Đang xóa...';
+            syncVersion++;
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
             try {
                 const resp = await fetch(getGasUrl(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         action: 'delete',
                         id: idToDelete,
@@ -1359,6 +1390,7 @@
                 if (!res || !res.ok) {
                     throw new Error((res && res.error) || 'Không xóa được trên Google Sheet.');
                 }
+                syncVersion++;
                 if (Array.isArray(res.items)) {
                     saveCachedEntries(res.items);
                 } else {
@@ -1370,8 +1402,13 @@
                 if (currentTab === 'dashboard') renderDashboard();
                 showToast('Đã xóa và đồng bộ với Google Sheet!', 'success');
             } catch (err) {
-                showToast(`Lỗi xóa: ${err.message || err}`);
+                if (err && err.name === 'AbortError') {
+                    showToast('Xóa quá lâu (quá 20s), vui lòng thử lại.');
+                } else {
+                    showToast(`Lỗi xóa: ${err.message || err}`);
+                }
             } finally {
+                clearTimeout(timeoutId);
                 confirmDeleteBtn.disabled = false;
                 confirmDeleteBtn.textContent = 'Xóa';
             }
@@ -2136,14 +2173,26 @@
                 return;
             }
 
+            const prevEntries = allEntries.slice();
+            syncVersion++;
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+
             isSubmitting = true;
-            submitBtnText.textContent = '⏳ Đang lưu...';
+            submitBtnText.textContent = '⏳ Đang đồng bộ...';
             submitBtn.classList.add('opacity-80', 'pointer-events-none');
+            saveCachedEntries([entry, ...prevEntries]);
+            renderHistory();
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
 
             try {
                 const resp = await fetch(getGasUrl(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         action: 'add',
                         pin: getGasPin(),
@@ -2155,6 +2204,7 @@
                     throw new Error((res && res.error) || 'Không lưu được vào Google Sheet.');
                 }
 
+                syncVersion++;
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
@@ -2162,14 +2212,21 @@
                 if (Array.isArray(res.items)) {
                     saveCachedEntries(res.items);
                 } else {
-                    saveCachedEntries([entry, ...allEntries]);
+                    saveCachedEntries([entry, ...prevEntries]);
                 }
                 if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
                 renderHistory();
                 showToast(`Đã lưu "${entry.title}" lên Google Sheet!`, 'success');
             } catch (err) {
-                showToast(`Lỗi lưu dữ liệu: ${err.message || err}`);
+                saveCachedEntries(prevEntries);
+                renderHistory();
+                if (err && err.name === 'AbortError') {
+                    showToast('Lưu quá lâu (quá 20s), vui lòng bấm Lưu lại.');
+                } else {
+                    showToast(`Lỗi lưu dữ liệu: ${err.message || err}`);
+                }
             } finally {
+                clearTimeout(timeoutId);
                 isSubmitting = false;
                 submitBtn.classList.remove('opacity-80', 'pointer-events-none');
                 syncModeUI();
@@ -2181,8 +2238,8 @@
             renderHistory();
         });
 
-        refreshHistoryBtn.addEventListener('click', () => fetchEntries(true));
-        dashRefreshBtn.addEventListener('click', () => fetchEntries(true));
+        refreshHistoryBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
+        dashRefreshBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
 
         dashRangeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2291,24 +2348,6 @@
             showSettingsStatus('Đã ngắt kết nối Google Sheet (chuyển sang lưu cục bộ).', true);
         });
 
-        // Help Modal
-        helpBtn.addEventListener('click', () => {
-            helpModal.classList.remove('hidden');
-            helpModal.classList.add('flex');
-        });
-        [closeHelpBtn, gotItBtn].forEach(el => {
-            el.addEventListener('click', () => {
-                helpModal.classList.add('hidden');
-                helpModal.classList.remove('flex');
-            });
-        });
-        helpModal.addEventListener('click', (e) => {
-            if (e.target === helpModal) {
-                helpModal.classList.add('hidden');
-                helpModal.classList.remove('flex');
-            }
-        });
-
         function applyHashConfigIfPresent() {
             const rawHash = window.location.hash || '';
             if (!rawHash.includes('gas=')) return;
@@ -2331,18 +2370,31 @@
             }
         }
 
+        function triggerResumeSync() {
+            const now = Date.now();
+            if (now - lastResumeSyncAt < 1500) return;
+            lastResumeSyncAt = now;
+            updateHeaderSubtitle();
+            updateLastEntryBanner();
+            if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
+                setDefaultDateTimeForTab(currentTab);
+            }
+            if (isSheetConnected() && !isSubmitting) {
+                fetchEntries(false, { silent: true });
+            }
+        }
+
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                updateHeaderSubtitle();
-                updateLastEntryBanner();
-                if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
-                    setDefaultDateTimeForTab(currentTab);
-                }
-                if (isSheetConnected()) {
-                    fetchEntries(false);
-                }
+                triggerResumeSync();
             }
         });
+
+        window.addEventListener('focus', triggerResumeSync);
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) triggerResumeSync();
+        });
+        window.addEventListener('online', triggerResumeSync);
 
         window.addEventListener('resize', () => {
             if (currentTab === 'dashboard') renderDashboard();
@@ -2367,9 +2419,14 @@
             updateLastEntryBanner();
             renderHistory();
             setInterval(updateLastEntryBanner, 60000);
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && isSheetConnected() && !isSubmitting && !isRefreshing) {
+                    fetchEntries(false, { silent: true });
+                }
+            }, AUTO_SYNC_INTERVAL_MS);
 
             if (isSheetConnected()) {
-                fetchEntries(false);
+                fetchEntries(false, { silent: false });
             }
         });
     </script>
