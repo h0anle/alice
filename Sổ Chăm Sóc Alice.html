@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" id="metaThemeColor" content="#F59E0B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Sổ Chăm Sóc Alice</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter tối ưu hiển thị tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body id="appBody" class="bg-amber-50/80 text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300">
+
+    <!-- Container chính tối ưu cho thao tác một tay trên Google Pixel -->
+    <div class="w-full max-w-md mx-auto px-4 py-5 flex-grow">
+        
+        <!-- Header ứng dụng -->
+        <header class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+                <div id="headerIcon" class="w-12 h-12 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-sm border border-amber-300 transition-colors duration-300">
+                    🍼
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Sổ Chăm Sóc Alice</h1>
+                    <p class="text-xs font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
+                </div>
+            </div>
+            <!-- Nút hướng dẫn cài ra màn hình chính -->
+            <button type="button" id="helpBtn" aria-label="Hướng dẫn cài đặt"
+                class="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-lg shadow-sm flex items-center justify-center active:scale-95 transition">
+                ?
+            </button>
+        </header>
+
+        <!-- Thanh chuyển đổi 3 chế độ (Tab) với màu sắc quy định -->
+        <nav class="grid grid-cols-3 gap-2 p-1.5 bg-white/90 rounded-2xl shadow-xs border border-slate-200/80 mb-4" aria-label="Chọn loại ghi chép">
+            <button type="button" data-tab="milk" id="tabMilk"
+                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-xs transition active:scale-95">
+                <span class="text-lg leading-none">🍼</span>
+                <span>Uống sữa</span>
+            </button>
+            <button type="button" data-tab="weight" id="tabWeight"
+                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
+                <span class="text-lg leading-none">⚖️</span>
+                <span>Cân nặng</span>
+            </button>
+            <button type="button" data-tab="poop" id="tabPoop"
+                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
+                <span class="text-lg leading-none">💩</span>
+                <span>Đi ngoài</span>
+            </button>
+        </nav>
+
+        <!-- Hộp thông báo lỗi / trạng thái (thay thế alert) -->
+        <div id="toastBox" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center gap-2 transition-all">
+            <span>⚠️</span>
+            <span id="toastMessage">Vui lòng nhập đầy đủ thông tin!</span>
+        </div>
+
+        <!-- Card nhập liệu chính -->
+        <main id="mainCard" class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-200 space-y-5 transition-colors duration-300">
+            
+            <!-- Hàng chọn Ngày & Giờ (Giờ tự động ẩn khi ở tab Cân nặng - sự kiện cả ngày) -->
+            <div id="dateTimeGrid" class="grid grid-cols-2 gap-3">
+                <div id="dateFieldWrapper">
+                    <label for="entryDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Ngày ghi nhận
+                    </label>
+                    <input type="date" id="entryDate"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
+                <div id="timeFieldWrapper">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="entryTime" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Giờ bắt đầu
+                        </label>
+                        <button type="button" id="nowBtn"
+                            class="text-xs font-extrabold text-amber-600 active:scale-95 transition">
+                            ↻ Bây giờ
+                        </button>
+                    </div>
+                    <input type="time" id="entryTime"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
+            </div>
+
+            <!-- ================= PANEL 1: UỐNG SỮA (MÀU VÀNG / BANANA) ================= -->
+            <div id="panelMilk" class="space-y-4">
+                <div>
+                    <label for="milkVolume" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Lượng sữa công thức (ml)
+                    </label>
+                    <div class="relative flex items-center">
+                        <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" placeholder="120" min="5" max="1000" step="5"
+                            class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-2xl pl-4 pr-14 py-3.5 text-3xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                        <span class="absolute right-4 text-lg font-extrabold text-amber-600 select-none">ml</span>
+                    </div>
+
+                    <!-- Các nút chọn nhanh lượng sữa -->
+                    <div class="grid grid-cols-5 gap-2 mt-3" id="quickVolumeGroup">
+                        <button type="button" data-vol="60" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">60</button>
+                        <button type="button" data-vol="90" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">90</button>
+                        <button type="button" data-vol="120" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">120</button>
+                        <button type="button" data-vol="150" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">150</button>
+                        <button type="button" data-vol="180" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">180</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PANEL 2: CÂN NẶNG (MÀU HỒNG / FLAMINGO) ================= -->
+            <div id="panelWeight" class="hidden space-y-4">
+                <div>
+                    <label for="babyWeight" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Cân nặng hiện tại (kg)
+                    </label>
+                    <div class="relative flex items-center">
+                        <input type="number" id="babyWeight" inputmode="decimal" step="0.05" placeholder="6.2" min="1" max="30"
+                            class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-2xl pl-4 pr-14 py-3.5 text-3xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
+                        <span class="absolute right-4 text-lg font-extrabold text-pink-600 select-none">kg</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">
+                        Ví dụ: Nhập <strong class="text-slate-600">6.2</strong> cho 6 cân 2. Sự kiện sẽ được lưu dạng cả ngày.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ================= PANEL 3: ĐI NGOÀI (MÀU NÂU) ================= -->
+            <div id="panelPoop" class="hidden space-y-4">
+                <div>
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Tình trạng nhanh
+                    </span>
+                    <div class="grid grid-cols-2 gap-2" id="poopQuickGroup">
+                        <button type="button" data-poop="Bình thường" class="poop-btn py-3 px-3 rounded-2xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-sm active:scale-95 transition">
+                            👍 Bình thường
+                        </button>
+                        <button type="button" data-poop="Hơi lỏng" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                            💧 Hơi lỏng
+                        </button>
+                        <button type="button" data-poop="Táo bón / Đặc" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                            🧱 Táo bón / Đặc
+                        </button>
+                        <button type="button" data-poop="Nhiều" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                            💥 Rất nhiều
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ghi chú thêm (dùng chung cho cả 3 tab) -->
+            <div>
+                <label for="entryNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Ghi chú thêm (tùy chọn)
+                </label>
+                <input type="text" id="entryNotes" placeholder="VD: Vitamin D, trớ ít..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
+            </div>
+
+            <!-- Nút bấm chính OK kèm huy hiệu nhắc màu -->
+            <div class="space-y-2.5 pt-1">
+                <button type="button" id="submitBtn"
+                    class="w-full py-4 px-5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300">
+                    <div class="flex items-center gap-2 text-lg">
+                        <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <!-- Huy hiệu nhắc nhở màu sắc ngay trên nút bấm -->
+                    <span id="colorBadgeOnBtn" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-amber-900">
+                        <span id="colorDotOnBtn" class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-600"></span>
+                        <span id="colorTextOnBtn">Nhớ chọn màu Vàng (Banana)</span>
+                    </span>
+                </button>
+
+                <!-- Xem trước tiêu đề & Hướng dẫn nhỏ ngay dưới nút Lưu -->
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 text-center space-y-1">
+                    <p class="text-xs text-slate-600">
+                        Tiêu đề: <strong id="previewTitle" class="text-slate-900">🍼 Sữa: 120 ml</strong> <span id="previewDuration" class="text-slate-400">(30 phút)</span>
+                    </p>
+                    <p class="text-[11px] leading-relaxed text-slate-500">
+                        🎨 <strong>Màu quy định:</strong> <span class="text-amber-600 font-bold">Vàng</span> (Sữa) / <span class="text-pink-600 font-bold">Hồng</span> (Cân nặng) / <span class="text-amber-900 font-bold">Nâu</span> (Đi ngoài) — chọn đúng màu trong Google Calendar trước khi bấm <strong>Lưu</strong>.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Lịch sử 5 lần nhập gần nhất -->
+        <section class="mt-6">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Vừa ghi gần đây (trên máy này)
+                </h2>
+                <button type="button" id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 hidden">
+                    Xóa lịch sử
+                </button>
+            </div>
+            <div id="historyList" class="space-y-2">
+                <div class="bg-white/70 border border-slate-200/70 rounded-2xl p-4 text-center text-xs text-slate-400">
+                    Chưa có ghi chép nào từ ứng dụng này.
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal hướng dẫn thêm vào màn hình chính trên Google Pixel -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900">Cài ra màn hình chính Pixel</h3>
+                <button type="button" id="closeHelpBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
+            </div>
+            <ol class="space-y-3 text-sm text-slate-600 list-decimal list-inside leading-relaxed">
+                <li>Mở trang này bằng trình duyệt <strong>Google Chrome</strong> trên điện thoại Pixel.</li>
+                <li>Bấm vào biểu tượng <strong>3 chấm dọc (⋮)</strong> ở góc trên bên phải màn hình.</li>
+                <li>Chọn <strong>Thêm vào Màn hình chính</strong> (<em>Add to Home screen</em>).</li>
+                <li>Bấm <strong>Thêm</strong> để tạo biểu tượng ứng dụng ngoài màn hình chính.</li>
+            </ol>
+            <div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900 border border-amber-200 space-y-1">
+                <p><strong>💡 Lưu ý khi lưu trên Google Calendar:</strong></p>
+                <p>1. Kiểm tra mục lịch đang chọn là <strong>Alice</strong>.</p>
+                <p>2. Chạm vào phần chọn màu của sự kiện và chọn đúng màu quy định: <strong>Vàng</strong> (Sữa), <strong>Hồng</strong> (Cân nặng), hoặc <strong>Nâu</strong> (Đi ngoài).</p>
+            </div>
+            <button type="button" id="gotItBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm">
+                Đã hiểu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ID lịch Google Calendar của Alice
+        const ALICE_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
+        const STORAGE_KEY = 'alice_care_history_v2';
+
+        // Cấu hình giao diện & quy tắc cho từng chế độ
+        const TAB_CONFIG = {
+            milk: {
+                icon: '🍼',
+                metaColor: '#F59E0B',
+                bodyBg: 'bg-amber-50/80',
+                headerBg: 'bg-amber-400 border-amber-300',
+                cardBorder: 'border-amber-200',
+                nowBtnColor: 'text-amber-600',
+                btnClass: 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-200/80',
+                badgeTextClass: 'text-amber-900',
+                dotClass: 'bg-yellow-400 border-yellow-600',
+                colorReminder: 'Nhớ chọn màu Vàng (Banana)',
+                notePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
+                durationText: '(30 phút)',
+                badgeLabel: 'Màu Vàng',
+                badgeBg: 'bg-amber-100 text-amber-900'
+            },
+            weight: {
+                icon: '⚖️',
+                metaColor: '#EC4899',
+                bodyBg: 'bg-pink-50/80',
+                headerBg: 'bg-pink-400 border-pink-300',
+                cardBorder: 'border-pink-200',
+                nowBtnColor: 'text-pink-600',
+                btnClass: 'bg-pink-500 hover:bg-pink-600 text-white shadow-pink-200/80',
+                badgeTextClass: 'text-pink-900',
+                dotClass: 'bg-pink-400 border-pink-600',
+                colorReminder: 'Nhớ chọn màu Hồng (Flamingo)',
+                notePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
+                durationText: '(Cả ngày)',
+                badgeLabel: 'Màu Hồng',
+                badgeBg: 'bg-pink-100 text-pink-900'
+            },
+            poop: {
+                icon: '💩',
+                metaColor: '#78350F',
+                bodyBg: 'bg-stone-100',
+                headerBg: 'bg-amber-800 border-amber-700',
+                cardBorder: 'border-amber-800/25',
+                nowBtnColor: 'text-amber-800',
+                btnClass: 'bg-amber-900 hover:bg-amber-950 text-white shadow-stone-300',
+                badgeTextClass: 'text-amber-950',
+                dotClass: 'bg-amber-800 border-amber-950',
+                colorReminder: 'Nhớ chọn màu Nâu (Cocoa / Graphite)',
+                notePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
+                durationText: '(15 phút)',
+                badgeLabel: 'Màu Nâu',
+                badgeBg: 'bg-amber-900/15 text-amber-950'
+            }
+        };
+
+        // DOM Elements
+        const appBody = document.getElementById('appBody');
+        const metaThemeColor = document.getElementById('metaThemeColor');
+        const headerIcon = document.getElementById('headerIcon');
+        const mainCard = document.getElementById('mainCard');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+
+        const dateTimeGrid = document.getElementById('dateTimeGrid');
+        const dateFieldWrapper = document.getElementById('dateFieldWrapper');
+        const timeFieldWrapper = document.getElementById('timeFieldWrapper');
+        const entryDateInput = document.getElementById('entryDate');
+        const entryTimeInput = document.getElementById('entryTime');
+        const nowBtn = document.getElementById('nowBtn');
+
+        const panelMilk = document.getElementById('panelMilk');
+        const panelWeight = document.getElementById('panelWeight');
+        const panelPoop = document.getElementById('panelPoop');
+
+        const milkVolumeInput = document.getElementById('milkVolume');
+        const volButtons = document.querySelectorAll('.vol-btn');
+        const babyWeightInput = document.getElementById('babyWeight');
+        const poopButtons = document.querySelectorAll('.poop-btn');
+        const entryNotesInput = document.getElementById('entryNotes');
+
+        const submitBtn = document.getElementById('submitBtn');
+        const colorBadgeOnBtn = document.getElementById('colorBadgeOnBtn');
+        const colorDotOnBtn = document.getElementById('colorDotOnBtn');
+        const colorTextOnBtn = document.getElementById('colorTextOnBtn');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewDuration = document.getElementById('previewDuration');
+
+        const toastBox = document.getElementById('toastBox');
+        const toastMessage = document.getElementById('toastMessage');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+        // Modal hướng dẫn
+        const helpModal = document.getElementById('helpModal');
+        const helpBtn = document.getElementById('helpBtn');
+        const closeHelpBtn = document.getElementById('closeHelpBtn');
+        const gotItBtn = document.getElementById('gotItBtn');
+
+        // Trạng thái hiện tại
+        let currentTab = 'milk';
+        let selectedPoopStatus = 'Bình thường';
+
+        function padZero(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        function setCurrentDateTime() {
+            const now = new Date();
+            entryDateInput.value = `${now.getFullYear()}-${padZero(now.getMonth() + 1)}-${padZero(now.getDate())}`;
+            entryTimeInput.value = `${padZero(now.getHours())}:${padZero(now.getMinutes())}`;
+        }
+
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastBox.classList.remove('hidden');
+            setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 3500);
+        }
+
+        /**
+         * Tạo tiêu đề sự kiện chuẩn theo từng chế độ
+         */
+        function getFormattedTitle() {
+            if (currentTab === 'milk') {
+                const vol = milkVolumeInput.value.trim() || '...';
+                return `🍼 Sữa: ${vol} ml`;
+            }
+            if (currentTab === 'weight') {
+                const w = babyWeightInput.value.trim() || '...';
+                return `⚖️ Cân nặng: ${w} kg`;
+            }
+            if (currentTab === 'poop') {
+                return selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
+                    ? `💩 Đi ngoài (${selectedPoopStatus})`
+                    : `💩 Đi ngoài`;
+            }
+            return '';
+        }
+
+        function updatePreview() {
+            previewTitle.textContent = getFormattedTitle();
+            previewDuration.textContent = TAB_CONFIG[currentTab].durationText;
+        }
+
+        /**
+         * Chuyển đổi giao diện & màu sắc chủ đạo theo Tab
+         */
+        function switchTab(tabKey) {
+            currentTab = tabKey;
+            const cfg = TAB_CONFIG[tabKey];
+
+            // Đổi màu thanh trạng thái điện thoại & nền trang
+            metaThemeColor.setAttribute('content', cfg.metaColor);
+            appBody.className = `${cfg.bodyBg} text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300`;
+
+            // Đổi icon header & viền card
+            headerIcon.textContent = cfg.icon;
+            headerIcon.className = `w-12 h-12 rounded-2xl ${cfg.headerBg} flex items-center justify-center text-2xl shadow-sm border transition-colors duration-300`;
+            mainCard.className = `bg-white rounded-3xl p-5 shadow-sm border-2 ${cfg.cardBorder} space-y-5 transition-colors duration-300`;
+            nowBtn.className = `text-xs font-extrabold ${cfg.nowBtnColor} active:scale-95 transition`;
+
+            // Cập nhật trạng thái active cho 3 nút Tab
+            tabButtons.forEach(btn => {
+                const isTarget = btn.dataset.tab === tabKey;
+                btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-sm flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ';
+                if (isTarget) {
+                    if (tabKey === 'milk') btn.className += 'font-extrabold bg-amber-400 text-slate-950 shadow-xs';
+                    if (tabKey === 'weight') btn.className += 'font-extrabold bg-pink-500 text-white shadow-xs';
+                    if (tabKey === 'poop') btn.className += 'font-extrabold bg-amber-900 text-white shadow-xs';
+                } else {
+                    btn.className += 'font-bold text-slate-600 hover:bg-slate-100';
+                }
+            });
+
+            // Ẩn/hiện panel tương ứng và điều chỉnh ô nhập giờ (Cân nặng là sự kiện cả ngày)
+            panelMilk.classList.toggle('hidden', tabKey !== 'milk');
+            panelWeight.classList.toggle('hidden', tabKey !== 'weight');
+            panelPoop.classList.toggle('hidden', tabKey !== 'poop');
+
+            if (tabKey === 'weight') {
+                timeFieldWrapper.classList.add('hidden');
+                dateTimeGrid.classList.remove('grid-cols-2');
+                dateTimeGrid.classList.add('grid-cols-1');
+            } else {
+                timeFieldWrapper.classList.remove('hidden');
+                dateTimeGrid.classList.remove('grid-cols-1');
+                dateTimeGrid.classList.add('grid-cols-2');
+            }
+
+            // Cập nhật nút OK và huy hiệu nhắc màu
+            submitBtn.className = `w-full py-4 px-5 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300`;
+            colorBadgeOnBtn.className = `inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/95 ${cfg.badgeTextClass}`;
+            colorDotOnBtn.className = `w-2.5 h-2.5 rounded-full border ${cfg.dotClass}`;
+            colorTextOnBtn.textContent = cfg.colorReminder;
+            entryNotesInput.placeholder = cfg.notePlaceholder;
+
+            updatePreview();
+        }
+
+        function highlightVolumeButton(val) {
+            volButtons.forEach(btn => {
+                if (btn.dataset.vol === String(val)) {
+                    btn.className = 'vol-btn py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm border border-amber-500 active:scale-95 transition';
+                } else {
+                    btn.className = 'vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition';
+                }
+            });
+        }
+
+        /**
+         * Tạo chuỗi thời gian cho Google Calendar URL:
+         * - Sữa: +30 phút
+         * - Đi ngoài: +15 phút
+         * - Cân nặng: Cả ngày (YYYYMMDD/YYYYMMDD+1)
+         */
+        function buildCalendarDates(dateStr, timeStr, mode) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+
+            if (mode === 'weight') {
+                const startDay = new Date(year, month - 1, day);
+                const nextDay = new Date(year, month - 1, day + 1);
+                const formatAllDay = (d) => `${d.getFullYear()}${padZero(d.getMonth() + 1)}${padZero(d.getDate())}`;
+                return `${formatAllDay(startDay)}/${formatAllDay(nextDay)}`;
+            }
+
+            const [hour, minute] = timeStr.split(':').map(Number);
+            const durationMins = mode === 'poop' ? 15 : 30;
+            const startDate = new Date(year, month - 1, day, hour, minute, 0);
+            const endDate = new Date(startDate.getTime() + durationMins * 60000);
+
+            const formatDT = (d) => {
+                return `${d.getFullYear()}${padZero(d.getMonth() + 1)}${padZero(d.getDate())}T${padZero(d.getHours())}${padZero(d.getMinutes())}00`;
+            };
+
+            return `${formatDT(startDate)}/${formatDT(endDate)}`;
+        }
+
+        function saveToHistory(entry) {
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                existing.unshift(entry);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 5)));
+                renderHistory();
+            } catch (e) {
+                console.error('Không thể lưu lịch sử:', e);
+            }
+        }
+
+        function renderHistory() {
+            try {
+                const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                if (items.length === 0) {
+                    clearHistoryBtn.classList.add('hidden');
+                    historyList.innerHTML = `
+                        <div class="bg-white/70 border border-slate-200/70 rounded-2xl p-4 text-center text-xs text-slate-400">
+                            Chưa có ghi chép nào từ ứng dụng này.
+                        </div>`;
+                    return;
+                }
+
+                clearHistoryBtn.classList.remove('hidden');
+                historyList.innerHTML = items.map(item => {
+                    const parts = item.date.split('-');
+                    const shortDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : item.date;
+                    const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
+                    const timePart = item.mode === 'weight' ? 'Cả ngày' : `🕒 ${item.time}`;
+
+                    return `
+                        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex items-center justify-between shadow-2xs">
+                            <div>
+                                <div class="font-bold text-sm text-slate-800">${item.title}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">
+                                    ${timePart} • 📅 ${shortDate} ${item.notes ? `• 📝 ${item.notes}` : ''}
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badgeBg}">
+                                ${cfg.badgeLabel}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Lỗi đọc lịch sử:', e);
+            }
+        }
+
+        // --- Sự kiện tương tác ---
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        nowBtn.addEventListener('click', setCurrentDateTime);
+
+        volButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.vol;
+                milkVolumeInput.value = val;
+                highlightVolumeButton(val);
+                updatePreview();
+            });
+        });
+
+        milkVolumeInput.addEventListener('input', () => {
+            highlightVolumeButton(milkVolumeInput.value);
+            updatePreview();
+        });
+
+        babyWeightInput.addEventListener('input', updatePreview);
+
+        poopButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedPoopStatus = btn.dataset.poop;
+                poopButtons.forEach(b => {
+                    b.className = 'poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition';
+                });
+                btn.className = 'poop-btn py-3 px-3 rounded-2xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-sm active:scale-95 transition';
+                updatePreview();
+            });
+        });
+
+        // Xử lý bấm OK - Mở Google Calendar
+        submitBtn.addEventListener('click', () => {
+            const dateVal = entryDateInput.value;
+            const timeVal = entryTimeInput.value;
+            const notesVal = entryNotesInput.value.trim();
+
+            if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
+                showToast('Vui lòng chọn đầy đủ ngày và giờ.');
+                return;
+            }
+
+            if (currentTab === 'milk') {
+                const volVal = parseInt(milkVolumeInput.value, 10);
+                if (!volVal || volVal <= 0) {
+                    showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
+                    milkVolumeInput.focus();
+                    return;
+                }
+            }
+
+            if (currentTab === 'weight') {
+                const weightVal = parseFloat(babyWeightInput.value);
+                if (!weightVal || weightVal <= 0) {
+                    showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
+                    babyWeightInput.focus();
+                    return;
+                }
+            }
+
+            const eventTitle = getFormattedTitle();
+            const datesParam = buildCalendarDates(dateVal, timeVal, currentTab);
+
+            saveToHistory({
+                mode: currentTab,
+                title: eventTitle,
+                date: dateVal,
+                time: timeVal,
+                notes: notesVal
+            });
+
+            // Tạo URL mở thẳng Google Calendar với lịch đích Alice
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: eventTitle,
+                dates: datesParam,
+                ctz: 'Europe/Paris',
+                src: ALICE_CALENDAR_ID
+            });
+
+            // Ghép ghi chú và nhắc nhở màu vào mô tả nếu người dùng có nhập ghi chú
+            if (notesVal) {
+                params.append('details', notesVal);
+            }
+
+            const calendarUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
+            window.open(calendarUrl, '_blank');
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            renderHistory();
+        });
+
+        // Modal hướng dẫn
+        helpBtn.addEventListener('click', () => {
+            helpModal.classList.remove('hidden');
+            helpModal.classList.add('flex');
+        });
+        [closeHelpBtn, gotItBtn].forEach(el => {
+            el.addEventListener('click', () => {
+                helpModal.classList.add('hidden');
+                helpModal.classList.remove('flex');
+            });
+        });
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                helpModal.classList.add('hidden');
+                helpModal.classList.remove('flex');
+            }
+        });
+
+        // Khởi tạo mặc định
+        window.addEventListener('DOMContentLoaded', () => {
+            setCurrentDateTime();
+            milkVolumeInput.value = '120';
+            highlightVolumeButton('120');
+            switchTab('milk');
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
