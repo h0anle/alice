@@ -31,139 +31,163 @@
             }
         }
     </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type="date"],
+        input[type="time"] {
+            -webkit-appearance: none;
+            appearance: none;
+            min-width: 0;
+            max-width: 100%;
+            width: 100%;
+            box-sizing: border-box;
+            display: block;
+            height: 42px;
+            line-height: 1.25;
+        }
+        input[type="date"]::-webkit-date-and-time-value,
+        input[type="time"]::-webkit-date-and-time-value {
+            text-align: left;
+            margin: 0;
+        }
+    </style>
 </head>
 <body id="appBody" class="bg-amber-50/80 text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300">
 
-    <!-- Container chính tối ưu cho thao tác một tay trên Google Pixel -->
-    <div class="w-full max-w-md mx-auto px-4 py-5 flex-grow">
+    <!-- Container chính tối ưu cho thao tác một tay trên điện thoại -->
+    <div class="w-full max-w-md mx-auto px-3.5 py-3 pb-8 flex-grow">
         
         <!-- Header ứng dụng -->
-        <header class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-                <div id="headerIcon" class="w-12 h-12 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-sm border border-amber-300 transition-colors duration-300">
+        <header class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="headerIcon" class="w-10 h-10 shrink-0 rounded-xl bg-amber-400 flex items-center justify-center text-xl shadow-sm border border-amber-300 transition-colors duration-300">
                     🍼
                 </div>
-                <div>
-                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Sổ Chăm Sóc Alice</h1>
-                    <p class="text-xs font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
+                <div class="min-w-0">
+                    <h1 class="text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice</h1>
+                    <p class="text-[11px] font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
                 </div>
             </div>
             <!-- Nút hướng dẫn cài ra màn hình chính -->
             <button type="button" id="helpBtn" aria-label="Hướng dẫn cài đặt"
-                class="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-lg shadow-sm flex items-center justify-center active:scale-95 transition">
+                class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-sm flex items-center justify-center active:scale-95 transition">
                 ?
             </button>
         </header>
 
         <!-- Thanh chuyển đổi 3 chế độ (Tab) với màu sắc quy định -->
-        <nav class="grid grid-cols-3 gap-2 p-1.5 bg-white/90 rounded-2xl shadow-xs border border-slate-200/80 mb-4" aria-label="Chọn loại ghi chép">
+        <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Chọn loại ghi chép">
             <button type="button" data-tab="milk" id="tabMilk"
-                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-xs transition active:scale-95">
-                <span class="text-lg leading-none">🍼</span>
+                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
+                <span class="text-base leading-none">🍼</span>
                 <span>Uống sữa</span>
             </button>
             <button type="button" data-tab="weight" id="tabWeight"
-                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
-                <span class="text-lg leading-none">⚖️</span>
+                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
+                <span class="text-base leading-none">⚖️</span>
                 <span>Cân nặng</span>
             </button>
             <button type="button" data-tab="poop" id="tabPoop"
-                class="tab-btn py-2.5 px-2 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
-                <span class="text-lg leading-none">💩</span>
+                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
+                <span class="text-base leading-none">💩</span>
                 <span>Đi ngoài</span>
             </button>
         </nav>
 
         <!-- Hộp thông báo lỗi / trạng thái (thay thế alert) -->
-        <div id="toastBox" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center gap-2 transition-all">
+        <div id="toastBox" class="hidden mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
             <span>⚠️</span>
             <span id="toastMessage">Vui lòng nhập đầy đủ thông tin!</span>
         </div>
 
         <!-- Card nhập liệu chính -->
-        <main id="mainCard" class="bg-white rounded-3xl p-5 shadow-sm border-2 border-amber-200 space-y-5 transition-colors duration-300">
+        <main id="mainCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
             
             <!-- Hàng chọn Ngày & Giờ (Giờ tự động ẩn khi ở tab Cân nặng - sự kiện cả ngày) -->
-            <div id="dateTimeGrid" class="grid grid-cols-2 gap-3">
-                <div id="dateFieldWrapper">
-                    <label for="entryDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Ngày ghi nhận
-                    </label>
+            <div id="dateTimeGrid" class="grid grid-cols-[1.25fr_1fr] gap-2.5">
+                <div id="dateFieldWrapper" class="min-w-0">
+                    <div class="flex items-center min-h-[20px] mb-1">
+                        <label for="entryDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Ngày ghi nhận
+                        </label>
+                    </div>
                     <input type="date" id="entryDate"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                        class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
-                <div id="timeFieldWrapper">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="entryTime" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                <div id="timeFieldWrapper" class="min-w-0">
+                    <div class="flex items-center justify-between gap-1 min-h-[20px] mb-1">
+                        <label for="entryTime" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
                             Giờ bắt đầu
                         </label>
                         <button type="button" id="nowBtn"
-                            class="text-xs font-extrabold text-amber-600 active:scale-95 transition">
+                            class="text-[11px] font-extrabold text-amber-600 whitespace-nowrap shrink-0 active:scale-95 transition">
                             ↻ Bây giờ
                         </button>
                     </div>
                     <input type="time" id="entryTime"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-3 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                        class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
             </div>
 
             <!-- ================= PANEL 1: UỐNG SỮA (MÀU VÀNG / BANANA) ================= -->
-            <div id="panelMilk" class="space-y-4">
+            <div id="panelMilk" class="space-y-2.5">
                 <div>
-                    <label for="milkVolume" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label for="milkVolume" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Lượng sữa công thức (ml)
                     </label>
                     <div class="relative flex items-center">
                         <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" placeholder="120" min="5" max="1000" step="5"
-                            class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-2xl pl-4 pr-14 py-3.5 text-3xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
-                        <span class="absolute right-4 text-lg font-extrabold text-amber-600 select-none">ml</span>
+                            class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                        <span class="absolute right-3.5 text-base font-extrabold text-amber-600 select-none">ml</span>
                     </div>
 
                     <!-- Các nút chọn nhanh lượng sữa -->
-                    <div class="grid grid-cols-5 gap-2 mt-3" id="quickVolumeGroup">
-                        <button type="button" data-vol="60" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">60</button>
-                        <button type="button" data-vol="90" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">90</button>
-                        <button type="button" data-vol="120" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">120</button>
-                        <button type="button" data-vol="150" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">150</button>
-                        <button type="button" data-vol="180" class="vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition">180</button>
+                    <div class="grid grid-cols-5 gap-1.5 mt-2.5" id="quickVolumeGroup">
+                        <button type="button" data-vol="60" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">60</button>
+                        <button type="button" data-vol="90" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">90</button>
+                        <button type="button" data-vol="120" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">120</button>
+                        <button type="button" data-vol="150" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">150</button>
+                        <button type="button" data-vol="180" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">180</button>
                     </div>
                 </div>
             </div>
 
             <!-- ================= PANEL 2: CÂN NẶNG (MÀU HỒNG / FLAMINGO) ================= -->
-            <div id="panelWeight" class="hidden space-y-4">
+            <div id="panelWeight" class="hidden space-y-2.5">
                 <div>
-                    <label for="babyWeight" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label for="babyWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Cân nặng hiện tại (kg)
                     </label>
                     <div class="relative flex items-center">
                         <input type="number" id="babyWeight" inputmode="decimal" step="0.05" placeholder="6.2" min="1" max="30"
-                            class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-2xl pl-4 pr-14 py-3.5 text-3xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
-                        <span class="absolute right-4 text-lg font-extrabold text-pink-600 select-none">kg</span>
+                            class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
+                        <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-2">
+                    <p class="text-[11px] text-slate-400 mt-1.5">
                         Ví dụ: Nhập <strong class="text-slate-600">6.2</strong> cho 6 cân 2. Sự kiện sẽ được lưu dạng cả ngày.
                     </p>
                 </div>
             </div>
 
             <!-- ================= PANEL 3: ĐI NGOÀI (MÀU NÂU) ================= -->
-            <div id="panelPoop" class="hidden space-y-4">
+            <div id="panelPoop" class="hidden space-y-2.5">
                 <div>
-                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Tình trạng nhanh
                     </span>
                     <div class="grid grid-cols-2 gap-2" id="poopQuickGroup">
-                        <button type="button" data-poop="Bình thường" class="poop-btn py-3 px-3 rounded-2xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Bình thường" class="poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition">
                             👍 Bình thường
                         </button>
-                        <button type="button" data-poop="Hơi lỏng" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Hơi lỏng" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             💧 Hơi lỏng
                         </button>
-                        <button type="button" data-poop="Táo bón / Đặc" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Táo bón / Đặc" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             🧱 Táo bón / Đặc
                         </button>
-                        <button type="button" data-poop="Nhiều" class="poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Nhiều" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             💥 Rất nhiều
                         </button>
                     </div>
@@ -172,36 +196,36 @@
 
             <!-- Ghi chú thêm (dùng chung cho cả 3 tab) -->
             <div>
-                <label for="entryNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label for="entryNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Ghi chú thêm (tùy chọn)
                 </label>
                 <input type="text" id="entryNotes" placeholder="VD: Vitamin D, trớ ít..."
-                    class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
             <!-- Nút bấm chính OK kèm huy hiệu nhắc màu -->
-            <div class="space-y-2.5 pt-1">
+            <div class="space-y-2 pt-0.5">
                 <button type="button" id="submitBtn"
-                    class="w-full py-4 px-5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300">
-                    <div class="flex items-center gap-2 text-lg">
+                    class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300">
+                    <div class="flex items-center gap-2 text-base">
                         <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
                         </svg>
                     </div>
                     <!-- Huy hiệu nhắc nhở màu sắc ngay trên nút bấm -->
-                    <span id="colorBadgeOnBtn" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-amber-900">
+                    <span id="colorBadgeOnBtn" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 text-amber-900">
                         <span id="colorDotOnBtn" class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-600"></span>
                         <span id="colorTextOnBtn">Nhớ chọn màu Vàng (Banana)</span>
                     </span>
                 </button>
 
                 <!-- Xem trước tiêu đề & Hướng dẫn nhỏ ngay dưới nút Lưu -->
-                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 text-center space-y-1">
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center space-y-0.5">
                     <p class="text-xs text-slate-600">
                         Tiêu đề: <strong id="previewTitle" class="text-slate-900">🍼 Sữa: 120 ml</strong> <span id="previewDuration" class="text-slate-400">(30 phút)</span>
                     </p>
-                    <p class="text-[11px] leading-relaxed text-slate-500">
+                    <p class="text-[11px] leading-snug text-slate-500">
                         🎨 <strong>Màu quy định:</strong> <span class="text-amber-600 font-bold">Vàng</span> (Sữa) / <span class="text-pink-600 font-bold">Hồng</span> (Cân nặng) / <span class="text-amber-900 font-bold">Nâu</span> (Đi ngoài) — chọn đúng màu trong Google Calendar trước khi bấm <strong>Lưu</strong>.
                     </p>
                 </div>
@@ -209,9 +233,9 @@
         </main>
 
         <!-- Lịch sử 5 lần nhập gần nhất -->
-        <section class="mt-6">
-            <div class="flex items-center justify-between mb-2.5 px-1">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <section class="mt-4">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Vừa ghi gần đây (trên máy này)
                 </h2>
                 <button type="button" id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 hidden">
@@ -219,7 +243,7 @@
                 </button>
             </div>
             <div id="historyList" class="space-y-2">
-                <div class="bg-white/70 border border-slate-200/70 rounded-2xl p-4 text-center text-xs text-slate-400">
+                <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
                     Chưa có ghi chép nào từ ứng dụng này.
                 </div>
             </div>
@@ -227,25 +251,23 @@
 
     </div>
 
-    <!-- Modal hướng dẫn thêm vào màn hình chính trên Google Pixel -->
-    <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
+    <!-- Modal hướng dẫn thêm vào màn hình chính -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-extrabold text-slate-900">Cài ra màn hình chính Pixel</h3>
+                <h3 class="text-base font-extrabold text-slate-900">Cài ra màn hình chính</h3>
                 <button type="button" id="closeHelpBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
-            <ol class="space-y-3 text-sm text-slate-600 list-decimal list-inside leading-relaxed">
-                <li>Mở trang này bằng trình duyệt <strong>Google Chrome</strong> trên điện thoại Pixel.</li>
-                <li>Bấm vào biểu tượng <strong>3 chấm dọc (⋮)</strong> ở góc trên bên phải màn hình.</li>
-                <li>Chọn <strong>Thêm vào Màn hình chính</strong> (<em>Add to Home screen</em>).</li>
-                <li>Bấm <strong>Thêm</strong> để tạo biểu tượng ứng dụng ngoài màn hình chính.</li>
-            </ol>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p><strong>Android (Chrome):</strong> Bấm nút <strong>⋮</strong> góc trên phải → <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</p>
+                <p><strong>iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ</strong> (ô vuông mũi tên lên) → <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</p>
+            </div>
             <div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900 border border-amber-200 space-y-1">
                 <p><strong>💡 Lưu ý khi lưu trên Google Calendar:</strong></p>
                 <p>1. Kiểm tra mục lịch đang chọn là <strong>Alice</strong>.</p>
                 <p>2. Chạm vào phần chọn màu của sự kiện và chọn đúng màu quy định: <strong>Vàng</strong> (Sữa), <strong>Hồng</strong> (Cân nặng), hoặc <strong>Nâu</strong> (Đi ngoài).</p>
             </div>
-            <button type="button" id="gotItBtn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm">
+            <button type="button" id="gotItBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">
                 Đã hiểu
             </button>
         </div>
@@ -410,18 +432,18 @@
 
             // Đổi icon header & viền card
             headerIcon.textContent = cfg.icon;
-            headerIcon.className = `w-12 h-12 rounded-2xl ${cfg.headerBg} flex items-center justify-center text-2xl shadow-sm border transition-colors duration-300`;
-            mainCard.className = `bg-white rounded-3xl p-5 shadow-sm border-2 ${cfg.cardBorder} space-y-5 transition-colors duration-300`;
-            nowBtn.className = `text-xs font-extrabold ${cfg.nowBtnColor} active:scale-95 transition`;
+            headerIcon.className = `w-10 h-10 shrink-0 rounded-xl ${cfg.headerBg} flex items-center justify-center text-xl shadow-sm border transition-colors duration-300`;
+            mainCard.className = `bg-white rounded-2xl p-4 shadow-sm border-2 ${cfg.cardBorder} space-y-3.5 transition-colors duration-300`;
+            nowBtn.className = `text-[11px] font-extrabold ${cfg.nowBtnColor} whitespace-nowrap shrink-0 active:scale-95 transition`;
 
             // Cập nhật trạng thái active cho 3 nút Tab
             tabButtons.forEach(btn => {
                 const isTarget = btn.dataset.tab === tabKey;
-                btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-sm flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ';
+                btn.className = 'tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ';
                 if (isTarget) {
-                    if (tabKey === 'milk') btn.className += 'font-extrabold bg-amber-400 text-slate-950 shadow-xs';
-                    if (tabKey === 'weight') btn.className += 'font-extrabold bg-pink-500 text-white shadow-xs';
-                    if (tabKey === 'poop') btn.className += 'font-extrabold bg-amber-900 text-white shadow-xs';
+                    if (tabKey === 'milk') btn.className += 'font-extrabold bg-amber-400 text-slate-950 shadow-sm';
+                    if (tabKey === 'weight') btn.className += 'font-extrabold bg-pink-500 text-white shadow-sm';
+                    if (tabKey === 'poop') btn.className += 'font-extrabold bg-amber-900 text-white shadow-sm';
                 } else {
                     btn.className += 'font-bold text-slate-600 hover:bg-slate-100';
                 }
@@ -434,17 +456,17 @@
 
             if (tabKey === 'weight') {
                 timeFieldWrapper.classList.add('hidden');
-                dateTimeGrid.classList.remove('grid-cols-2');
+                dateTimeGrid.classList.remove('grid-cols-[1.25fr_1fr]');
                 dateTimeGrid.classList.add('grid-cols-1');
             } else {
                 timeFieldWrapper.classList.remove('hidden');
                 dateTimeGrid.classList.remove('grid-cols-1');
-                dateTimeGrid.classList.add('grid-cols-2');
+                dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
             }
 
             // Cập nhật nút OK và huy hiệu nhắc màu
-            submitBtn.className = `w-full py-4 px-5 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300`;
-            colorBadgeOnBtn.className = `inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/95 ${cfg.badgeTextClass}`;
+            submitBtn.className = `w-full py-3 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300`;
+            colorBadgeOnBtn.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 ${cfg.badgeTextClass}`;
             colorDotOnBtn.className = `w-2.5 h-2.5 rounded-full border ${cfg.dotClass}`;
             colorTextOnBtn.textContent = cfg.colorReminder;
             entryNotesInput.placeholder = cfg.notePlaceholder;
@@ -455,9 +477,9 @@
         function highlightVolumeButton(val) {
             volButtons.forEach(btn => {
                 if (btn.dataset.vol === String(val)) {
-                    btn.className = 'vol-btn py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm border border-amber-500 active:scale-95 transition';
+                    btn.className = 'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition';
                 } else {
-                    btn.className = 'vol-btn py-3 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm border border-slate-200 active:scale-95 transition';
+                    btn.className = 'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
                 }
             });
         }
@@ -507,7 +529,7 @@
                 if (items.length === 0) {
                     clearHistoryBtn.classList.add('hidden');
                     historyList.innerHTML = `
-                        <div class="bg-white/70 border border-slate-200/70 rounded-2xl p-4 text-center text-xs text-slate-400">
+                        <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
                             Chưa có ghi chép nào từ ứng dụng này.
                         </div>`;
                     return;
@@ -521,7 +543,7 @@
                     const timePart = item.mode === 'weight' ? 'Cả ngày' : `🕒 ${item.time}`;
 
                     return `
-                        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 flex items-center justify-between shadow-2xs">
+                        <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between shadow-sm">
                             <div>
                                 <div class="font-bold text-sm text-slate-800">${item.title}</div>
                                 <div class="text-xs text-slate-500 mt-0.5">
@@ -569,9 +591,9 @@
             btn.addEventListener('click', () => {
                 selectedPoopStatus = btn.dataset.poop;
                 poopButtons.forEach(b => {
-                    b.className = 'poop-btn py-3 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm active:scale-95 transition';
+                    b.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
                 });
-                btn.className = 'poop-btn py-3 px-3 rounded-2xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-sm active:scale-95 transition';
+                btn.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition';
                 updatePreview();
             });
         });
