@@ -129,6 +129,12 @@
         <!-- Card nhập liệu chính -->
         <main id="mainCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
 
+            <!-- Thời gian kể từ lần cuối nhập thông tin -->
+            <div id="lastEntryBanner"
+                class="rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-extrabold border bg-amber-50 border-amber-200/80 text-amber-900 transition-colors duration-300">
+                Chưa có dữ liệu lần trước
+            </div>
+
             <!-- Hàng chọn Ngày & Giờ -->
             <div id="dateTimeGrid" class="grid grid-cols-[1.25fr_1fr] gap-2.5">
                 <div id="dateFieldWrapper" class="min-w-0">
@@ -367,10 +373,8 @@
                 <div id="dashHoverReadout" class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
                     Chạm lên biểu đồ để xem chi tiết từng ngày.
                 </div>
-                <div class="w-full overflow-x-auto">
-                    <div id="dashMainWrap" class="min-w-[460px]">
-                        <canvas id="dashMainChart" class="w-full block cursor-crosshair" style="height: 230px;"></canvas>
-                    </div>
+                <div class="w-full">
+                    <canvas id="dashMainChart" class="w-full block cursor-crosshair" style="height: 230px;"></canvas>
                 </div>
             </div>
 
@@ -385,10 +389,8 @@
                         <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-emerald-600 inline-block"></span> ml/kg/ngày</span>
                     </div>
                 </div>
-                <div class="w-full overflow-x-auto">
-                    <div class="min-w-[460px]">
-                        <canvas id="dashWeightChart" class="w-full block" style="height: 230px;"></canvas>
-                    </div>
+                <div class="w-full">
+                    <canvas id="dashWeightChart" class="w-full block" style="height: 230px;"></canvas>
                 </div>
             </div>
 
@@ -401,10 +403,8 @@
                     </div>
                     <span id="dashCorrBadge" class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">—</span>
                 </div>
-                <div class="w-full overflow-x-auto">
-                    <div class="min-w-[440px]">
-                        <canvas id="dashVelocityChart" class="w-full block" style="height: 215px;"></canvas>
-                    </div>
+                <div class="w-full">
+                    <canvas id="dashVelocityChart" class="w-full block" style="height: 215px;"></canvas>
                 </div>
             </div>
 
@@ -417,10 +417,8 @@
                         <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> TB ml/cữ (trục phải)</span>
                     </div>
                 </div>
-                <div class="w-full overflow-x-auto">
-                    <div class="min-w-[440px]">
-                        <canvas id="dashWeeklyChart" class="w-full block" style="height: 210px;"></canvas>
-                    </div>
+                <div class="w-full">
+                    <canvas id="dashWeeklyChart" class="w-full block" style="height: 210px;"></canvas>
                 </div>
             </div>
         </section>
@@ -578,6 +576,7 @@
                 bodyBg: 'bg-amber-50/80',
                 headerBg: 'bg-amber-400 border-amber-300',
                 cardBorder: 'border-amber-200',
+                bannerClass: 'bg-amber-50 border-amber-200/80 text-amber-900',
                 nowBtnColor: 'text-amber-600',
                 btnClass: 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-200/80',
                 activeTabClass: 'font-extrabold bg-amber-400 text-slate-950 shadow-sm',
@@ -591,6 +590,7 @@
                 bodyBg: 'bg-emerald-50/80',
                 headerBg: 'bg-emerald-500 border-emerald-400',
                 cardBorder: 'border-emerald-200',
+                bannerClass: 'bg-emerald-50 border-emerald-200/80 text-emerald-900',
                 nowBtnColor: 'text-emerald-700',
                 btnClass: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-200/80',
                 activeTabClass: 'font-extrabold bg-emerald-500 text-white shadow-sm',
@@ -604,6 +604,7 @@
                 bodyBg: 'bg-pink-50/80',
                 headerBg: 'bg-pink-400 border-pink-300',
                 cardBorder: 'border-pink-200',
+                bannerClass: 'bg-pink-50 border-pink-200/80 text-pink-900',
                 nowBtnColor: 'text-pink-600',
                 btnClass: 'bg-pink-500 hover:bg-pink-600 text-white shadow-pink-200/80',
                 activeTabClass: 'font-extrabold bg-pink-500 text-white shadow-sm',
@@ -617,6 +618,7 @@
                 bodyBg: 'bg-stone-100',
                 headerBg: 'bg-amber-800 border-amber-700',
                 cardBorder: 'border-amber-800/25',
+                bannerClass: 'bg-amber-900/10 border-amber-800/20 text-amber-950',
                 nowBtnColor: 'text-amber-800',
                 btnClass: 'bg-amber-900 hover:bg-amber-950 text-white shadow-stone-300',
                 activeTabClass: 'font-extrabold bg-amber-900 text-white shadow-sm',
@@ -647,6 +649,7 @@
         const headerSubtitle = document.getElementById('headerSubtitle');
         const mainNav = document.getElementById('mainNav');
         const mainCard = document.getElementById('mainCard');
+        const lastEntryBanner = document.getElementById('lastEntryBanner');
         const tabButtons = document.querySelectorAll('.tab-btn');
         const tabSolids = document.getElementById('tabSolids');
         const localModeBanner = document.getElementById('localModeBanner');
@@ -699,7 +702,6 @@
         const dashKpiWho = document.getElementById('dashKpiWho');
         const dashKpiWhoSub = document.getElementById('dashKpiWhoSub');
         const dashHoverReadout = document.getElementById('dashHoverReadout');
-        const dashMainWrap = document.getElementById('dashMainWrap');
         const dashMainChart = document.getElementById('dashMainChart');
         const dashCorrBadge = document.getElementById('dashCorrBadge');
 
@@ -923,6 +925,81 @@
             }
         }
 
+        function updateLastEntryBanner() {
+            if (currentTab === 'dashboard') return;
+            const cfg = TAB_CONFIG[currentTab] || TAB_CONFIG.milk;
+            lastEntryBanner.className = `rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-extrabold border transition-colors duration-300 ${cfg.bannerClass || ''}`;
+
+            const latest = allEntries.find(e => e.mode === currentTab);
+            if (!latest) {
+                lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                return;
+            }
+
+            if (currentTab === 'weight') {
+                const [y, m, d] = String(latest.date || '').split('-').map(Number);
+                if (!y || !m || !d) {
+                    lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                    return;
+                }
+                const now = new Date();
+                const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const lastMid = new Date(y, m - 1, d);
+                const diffDays = Math.round((todayMid - lastMid) / 86400000);
+                if (diffDays <= 0) {
+                    lastEntryBanner.textContent = 'Hôm nay đã cân nặng';
+                } else {
+                    lastEntryBanner.textContent = `Đã ${diffDays} ngày kể từ lần cân trước`;
+                }
+                return;
+            }
+
+            const labels = {
+                milk: 'lần ăn trước',
+                solids: 'lần ăn dặm trước',
+                poop: 'lần đi ngoài trước'
+            };
+            const label = labels[currentTab] || 'lần trước';
+
+            let lastDate = null;
+            if (latest.date && latest.time) {
+                const [y, m, d] = latest.date.split('-').map(Number);
+                const [hh, mm] = latest.time.split(':').map(Number);
+                if (y && m && d && !Number.isNaN(hh) && !Number.isNaN(mm)) {
+                    lastDate = new Date(y, m - 1, d, hh, mm, 0);
+                }
+            }
+            if (!lastDate && latest.createdAt) {
+                const parsed = new Date(latest.createdAt);
+                if (!Number.isNaN(parsed.getTime())) lastDate = parsed;
+            }
+            if (!lastDate) {
+                lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                return;
+            }
+
+            const diffMins = Math.floor((Date.now() - lastDate.getTime()) / 60000);
+            if (diffMins < 0) {
+                lastEntryBanner.textContent = `Lần gần nhất ghi lúc ${latest.time || shortDateLabel(latest.date)}`;
+            } else if (diffMins < 1) {
+                lastEntryBanner.textContent = 'Vừa mới ghi chưa đầy 1 phút trước';
+            } else if (diffMins < 60) {
+                lastEntryBanner.textContent = `Đã ${diffMins} phút kể từ ${label}`;
+            } else if (diffMins < 1440) {
+                const h = Math.floor(diffMins / 60);
+                const m = diffMins % 60;
+                lastEntryBanner.textContent = m > 0
+                    ? `Đã ${h} tiếng ${m} phút kể từ ${label}`
+                    : `Đã ${h} tiếng kể từ ${label}`;
+            } else {
+                const d = Math.floor(diffMins / 1440);
+                const h = Math.floor((diffMins % 1440) / 60);
+                lastEntryBanner.textContent = h > 0
+                    ? `Đã ${d} ngày ${h} tiếng kể từ ${label}`
+                    : `Đã ${d} ngày kể từ ${label}`;
+            }
+        }
+
         function saveCachedEntries(list) {
             allEntries = sortEntriesNewest(list || []);
             try {
@@ -933,6 +1010,7 @@
             const latestKg = computeLatestWeightFromEntries(allEntries);
             if (latestKg !== null) setLatestWeightKg(latestKg);
             else updateHeaderSubtitle();
+            updateLastEntryBanner();
         }
 
         function syncModeUI() {
@@ -1061,6 +1139,7 @@
                 if (!hasManuallyEditedDateTime) {
                     setDefaultDateTimeForTab(tabKey);
                 }
+                updateLastEntryBanner();
             } else {
                 requestAnimationFrame(() => renderDashboard());
             }
@@ -1158,9 +1237,9 @@
 
                 htmlParts.push(`
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2 px-1">
-                            <span class="text-xs font-extrabold text-slate-700">${escapeHtml(formatDayHeading(dateStr))}</span>
-                            ${summaryParts.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${escapeHtml(summaryParts.join(' • '))}</span>` : ''}
+                        <div class="pt-1 pb-0.5 text-center space-y-1">
+                            <div class="text-xs font-bold text-slate-500">${escapeHtml(formatDayHeading(dateStr))}</div>
+                            ${summaryParts.length ? `<div class="inline-flex items-center justify-center text-sm sm:text-base font-extrabold px-3.5 py-1 rounded-full bg-white border border-amber-300 text-slate-900 shadow-sm">${escapeHtml(summaryParts.join(' • '))}</div>` : ''}
                         </div>
                         <div class="space-y-1.5">${cardsHtml}</div>
                     </div>
@@ -1459,7 +1538,6 @@
         }
 
         function drawDashMainChart(rows, ma7Map, today) {
-            dashMainWrap.style.minWidth = rows.length > 45 ? '640px' : '460px';
             const { ctx, w, h } = setupCanvas(dashMainChart);
             ctx.clearRect(0, 0, w, h);
 
@@ -1471,13 +1549,14 @@
                 return;
             }
 
-            const pad = { l: 42, r: 40, t: 14, b: 28 };
+            const pad = { l: 34, r: 30, t: 16, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
             const maxMl = Math.max(850, ...rows.map(r => r.ml)) + 50;
             const maxFeeds = Math.max(10, ...rows.map(r => r.feeds)) + 1;
+            const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = '12px sans-serif';
+            ctx.font = tickFont;
             for (let i = 0; i <= 4; i++) {
                 const y = pad.t + ch - (i / 4) * ch;
                 ctx.strokeStyle = '#E2E8F0';
@@ -1489,14 +1568,14 @@
                 ctx.fillStyle = '#64748B';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 6, y);
+                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 5, y);
 
                 ctx.textAlign = 'left';
-                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}c`, pad.l + cw + 6, y);
+                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}c`, pad.l + cw + 5, y);
             }
 
             const stepX = cw / rows.length;
-            const barW = Math.max(3, Math.min(20, stepX * 0.62));
+            const barW = Math.max(1.5, Math.min(18, stepX * 0.65));
 
             rows.forEach((r, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
@@ -1543,22 +1622,23 @@
             ctx.stroke();
 
             rows.forEach((r, i) => {
+                if (rows.length > 35 && i !== dashHoverIdx) return;
                 const cx = pad.l + (i + 0.5) * stepX;
                 const y = pad.t + ch - (r.feeds / maxFeeds) * ch;
                 ctx.fillStyle = '#EC4899';
                 ctx.beginPath();
-                ctx.arc(cx, y, i === dashHoverIdx ? 4.2 : 2.5, 0, Math.PI * 2);
+                ctx.arc(cx, y, i === dashHoverIdx ? 4.2 : 2.3, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            const maxLabels = Math.max(4, Math.floor(cw / 60));
+            const maxLabels = Math.max(3, Math.floor(cw / 52));
             const labelStep = Math.max(1, Math.ceil(rows.length / maxLabels));
             ctx.fillStyle = '#64748B';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             rows.forEach((r, i) => {
                 if (i % labelStep === 0 || i === rows.length - 1) {
-                    ctx.fillText(shortDateLabel(r.date), pad.l + (i + 0.5) * stepX, pad.t + ch + 8);
+                    ctx.fillText(shortDateLabel(r.date), pad.l + (i + 0.5) * stepX, pad.t + ch + 7);
                 }
             });
         }
@@ -1594,7 +1674,7 @@
                 return { ...pt, ageMo, who, mlKg: avg3 ? avg3 / pt.kg : null };
             });
 
-            const pad = { l: 40, r: 42, t: 20, b: 28 };
+            const pad = { l: 34, r: 30, t: 18, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
 
@@ -1602,8 +1682,9 @@
             const minKg = Math.max(2.0, Math.floor((Math.min(...allKgVals) - 0.3) * 2) / 2);
             const maxKg = Math.ceil((Math.max(...allKgVals) + 0.3) * 2) / 2;
             const minMk = 80, maxMk = 250;
+            const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = '12px sans-serif';
+            ctx.font = tickFont;
             for (let i = 0; i <= 4; i++) {
                 const y = pad.t + ch - (i / 4) * ch;
                 ctx.strokeStyle = '#E2E8F0';
@@ -1615,10 +1696,10 @@
                 ctx.fillStyle = '#64748B';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText((minKg + (i / 4) * (maxKg - minKg)).toFixed(1), pad.l - 6, y);
+                ctx.fillText((minKg + (i / 4) * (maxKg - minKg)).toFixed(1), pad.l - 5, y);
 
                 ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round(minMk + (i / 4) * (maxMk - minMk))), pad.l + cw + 6, y);
+                ctx.fillText(String(Math.round(minMk + (i / 4) * (maxMk - minMk))), pad.l + cw + 5, y);
             }
 
             const t0 = new Date(enriched[0].date + 'T00:00:00').getTime();
@@ -1683,14 +1764,20 @@
             });
             ctx.stroke();
 
+            let lastLabelX = -Infinity;
+            const lastIdx = enriched.length - 1;
+            const lastX = xOf(enriched[lastIdx].date);
             enriched.forEach((p, i) => {
                 const x = xOf(p.date), y = yKgOf(p.kg);
                 ctx.fillStyle = '#EC4899';
                 ctx.beginPath();
-                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.arc(x, y, 3.6, 0, Math.PI * 2);
                 ctx.fill();
 
-                if (i === 0 || i === enriched.length - 1 || i % 2 === 0) {
+                const isLast = i === lastIdx;
+                const fitsGap = (x - lastLabelX >= 42) && (isLast || lastX - x >= 36);
+                if (i === 0 || isLast || fitsGap) {
+                    lastLabelX = x;
                     ctx.fillStyle = '#0F172A';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'bottom';
@@ -1698,7 +1785,7 @@
 
                     ctx.fillStyle = '#64748B';
                     ctx.textBaseline = 'top';
-                    ctx.fillText(shortDateLabel(p.date), x, pad.t + ch + 8);
+                    ctx.fillText(shortDateLabel(p.date), x, pad.t + ch + 7);
                 }
             });
         }
@@ -1749,13 +1836,14 @@
             const r = pearsonCorr(intervals.map(x => x.mlKg), intervals.map(x => x.gPerDay));
             dashCorrBadge.textContent = r !== null ? `r = ${r.toFixed(2)}` : '—';
 
-            const pad = { l: 42, r: 42, t: 18, b: 28 };
+            const pad = { l: 34, r: 30, t: 16, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
             const maxG = Math.max(80, Math.ceil(Math.max(...intervals.map(x => x.gPerDay)) / 10) * 10);
             const maxMk = Math.max(240, Math.ceil(Math.max(...intervals.map(x => x.mlKg)) / 20) * 20);
+            const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = '12px sans-serif';
+            ctx.font = tickFont;
             for (let i = 0; i <= 4; i++) {
                 const y = pad.t + ch - (i / 4) * ch;
                 ctx.strokeStyle = '#E2E8F0';
@@ -1767,14 +1855,18 @@
                 ctx.fillStyle = '#64748B';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(`${Math.round((i / 4) * maxG)}g`, pad.l - 6, y);
+                ctx.fillText(`${Math.round((i / 4) * maxG)}g`, pad.l - 5, y);
 
                 ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round((i / 4) * maxMk)), pad.l + cw + 6, y);
+                ctx.fillText(String(Math.round((i / 4) * maxMk)), pad.l + cw + 5, y);
             }
 
             const stepX = cw / intervals.length;
-            const bw = Math.max(12, stepX * 0.54);
+            const bw = Math.max(6, Math.min(24, stepX * 0.6));
+            let lastVelLabelX = -Infinity;
+            const lastVelIdx = intervals.length - 1;
+            const lastVelX = pad.l + (lastVelIdx + 0.5) * stepX;
+
             intervals.forEach((it, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const bh = Math.max(0, (it.gPerDay / maxG) * ch);
@@ -1786,9 +1878,13 @@
                 ctx.textBaseline = 'bottom';
                 ctx.fillText(String(Math.round(it.gPerDay)), cx, pad.t + ch - bh - 3);
 
-                ctx.fillStyle = '#64748B';
-                ctx.textBaseline = 'top';
-                ctx.fillText(it.label, cx, pad.t + ch + 8);
+                const isLast = i === lastVelIdx;
+                if (i === 0 || isLast || (cx - lastVelLabelX >= 36 && lastVelX - cx >= 34)) {
+                    lastVelLabelX = cx;
+                    ctx.fillStyle = '#64748B';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(it.label, cx, pad.t + ch + 7);
+                }
             });
 
             ctx.strokeStyle = '#10B981';
@@ -1835,12 +1931,13 @@
                 });
             }
 
-            const pad = { l: 42, r: 40, t: 14, b: 28 };
+            const pad = { l: 34, r: 30, t: 16, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
             const maxMl = 800, maxPerFeed = 160;
+            const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = '12px sans-serif';
+            ctx.font = tickFont;
             for (let i = 0; i <= 4; i++) {
                 const y = pad.t + ch - (i / 4) * ch;
                 ctx.strokeStyle = '#E2E8F0';
@@ -1852,24 +1949,27 @@
                 ctx.fillStyle = '#64748B';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 6, y);
+                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 5, y);
 
                 ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round((i / 4) * maxPerFeed)), pad.l + cw + 6, y);
+                ctx.fillText(String(Math.round((i / 4) * maxPerFeed)), pad.l + cw + 5, y);
             }
 
             const stepX = cw / weeks.length;
-            const bw = Math.max(10, stepX * 0.56);
+            const bw = Math.max(6, Math.min(24, stepX * 0.58));
+            const wkStep = stepX < 26 ? 2 : 1;
             weeks.forEach((wk, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const bh = (wk.avgMl / maxMl) * ch;
                 ctx.fillStyle = 'rgba(245, 158, 11, 0.82)';
                 ctx.fillRect(cx - bw / 2, pad.t + ch - bh, bw, bh);
 
-                ctx.fillStyle = '#64748B';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
-                ctx.fillText(wk.label, cx, pad.t + ch + 8);
+                if (i % wkStep === 0 || i === weeks.length - 1) {
+                    ctx.fillStyle = '#64748B';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(wk.label, cx, pad.t + ch + 7);
+                }
             });
 
             ctx.strokeStyle = '#2563EB';
@@ -1895,7 +1995,7 @@
         function handleDashPointer(clientX) {
             const rect = dashMainChart.getBoundingClientRect();
             const x = clientX - rect.left;
-            const padL = 42, padR = 40;
+            const padL = 34, padR = 30;
             const cw = rect.width - padL - padR;
             const dailyAll = buildDailySeries();
             const rows = getDashboardFilteredDays(dailyAll);
@@ -2234,6 +2334,7 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 updateHeaderSubtitle();
+                updateLastEntryBanner();
                 if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
                     setDefaultDateTimeForTab(currentTab);
                 }
@@ -2263,7 +2364,9 @@
 
             switchTab('milk');
             syncModeUI();
+            updateLastEntryBanner();
             renderHistory();
+            setInterval(updateLastEntryBanner, 60000);
 
             if (isSheetConnected()) {
                 fetchEntries(false);
