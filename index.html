@@ -203,10 +203,10 @@
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
-            <!-- Nút bấm chính OK kèm huy hiệu nhắc màu -->
+            <!-- Nút bấm chính OK kèm huy hiệu nhắc màu (dùng thẻ <a> để iOS Universal Link & Android Intent mở thẳng app Google Calendar) -->
             <div class="space-y-2 pt-0.5">
-                <button type="button" id="submitBtn"
-                    class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300">
+                <a id="submitBtn" href="https://calendar.google.com/calendar/render"
+                    class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none">
                     <div class="flex items-center gap-2 text-base">
                         <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -218,7 +218,7 @@
                         <span id="colorDotOnBtn" class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-600"></span>
                         <span id="colorTextOnBtn">Nhớ chọn màu Vàng (Banana)</span>
                     </span>
-                </button>
+                </a>
 
                 <!-- Xem trước tiêu đề & Hướng dẫn nhỏ ngay dưới nút Lưu -->
                 <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center space-y-0.5">
@@ -375,15 +375,32 @@
         // Trạng thái hiện tại
         let currentTab = 'milk';
         let selectedPoopStatus = 'Bình thường';
+        let hasManuallyEditedDateTime = false;
+        let lastSubmitAt = 0;
 
         function padZero(num) {
             return String(num).padStart(2, '0');
         }
 
-        function setCurrentDateTime() {
-            const now = new Date();
-            entryDateInput.value = `${now.getFullYear()}-${padZero(now.getMonth() + 1)}-${padZero(now.getDate())}`;
-            entryTimeInput.value = `${padZero(now.getHours())}:${padZero(now.getMinutes())}`;
+        function setDateTimeWithOffset(offsetMinutes = 0) {
+            const target = new Date(Date.now() + offsetMinutes * 60000);
+            entryDateInput.value = `${target.getFullYear()}-${padZero(target.getMonth() + 1)}-${padZero(target.getDate())}`;
+            entryTimeInput.value = `${padZero(target.getHours())}:${padZero(target.getMinutes())}`;
+        }
+
+        function setDefaultDateTimeForTab(tabKey) {
+            // Uống sữa mặc định lùi 30 phút so với thời điểm mở ứng dụng
+            const offset = tabKey === 'milk' ? -30 : 0;
+            setDateTimeWithOffset(offset);
+        }
+
+        function isAndroidDevice() {
+            return /Android/i.test(navigator.userAgent || '');
+        }
+
+        function isIOSDevice() {
+            return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
         function showToast(msg) {
@@ -414,9 +431,28 @@
             return '';
         }
 
+        function getEndTimeText(timeStr, durationMins) {
+            if (!timeStr || !timeStr.includes(':')) return '';
+            const [hour, minute] = timeStr.split(':').map(Number);
+            const totalMins = (hour * 60 + minute + durationMins) % (24 * 60);
+            const endHour = Math.floor(totalMins / 60);
+            const endMin = totalMins % 60;
+            return `${padZero(endHour)}:${padZero(endMin)}`;
+        }
+
         function updatePreview() {
             previewTitle.textContent = getFormattedTitle();
-            previewDuration.textContent = TAB_CONFIG[currentTab].durationText;
+            if (currentTab === 'weight') {
+                previewDuration.textContent = TAB_CONFIG.weight.durationText;
+            } else {
+                const durationMins = currentTab === 'poop' ? 15 : 30;
+                const startTime = entryTimeInput.value;
+                const endTime = getEndTimeText(startTime, durationMins);
+                previewDuration.textContent = startTime && endTime
+                    ? `(${startTime}–${endTime} • ${durationMins} phút)`
+                    : TAB_CONFIG[currentTab].durationText;
+            }
+            updateSubmitLink();
         }
 
         /**
@@ -465,11 +501,15 @@
             }
 
             // Cập nhật nút OK và huy hiệu nhắc màu
-            submitBtn.className = `w-full py-3 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300`;
+            submitBtn.className = `w-full py-3 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-sm shadow-md flex flex-col items-center justify-center gap-1 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none`;
             colorBadgeOnBtn.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 ${cfg.badgeTextClass}`;
             colorDotOnBtn.className = `w-2.5 h-2.5 rounded-full border ${cfg.dotClass}`;
             colorTextOnBtn.textContent = cfg.colorReminder;
             entryNotesInput.placeholder = cfg.notePlaceholder;
+
+            if (!hasManuallyEditedDateTime) {
+                setDefaultDateTimeForTab(tabKey);
+            }
 
             updatePreview();
         }
@@ -510,6 +550,51 @@
             };
 
             return `${formatDT(startDate)}/${formatDT(endDate)}`;
+        }
+
+        function buildCalendarUrl() {
+            const dateVal = entryDateInput.value;
+            const timeVal = entryTimeInput.value;
+            const notesVal = entryNotesInput.value.trim();
+
+            if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
+                return null;
+            }
+
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: getFormattedTitle(),
+                dates: buildCalendarDates(dateVal, timeVal, currentTab),
+                ctz: 'Europe/Paris',
+                src: ALICE_CALENDAR_ID
+            });
+
+            if (notesVal) {
+                params.append('details', notesVal);
+            }
+
+            const webUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
+
+            // Trên Android dùng intent:// để ép mở trực tiếp app Google Calendar (fallback về web nếu chưa cài app)
+            if (isAndroidDevice()) {
+                return `intent://calendar.google.com/calendar/render?${params.toString()}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+            }
+
+            return webUrl;
+        }
+
+        function updateSubmitLink() {
+            const url = buildCalendarUrl();
+            submitBtn.href = url || '#';
+
+            // Trên iOS và Android, không dùng target="_blank" để Universal Link / Intent chuyển thẳng sang app Google Calendar
+            if (isAndroidDevice() || isIOSDevice()) {
+                submitBtn.removeAttribute('target');
+                submitBtn.removeAttribute('rel');
+            } else {
+                submitBtn.setAttribute('target', '_blank');
+                submitBtn.setAttribute('rel', 'noopener noreferrer');
+            }
         }
 
         function saveToHistory(entry) {
@@ -569,7 +654,24 @@
             });
         });
 
-        nowBtn.addEventListener('click', setCurrentDateTime);
+        nowBtn.addEventListener('click', () => {
+            hasManuallyEditedDateTime = true;
+            setDateTimeWithOffset(0);
+            updatePreview();
+        });
+
+        [entryDateInput, entryTimeInput].forEach(el => {
+            el.addEventListener('input', () => {
+                hasManuallyEditedDateTime = true;
+                updatePreview();
+            });
+            el.addEventListener('change', () => {
+                hasManuallyEditedDateTime = true;
+                updatePreview();
+            });
+        });
+
+        entryNotesInput.addEventListener('input', updateSubmitLink);
 
         volButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -598,13 +700,18 @@
             });
         });
 
-        // Xử lý bấm OK - Mở Google Calendar
-        submitBtn.addEventListener('click', () => {
+        // Cập nhật href trước khi ngón tay nhấc lên để iOS/Android nhận đúng URL mới nhất
+        submitBtn.addEventListener('pointerdown', updateSubmitLink);
+        submitBtn.addEventListener('touchstart', updateSubmitLink, { passive: true });
+
+        // Xử lý bấm OK - Mở ứng dụng Google Calendar qua thẻ <a>
+        submitBtn.addEventListener('click', (e) => {
             const dateVal = entryDateInput.value;
             const timeVal = entryTimeInput.value;
             const notesVal = entryNotesInput.value.trim();
 
             if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
+                e.preventDefault();
                 showToast('Vui lòng chọn đầy đủ ngày và giờ.');
                 return;
             }
@@ -612,6 +719,7 @@
             if (currentTab === 'milk') {
                 const volVal = parseInt(milkVolumeInput.value, 10);
                 if (!volVal || volVal <= 0) {
+                    e.preventDefault();
                     showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
                     milkVolumeInput.focus();
                     return;
@@ -621,39 +729,33 @@
             if (currentTab === 'weight') {
                 const weightVal = parseFloat(babyWeightInput.value);
                 if (!weightVal || weightVal <= 0) {
+                    e.preventDefault();
                     showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
                     babyWeightInput.focus();
                     return;
                 }
             }
 
-            const eventTitle = getFormattedTitle();
-            const datesParam = buildCalendarDates(dateVal, timeVal, currentTab);
+            updateSubmitLink();
+            lastSubmitAt = Date.now();
+            hasManuallyEditedDateTime = false;
 
             saveToHistory({
                 mode: currentTab,
-                title: eventTitle,
+                title: getFormattedTitle(),
                 date: dateVal,
                 time: timeVal,
                 notes: notesVal
             });
+            // Không gọi e.preventDefault() để iOS Universal Link / Android Intent mở thẳng app Google Calendar
+        });
 
-            // Tạo URL mở thẳng Google Calendar với lịch đích Alice
-            const params = new URLSearchParams({
-                action: 'TEMPLATE',
-                text: eventTitle,
-                dates: datesParam,
-                ctz: 'Europe/Paris',
-                src: ALICE_CALENDAR_ID
-            });
-
-            // Ghép ghi chú và nhắc nhở màu vào mô tả nếu người dùng có nhập ghi chú
-            if (notesVal) {
-                params.append('details', notesVal);
+        // Khi mở lại ứng dụng từ màn hình chính sau > 1 phút, tự cập nhật lại giờ mặc định
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
+                setDefaultDateTimeForTab(currentTab);
+                updatePreview();
             }
-
-            const calendarUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
-            window.open(calendarUrl, '_blank');
         });
 
         clearHistoryBtn.addEventListener('click', () => {
@@ -681,7 +783,6 @@
 
         // Khởi tạo mặc định
         window.addEventListener('DOMContentLoaded', () => {
-            setCurrentDateTime();
             milkVolumeInput.value = '120';
             highlightVolumeButton('120');
             switchTab('milk');
