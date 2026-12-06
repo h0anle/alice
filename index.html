@@ -9,12 +9,12 @@
     <meta name="apple-mobile-web-app-title" content="Alice">
     <meta name="mobile-web-app-capable" content="yes">
     <title>Sổ Chăm Sóc Alice</title>
-    <link rel="manifest" href="/alice/manifest.webmanifest?v=3">
-    <link rel="icon" type="image/png" sizes="32x32" href="/alice/icons/favicon-32.png?v=3">
-    <link rel="icon" type="image/png" sizes="192x192" href="/alice/icons/icon-192.png?v=3">
-    <link rel="apple-touch-icon" sizes="180x180" href="/alice/icons/apple-touch-icon.png?v=3">
-    <link rel="apple-touch-icon" href="/alice/apple-touch-icon.png?v=3">
-    <link rel="shortcut icon" href="/alice/favicon.ico?v=3">
+    <link rel="manifest" href="/alice/manifest.webmanifest?v=4">
+    <link rel="icon" type="image/png" sizes="32x32" href="/alice/icons/favicon-32.png?v=4">
+    <link rel="icon" type="image/png" sizes="192x192" href="/alice/icons/icon-192.png?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="/alice/icons/apple-touch-icon.png?v=4">
+    <link rel="apple-touch-icon" href="/alice/apple-touch-icon.png?v=4">
+    <link rel="shortcut icon" href="/alice/favicon.ico?v=4">
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font chữ Inter tối ưu hiển thị tiếng Việt -->
@@ -57,9 +57,9 @@
 </head>
 <body id="appBody" class="bg-amber-50/80 text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300">
 
-    <!-- Container chính tối ưu cho thao tác một tay trên điện thoại -->
-    <div class="w-full max-w-md mx-auto px-3.5 py-3 pb-8 flex-grow">
-        
+    <!-- Container chính -->
+    <div id="appContainer" class="w-full max-w-md mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200">
+
         <!-- Header ứng dụng -->
         <header class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -71,49 +71,65 @@
                     <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5kg520g</p>
                 </div>
             </div>
-            <!-- Nút cài đặt tự động & hướng dẫn -->
+            <!-- Nút cài đặt & hướng dẫn -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="settingsBtn" aria-label="Cài đặt tự động lưu lịch"
+                <button type="button" id="settingsBtn" aria-label="Cài đặt đồng bộ & chế độ ăn"
                     class="relative w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-base shadow-sm flex items-center justify-center active:scale-95 transition">
                     <span>⚙️</span>
                     <span id="autoSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
                 </button>
-                <button type="button" id="helpBtn" aria-label="Hướng dẫn cài đặt"
+                <button type="button" id="helpBtn" aria-label="Hướng dẫn sử dụng"
                     class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-sm flex items-center justify-center active:scale-95 transition">
                     ?
                 </button>
             </div>
         </header>
 
-        <!-- Thanh chuyển đổi 3 chế độ (Tab) với màu sắc quy định -->
-        <nav class="grid grid-cols-3 gap-1.5 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Chọn loại ghi chép">
+        <!-- Thanh chuyển đổi Tab -->
+        <nav id="mainNav" class="grid grid-cols-4 gap-1 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Chọn chức năng">
             <button type="button" data-tab="milk" id="tabMilk"
-                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
+                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
                 <span class="text-base leading-none">🍼</span>
                 <span>Uống sữa</span>
             </button>
+            <button type="button" data-tab="solids" id="tabSolids"
+                class="tab-btn hidden py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-emerald-50 transition active:scale-95">
+                <span class="text-base leading-none">🥣</span>
+                <span>Ăn dặm</span>
+            </button>
             <button type="button" data-tab="weight" id="tabWeight"
-                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
+                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
                 <span class="text-base leading-none">⚖️</span>
                 <span>Cân nặng</span>
             </button>
             <button type="button" data-tab="poop" id="tabPoop"
-                class="tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
+                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
                 <span class="text-base leading-none">💩</span>
                 <span>Đi ngoài</span>
             </button>
+            <button type="button" data-tab="dashboard" id="tabDashboard"
+                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-indigo-50 transition active:scale-95">
+                <span class="text-base leading-none">📊</span>
+                <span>Tổng quan</span>
+            </button>
         </nav>
 
-        <!-- Hộp thông báo lỗi / trạng thái (thay thế alert) -->
+        <!-- Hộp thông báo trạng thái -->
         <div id="toastBox" class="hidden mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
             <span id="toastIcon">⚠️</span>
             <span id="toastMessage">Vui lòng nhập đầy đủ thông tin!</span>
         </div>
 
+        <!-- Nhắc nhẹ khi chưa kết nối Google Sheet -->
+        <div id="localModeBanner" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-white/90 border border-amber-200 text-xs text-slate-600 flex items-center justify-between gap-2 shadow-sm">
+            <span>Đang lưu cục bộ trên máy này. Kết nối Google Sheet để đồng bộ 2 vợ chồng.</span>
+            <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 font-extrabold text-amber-700 underline">Cài đặt ⚙️</button>
+        </div>
+
         <!-- Card nhập liệu chính -->
         <main id="mainCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
-            
-            <!-- Hàng chọn Ngày & Giờ (Giờ tự động ẩn khi ở tab Cân nặng - sự kiện cả ngày) -->
+
+            <!-- Hàng chọn Ngày & Giờ -->
             <div id="dateTimeGrid" class="grid grid-cols-[1.25fr_1fr] gap-2.5">
                 <div id="dateFieldWrapper" class="min-w-0">
                     <div class="flex items-center min-h-[20px] mb-1">
@@ -139,7 +155,7 @@
                 </div>
             </div>
 
-            <!-- ================= PANEL 1: UỐNG SỮA (MÀU VÀNG / BANANA) ================= -->
+            <!-- ================= PANEL 1: UỐNG SỮA ================= -->
             <div id="panelMilk" class="space-y-2.5">
                 <div>
                     <label for="milkVolume" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -151,7 +167,6 @@
                         <span class="absolute right-3.5 text-base font-extrabold text-amber-600 select-none">ml</span>
                     </div>
 
-                    <!-- Các nút chọn nhanh lượng sữa -->
                     <div class="grid grid-cols-5 gap-1.5 mt-2.5" id="quickVolumeGroup">
                         <button type="button" data-vol="60" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">60</button>
                         <button type="button" data-vol="90" class="vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">90</button>
@@ -162,24 +177,72 @@
                 </div>
             </div>
 
-            <!-- ================= PANEL 2: CÂN NẶNG (MÀU HỒNG / FLAMINGO) ================= -->
+            <!-- ================= PANEL 2: ĂN DẶM (BẬT TRONG CÀI ĐẶT) ================= -->
+            <div id="panelSolids" class="hidden space-y-2.5">
+                <div>
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Loại món ăn dặm
+                    </span>
+                    <div class="grid grid-cols-2 gap-2" id="solidsTypeGroup">
+                        <button type="button" data-solid-type="Bột / Cháo" class="solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition">
+                            🥣 Bột / Cháo
+                        </button>
+                        <button type="button" data-solid-type="Rau củ / Quả" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🥦 Rau củ / Quả
+                        </button>
+                        <button type="button" data-solid-type="Đạm / Thịt cá" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🍗 Đạm / Thịt cá
+                        </button>
+                        <button type="button" data-solid-type="Bánh / Phụ" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🍪 Bánh / Phụ
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="solidsAmount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Khẩu phần ăn
+                        </label>
+                        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold" id="solidsUnitGroup">
+                            <button type="button" data-unit="g" class="solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white">g</button>
+                            <button type="button" data-unit="ml" class="solid-unit-btn px-2 py-0.5 rounded-md text-slate-600">ml</button>
+                            <button type="button" data-unit="muỗng" class="solid-unit-btn px-2 py-0.5 rounded-md text-slate-600">muỗng</button>
+                        </div>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input type="number" id="solidsAmount" inputmode="decimal" placeholder="50" min="1" max="1000" step="5"
+                            class="w-full bg-emerald-50/70 border-2 border-emerald-300 rounded-xl pl-3.5 pr-16 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition">
+                        <span id="solidsUnitLabel" class="absolute right-3.5 text-base font-extrabold text-emerald-700 select-none">g</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 mt-2.5" id="quickSolidsGroup">
+                        <button type="button" data-solid-amt="30" class="solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">30</button>
+                        <button type="button" data-solid-amt="50" class="solid-amt-btn py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-600 active:scale-95 transition">50</button>
+                        <button type="button" data-solid-amt="80" class="solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">80</button>
+                        <button type="button" data-solid-amt="100" class="solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">100</button>
+                        <button type="button" data-solid-amt="150" class="solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">150</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PANEL 3: CÂN NẶNG ================= -->
             <div id="panelWeight" class="hidden space-y-2.5">
                 <div>
                     <label for="babyWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Cân nặng hiện tại (kg)
                     </label>
                     <div class="relative flex items-center">
-                        <input type="number" id="babyWeight" inputmode="decimal" step="0.05" placeholder="6.2" min="1" max="30"
+                        <input type="number" id="babyWeight" inputmode="decimal" step="0.01" placeholder="5.65" min="1" max="30"
                             class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
                         <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
                     </div>
                     <p class="text-[11px] text-slate-400 mt-1.5">
-                        Ví dụ: Nhập <strong class="text-slate-600">6.2</strong> cho 6 cân 2. Sự kiện sẽ được lưu dạng cả ngày.
+                        Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.
                     </p>
                 </div>
             </div>
 
-            <!-- ================= PANEL 3: ĐI NGOÀI (MÀU NÂU) ================= -->
+            <!-- ================= PANEL 4: ĐI NGOÀI ================= -->
             <div id="panelPoop" class="hidden space-y-2.5">
                 <div>
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -202,69 +265,212 @@
                 </div>
             </div>
 
-            <!-- Ghi chú thêm (dùng chung cho cả 3 tab) -->
+            <!-- Ghi chú thêm -->
             <div>
                 <label for="entryNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Ghi chú thêm (tùy chọn)
                 </label>
-                <input type="text" id="entryNotes" placeholder="VD: Vitamin D, trớ ít..."
+                <input type="text" id="entryNotes" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
-            <!-- Nút bấm chính OK (dùng thẻ <a> để iOS Universal Link & Android Intent mở thẳng app Google Calendar) -->
-            <div class="space-y-2 pt-0.5">
-                <a id="submitBtn" href="https://calendar.google.com/calendar/render"
-                    class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none">
-                    <span id="submitBtnText">OK - Thêm vào Lịch Alice</span>
+            <!-- Nút bấm chính OK -->
+            <div class="pt-0.5">
+                <button type="button" id="submitBtn"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 cursor-pointer select-none">
+                    <span id="submitBtnText">OK - Lưu ghi chép</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
-                </a>
-
-                <!-- Xem trước tiêu đề -->
-                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
-                    <p class="text-xs text-slate-600">
-                        Tiêu đề: <strong id="previewTitle" class="text-slate-900">🍼 Sữa: 120 ml</strong> <span id="previewDuration" class="text-slate-400">(30 phút)</span>
-                    </p>
-                </div>
+                </button>
             </div>
         </main>
 
-        <!-- Lịch sử nhập gần nhất -->
-        <section class="mt-4">
-            <div class="flex items-center justify-between mb-2 px-1">
+        <!-- Lịch sử vừa ghi gần đây (nhóm theo ngày, mặc định 2 ngày, có nút xóa xác nhận) -->
+        <section id="historySection" class="mt-4">
+            <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
                 <h2 id="historyTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Vừa ghi gần đây (trên máy này)
+                    Vừa ghi gần đây
                 </h2>
-                <div class="flex items-center gap-2">
-                    <button type="button" id="refreshHistoryBtn" class="text-xs font-bold text-slate-500 hover:text-slate-800 hidden">
-                        ↻ Làm mới
-                    </button>
-                    <button type="button" id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 hidden">
-                        Xóa lịch sử
+                <div class="flex items-center gap-1.5">
+                    <select id="historyDaysSelect" aria-label="Số ngày hiển thị"
+                        class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <option value="2" selected>2 ngày</option>
+                        <option value="7">7 ngày</option>
+                        <option value="14">14 ngày</option>
+                        <option value="30">30 ngày</option>
+                    </select>
+                    <button type="button" id="refreshHistoryBtn"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 active:scale-95 transition">
+                        ↻
                     </button>
                 </div>
             </div>
-            <div id="historyList" class="space-y-2">
+            <div id="historyList" class="space-y-3">
                 <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
-                    Chưa có ghi chép nào từ ứng dụng này.
+                    Chưa có ghi chép nào.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB TỔNG QUAN / DASHBOARD ================= -->
+        <section id="panelDashboard" class="hidden space-y-3.5">
+            <!-- Thanh chọn khoảng thời gian -->
+            <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dashRangeGroup">
+                    <button type="button" data-range="7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="14" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">30 ngày</button>
+                    <button type="button" data-range="90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
+                </div>
+                <button type="button" id="dashRefreshBtn" aria-label="Làm mới dữ liệu tổng quan"
+                    class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 active:scale-95 transition">
+                    ↻
+                </button>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB sữa / ngày</div>
+                    <div id="dashKpiMl" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">—</div>
+                    <div id="dashKpiMlSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB số cữ / ngày</div>
+                    <div id="dashKpiFeeds" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">—</div>
+                    <div id="dashKpiToday" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cân nặng mới nhất</div>
+                    <div id="dashKpiWeight" class="text-xl font-extrabold text-pink-600 mt-0.5 tabular-nums">—</div>
+                    <div id="dashKpiWeightSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chuẩn WHO bé gái</div>
+                    <div id="dashKpiWho" class="text-base font-extrabold text-emerald-700 mt-1 leading-tight">—</div>
+                    <div id="dashKpiWhoSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
+                </div>
+            </div>
+
+            <!-- Chart 1: Lượng sữa hàng ngày & số lần ăn -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Lượng sữa (ml) & Số lần ăn mỗi ngày</h2>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Sữa (ml)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> TB 7 ngày</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> Số cữ (trục phải)</span>
+                    </div>
+                </div>
+                <div id="dashHoverReadout" class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
+                    Chạm lên biểu đồ để xem chi tiết từng ngày.
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <div id="dashMainWrap" class="min-w-[460px]">
+                        <canvas id="dashMainChart" class="w-full block cursor-crosshair" style="height: 230px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Cân nặng vs Chuẩn WHO bé gái & ml/kg/ngày -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng)</h2>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> Alice (kg)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-slate-500 inline-block border-t border-dashed"></span> WHO chuẩn TB (0 SD)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-300 inline-block"></span> Vùng bình thường (-2SD..+2SD)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-emerald-600 inline-block"></span> ml/kg/ngày</span>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <div class="min-w-[460px]">
+                        <canvas id="dashWeightChart" class="w-full block" style="height: 230px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 3: Tốc độ tăng cân (g/ngày) & Mức ăn (ml/kg/ngày) -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Tốc độ tăng cân (g/ngày) & Mức ăn (ml/kg/ngày)</h2>
+                        <p class="text-[11px] text-slate-500">Đối chiếu từng chặng cân (bỏ qua chặng &lt; 3 ngày &amp; mốc mặc quần áo)</p>
+                    </div>
+                    <span id="dashCorrBadge" class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">—</span>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <div class="min-w-[440px]">
+                        <canvas id="dashVelocityChart" class="w-full block" style="height: 215px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 4: Diễn biến theo tuần -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Diễn biến theo tuần: TB ml/ngày & TB ml/cữ</h2>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> TB ml/ngày</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> TB ml/cữ (trục phải)</span>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <div class="min-w-[440px]">
+                        <canvas id="dashWeeklyChart" class="w-full block" style="height: 210px;"></canvas>
+                    </div>
                 </div>
             </div>
         </section>
 
     </div>
 
-    <!-- Modal cài đặt tự động ghi lịch Alice -->
+    <!-- Modal xác nhận xóa -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
+            <h3 class="text-base font-extrabold text-slate-900">Xác nhận xóa ghi chép</h3>
+            <p id="deleteConfirmText" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Bạn có chắc muốn xóa mục này không?
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="cancelDeleteBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
+                    Hủy
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-sm active:scale-95 transition">
+                    Xóa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal cài đặt -->
     <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Tự động lưu & tô màu ⚙️</h3>
+                <h3 class="text-base font-extrabold text-slate-900">Cài đặt ứng dụng ⚙️</h3>
                 <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Kết nối Google Apps Script để bấm <strong>OK</strong> là lưu thẳng vào lịch <strong>Alice</strong> và tự gắn màu (Vàng / Hồng / Graphite), không cần mở app lịch.
-            </p>
-            <div class="space-y-2.5">
+
+            <!-- Section 1: Chế độ ăn mở rộng -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-extrabold text-slate-800">🥣 Bật chế độ Ăn dặm</div>
+                    <div class="text-[11px] text-slate-500">Hiện thêm tab Ăn dặm khi bé lớn hơn</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="solidsToggle" class="sr-only peer">
+                    <div class="w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+                </label>
+            </div>
+
+            <!-- Section 2: Google Drive / Google Sheets -->
+            <div class="space-y-2.5 border-t border-slate-100 pt-3">
+                <div class="text-xs font-extrabold text-slate-800">📊 Đồng bộ Google Sheet (Google Drive)</div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    Lưu trực tiếp vào Google Sheet chung trên Drive của 2 vợ chồng (đồng bộ 2 chiều, thêm &amp; xóa tức thì, không cần Google Calendar).
+                </p>
                 <div>
                     <label for="gasUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Link Web App (Apps Script)
@@ -280,26 +486,32 @@
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
             </div>
+
             <div id="settingsStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></div>
-            <div class="space-y-2 pt-1">
+
+            <div class="space-y-2">
                 <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
-                    Kiểm tra & Lưu cấu hình
+                    Kiểm tra &amp; Lưu cấu hình
                 </button>
-                <button type="button" id="copyShareLinkBtn" class="w-full py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs border border-amber-200 active:scale-95 transition hidden">
+                <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer"
+                    class="hidden w-full py-2.5 rounded-2xl bg-emerald-50 text-emerald-900 font-bold text-xs border border-emerald-200 text-center block no-underline active:scale-95 transition">
+                    📊 Mở Google Sheet dữ liệu trên Drive
+                </a>
+                <button type="button" id="copyShareLinkBtn" class="hidden w-full py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs border border-amber-200 active:scale-95 transition">
                     🔗 Sao chép link cài nhanh cho vợ/chồng
                 </button>
-                <button type="button" id="clearSettingsBtn" class="w-full py-2 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-xs active:scale-95 transition hidden">
-                    Tắt đồng bộ tự động (mở app như cũ)
+                <button type="button" id="clearSettingsBtn" class="hidden w-full py-2 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-xs active:scale-95 transition">
+                    Ngắt kết nối Google Sheet (dùng cục bộ)
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Modal hướng dẫn thêm vào màn hình chính -->
+    <!-- Modal hướng dẫn -->
     <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Cài ra màn hình chính</h3>
+                <h3 class="text-base font-extrabold text-slate-900">Hướng dẫn sử dụng</h3>
                 <button type="button" id="closeHelpBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
             <div class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -307,9 +519,10 @@
                 <p><strong>iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ</strong> (ô vuông mũi tên lên) → <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</p>
             </div>
             <div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900 border border-amber-200 space-y-1">
-                <p><strong>💡 Lưu ý khi lưu trên Google Calendar:</strong></p>
-                <p>1. Kiểm tra mục lịch đang chọn là <strong>Alice</strong>.</p>
-                <p>2. Mặc định sự kiện sẽ dùng màu <strong>Hồng</strong> của lịch Alice (bạn có thể đổi màu khác tùy ý nếu muốn).</p>
+                <p><strong>💡 Đồng bộ 2 vợ chồng &amp; Tổng quan:</strong></p>
+                <p>1. Kết nối Google Sheet trong mục <strong>⚙️</strong> để mọi dữ liệu ăn uống, cân nặng, đi ngoài tự động lưu lên Google Drive và đồng bộ 2 chiều giữa 2 máy.</p>
+                <p>2. Mở tab <strong>📊 Tổng quan</strong> để xem biểu đồ lượng sữa, cân nặng đối chiếu chuẩn <strong>WHO bé gái</strong> và tốc độ tăng cân.</p>
+                <p>3. Khi bé bắt đầu ăn dặm, bật công tắc <strong>🥣 Ăn dặm</strong> trong mục <strong>⚙️</strong>.</p>
             </div>
             <button type="button" id="gotItBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">
                 Đã hiểu
@@ -318,16 +531,46 @@
     </div>
 
     <script>
-        // ID lịch Google Calendar của Alice
-        const ALICE_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
         const ALICE_BIRTH_DATE = '2026-09-04';
         const DEFAULT_LATEST_WEIGHT_KG = 5.52;
-        const STORAGE_KEY = 'alice_care_history_v2';
+
+        const STORAGE_ENTRIES_KEY = 'alice_sheet_entries_cache_v1';
         const GAS_URL_KEY = 'alice_gas_url_v1';
         const GAS_PIN_KEY = 'alice_family_pin_v1';
+        const SHEET_URL_KEY = 'alice_sheet_url_v1';
+        const SOLIDS_ENABLED_KEY = 'alice_enable_solids_v1';
         const LATEST_WEIGHT_KEY = 'alice_latest_weight_kg_v1';
+        const HISTORY_DAYS_KEY = 'alice_history_days_v1';
 
-        // Cấu hình giao diện cho từng chế độ
+        // Chuẩn tăng trưởng WHO bé gái 0–24 tháng: [ageMonths, -2SD, -1SD, median(0SD), +1SD, +2SD]
+        const WHO_GIRLS_WEIGHT = [
+            [0, 2.4, 2.8, 3.2, 3.7, 4.2],
+            [1, 3.2, 3.6, 4.2, 4.8, 5.5],
+            [2, 3.9, 4.5, 5.1, 5.8, 6.6],
+            [3, 4.5, 5.2, 5.8, 6.6, 7.5],
+            [4, 5.0, 5.7, 6.4, 7.3, 8.2],
+            [5, 5.4, 6.1, 6.9, 7.8, 8.8],
+            [6, 5.7, 6.5, 7.3, 8.2, 9.3],
+            [7, 6.0, 6.8, 7.6, 8.6, 9.8],
+            [8, 6.3, 7.0, 7.9, 9.0, 10.2],
+            [9, 6.5, 7.3, 8.2, 9.3, 10.5],
+            [10, 6.7, 7.5, 8.5, 9.6, 10.9],
+            [11, 6.9, 7.7, 8.7, 9.9, 11.2],
+            [12, 7.0, 7.9, 8.9, 10.1, 11.5],
+            [13, 7.2, 8.1, 9.2, 10.4, 11.8],
+            [14, 7.4, 8.3, 9.4, 10.6, 12.1],
+            [15, 7.6, 8.5, 9.6, 10.9, 12.4],
+            [16, 7.7, 8.7, 9.8, 11.1, 12.6],
+            [17, 7.9, 8.9, 10.0, 11.4, 12.9],
+            [18, 8.1, 9.1, 10.2, 11.6, 13.2],
+            [19, 8.2, 9.2, 10.4, 11.8, 13.5],
+            [20, 8.4, 9.4, 10.6, 12.1, 13.7],
+            [21, 8.6, 9.6, 10.9, 12.3, 14.0],
+            [22, 8.7, 9.8, 11.1, 12.5, 14.3],
+            [23, 8.9, 10.0, 11.3, 12.8, 14.6],
+            [24, 9.0, 10.2, 11.5, 13.0, 14.8]
+        ];
+
         const TAB_CONFIG = {
             milk: {
                 icon: '🍼',
@@ -337,11 +580,23 @@
                 cardBorder: 'border-amber-200',
                 nowBtnColor: 'text-amber-600',
                 btnClass: 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-200/80',
+                activeTabClass: 'font-extrabold bg-amber-400 text-slate-950 shadow-sm',
                 notePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
-                durationText: '(30 phút)',
                 badgeLabel: 'Uống sữa',
-                badgeBg: 'bg-amber-100 text-amber-900',
-                colorName: 'màu Vàng'
+                badgeBg: 'bg-amber-100 text-amber-900'
+            },
+            solids: {
+                icon: '🥣',
+                metaColor: '#10B981',
+                bodyBg: 'bg-emerald-50/80',
+                headerBg: 'bg-emerald-500 border-emerald-400',
+                cardBorder: 'border-emerald-200',
+                nowBtnColor: 'text-emerald-700',
+                btnClass: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-200/80',
+                activeTabClass: 'font-extrabold bg-emerald-500 text-white shadow-sm',
+                notePlaceholder: 'VD: Bí đỏ nghiền, ăn hết, thích thú...',
+                badgeLabel: 'Ăn dặm',
+                badgeBg: 'bg-emerald-100 text-emerald-900'
             },
             weight: {
                 icon: '⚖️',
@@ -351,11 +606,10 @@
                 cardBorder: 'border-pink-200',
                 nowBtnColor: 'text-pink-600',
                 btnClass: 'bg-pink-500 hover:bg-pink-600 text-white shadow-pink-200/80',
+                activeTabClass: 'font-extrabold bg-pink-500 text-white shadow-sm',
                 notePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
-                durationText: '(Cả ngày)',
                 badgeLabel: 'Cân nặng',
-                badgeBg: 'bg-pink-100 text-pink-900',
-                colorName: 'màu Hồng'
+                badgeBg: 'bg-pink-100 text-pink-900'
             },
             poop: {
                 icon: '💩',
@@ -365,61 +619,106 @@
                 cardBorder: 'border-amber-800/25',
                 nowBtnColor: 'text-amber-800',
                 btnClass: 'bg-amber-900 hover:bg-amber-950 text-white shadow-stone-300',
+                activeTabClass: 'font-extrabold bg-amber-900 text-white shadow-sm',
                 notePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
-                durationText: '(15 phút)',
                 badgeLabel: 'Đi ngoài',
-                badgeBg: 'bg-amber-900/15 text-amber-950',
-                colorName: 'màu Graphite'
+                badgeBg: 'bg-amber-900/15 text-amber-950'
+            },
+            dashboard: {
+                icon: '📊',
+                metaColor: '#4F46E5',
+                bodyBg: 'bg-slate-100',
+                headerBg: 'bg-indigo-600 border-indigo-500',
+                cardBorder: 'border-indigo-200',
+                nowBtnColor: 'text-indigo-600',
+                btnClass: 'bg-indigo-600 text-white',
+                activeTabClass: 'font-extrabold bg-indigo-600 text-white shadow-sm',
+                notePlaceholder: '',
+                badgeLabel: 'Tổng quan',
+                badgeBg: 'bg-indigo-100 text-indigo-900'
             }
         };
 
         // DOM Elements
         const appBody = document.getElementById('appBody');
+        const appContainer = document.getElementById('appContainer');
         const metaThemeColor = document.getElementById('metaThemeColor');
         const headerIcon = document.getElementById('headerIcon');
+        const headerSubtitle = document.getElementById('headerSubtitle');
+        const mainNav = document.getElementById('mainNav');
         const mainCard = document.getElementById('mainCard');
         const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabSolids = document.getElementById('tabSolids');
+        const localModeBanner = document.getElementById('localModeBanner');
+        const bannerOpenSettingsBtn = document.getElementById('bannerOpenSettingsBtn');
 
         const dateTimeGrid = document.getElementById('dateTimeGrid');
-        const dateFieldWrapper = document.getElementById('dateFieldWrapper');
         const timeFieldWrapper = document.getElementById('timeFieldWrapper');
         const entryDateInput = document.getElementById('entryDate');
         const entryTimeInput = document.getElementById('entryTime');
         const nowBtn = document.getElementById('nowBtn');
 
         const panelMilk = document.getElementById('panelMilk');
+        const panelSolids = document.getElementById('panelSolids');
         const panelWeight = document.getElementById('panelWeight');
         const panelPoop = document.getElementById('panelPoop');
+        const panelDashboard = document.getElementById('panelDashboard');
 
         const milkVolumeInput = document.getElementById('milkVolume');
         const volButtons = document.querySelectorAll('.vol-btn');
+        const solidTypeButtons = document.querySelectorAll('.solid-type-btn');
+        const solidUnitButtons = document.querySelectorAll('.solid-unit-btn');
+        const solidAmtButtons = document.querySelectorAll('.solid-amt-btn');
+        const solidsAmountInput = document.getElementById('solidsAmount');
+        const solidsUnitLabel = document.getElementById('solidsUnitLabel');
         const babyWeightInput = document.getElementById('babyWeight');
         const poopButtons = document.querySelectorAll('.poop-btn');
         const entryNotesInput = document.getElementById('entryNotes');
 
         const submitBtn = document.getElementById('submitBtn');
         const submitBtnText = document.getElementById('submitBtnText');
-        const previewTitle = document.getElementById('previewTitle');
-        const previewDuration = document.getElementById('previewDuration');
-        const headerSubtitle = document.getElementById('headerSubtitle');
 
         const toastBox = document.getElementById('toastBox');
         const toastIcon = document.getElementById('toastIcon');
         const toastMessage = document.getElementById('toastMessage');
-        const historyTitle = document.getElementById('historyTitle');
-        const historyList = document.getElementById('historyList');
-        const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
-        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
-        // Modal cài đặt & hướng dẫn
+        const historySection = document.getElementById('historySection');
+        const historyDaysSelect = document.getElementById('historyDaysSelect');
+        const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
+        const historyList = document.getElementById('historyList');
+
+        // Dashboard DOM
+        const dashRangeButtons = document.querySelectorAll('.dash-range-btn');
+        const dashRefreshBtn = document.getElementById('dashRefreshBtn');
+        const dashKpiMl = document.getElementById('dashKpiMl');
+        const dashKpiMlSub = document.getElementById('dashKpiMlSub');
+        const dashKpiFeeds = document.getElementById('dashKpiFeeds');
+        const dashKpiToday = document.getElementById('dashKpiToday');
+        const dashKpiWeight = document.getElementById('dashKpiWeight');
+        const dashKpiWeightSub = document.getElementById('dashKpiWeightSub');
+        const dashKpiWho = document.getElementById('dashKpiWho');
+        const dashKpiWhoSub = document.getElementById('dashKpiWhoSub');
+        const dashHoverReadout = document.getElementById('dashHoverReadout');
+        const dashMainWrap = document.getElementById('dashMainWrap');
+        const dashMainChart = document.getElementById('dashMainChart');
+        const dashCorrBadge = document.getElementById('dashCorrBadge');
+
+        // Modals
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteConfirmText = document.getElementById('deleteConfirmText');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
         const settingsModal = document.getElementById('settingsModal');
         const settingsBtn = document.getElementById('settingsBtn');
         const autoSyncDot = document.getElementById('autoSyncDot');
         const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const solidsToggle = document.getElementById('solidsToggle');
         const gasUrlInput = document.getElementById('gasUrlInput');
         const familyPinInput = document.getElementById('familyPinInput');
         const settingsStatus = document.getElementById('settingsStatus');
         const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const openSheetLink = document.getElementById('openSheetLink');
         const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
         const clearSettingsBtn = document.getElementById('clearSettingsBtn');
 
@@ -428,24 +727,49 @@
         const closeHelpBtn = document.getElementById('closeHelpBtn');
         const gotItBtn = document.getElementById('gotItBtn');
 
-        // Trạng thái hiện tại
+        // App State
         let currentTab = 'milk';
         let selectedPoopStatus = 'Bình thường';
+        let selectedSolidType = 'Bột / Cháo';
+        let selectedSolidUnit = 'g';
         let hasManuallyEditedDateTime = false;
         let lastSubmitAt = 0;
         let isSubmitting = false;
+        let isRefreshing = false;
         let toastTimer = null;
+        let pendingDeleteId = null;
+        let dashRange = '30';
+        let dashHoverIdx = -1;
+        let allEntries = [];
 
+        // --- Storage & Config Helpers ---
         function getGasUrl() {
             return (localStorage.getItem(GAS_URL_KEY) || '').trim();
         }
-
         function getGasPin() {
             return (localStorage.getItem(GAS_PIN_KEY) || '').trim();
         }
-
-        function isAutoSyncEnabled() {
+        function isSheetConnected() {
             return Boolean(getGasUrl());
+        }
+        function isSolidsEnabled() {
+            return localStorage.getItem(SOLIDS_ENABLED_KEY) === 'true';
+        }
+        function getSheetUrl() {
+            return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+        }
+        function getLatestWeightKg() {
+            const fromData = computeLatestWeightFromEntries(allEntries);
+            if (fromData !== null) return fromData;
+            const saved = parseFloat(localStorage.getItem(LATEST_WEIGHT_KEY));
+            return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_LATEST_WEIGHT_KG;
+        }
+        function setLatestWeightKg(kg) {
+            const num = parseFloat(kg);
+            if (Number.isFinite(num) && num > 0) {
+                localStorage.setItem(LATEST_WEIGHT_KEY, String(num));
+                updateHeaderSubtitle();
+            }
         }
 
         function escapeHtml(str) {
@@ -461,40 +785,20 @@
             return String(num).padStart(2, '0');
         }
 
-        function setDateTimeWithOffset(offsetMinutes = 0) {
-            const target = new Date(Date.now() + offsetMinutes * 60000);
-            entryDateInput.value = `${target.getFullYear()}-${padZero(target.getMonth() + 1)}-${padZero(target.getDate())}`;
-            entryTimeInput.value = `${padZero(target.getHours())}:${padZero(target.getMinutes())}`;
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
         }
 
-        function setDefaultDateTimeForTab(tabKey) {
-            // Uống sữa mặc định lùi 30 phút so với thời điểm mở ứng dụng
-            const offset = tabKey === 'milk' ? -30 : 0;
-            setDateTimeWithOffset(offset);
+        function dateDaysAgoStr(daysAgo) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
         }
 
-        function isAndroidDevice() {
-            return /Android/i.test(navigator.userAgent || '');
-        }
-
-        function isIOSDevice() {
-            return /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
-                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        }
-
-        function showToast(msg, type = 'error') {
-            if (toastTimer) clearTimeout(toastTimer);
-            toastMessage.textContent = msg;
-            if (type === 'success') {
-                toastIcon.textContent = '✅';
-                toastBox.className = 'mb-3 p-3 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
-            } else {
-                toastIcon.textContent = '⚠️';
-                toastBox.className = 'mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
-            }
-            toastTimer = setTimeout(() => {
-                toastBox.classList.add('hidden');
-            }, 4000);
+        function shortDateLabel(dateStr) {
+            const p = String(dateStr || '').split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}` : dateStr;
         }
 
         function formatAliceAge(birthDateStr = ALICE_BIRTH_DATE) {
@@ -532,358 +836,1151 @@
             return `${wholeKg}kg${String(grams).padStart(3, '0')}g`;
         }
 
-        function getLatestWeightKg() {
-            const saved = parseFloat(localStorage.getItem(LATEST_WEIGHT_KEY));
-            return Number.isFinite(saved) && saved > 0 ? saved : DEFAULT_LATEST_WEIGHT_KG;
-        }
-
-        function setLatestWeightKg(kg) {
-            const num = parseFloat(kg);
-            if (Number.isFinite(num) && num > 0) {
-                localStorage.setItem(LATEST_WEIGHT_KEY, String(num));
-                updateHeaderSubtitle();
-            }
-        }
-
         function updateHeaderSubtitle() {
             const ageText = formatAliceAge();
             const weightText = formatWeightKgG(getLatestWeightKg());
             headerSubtitle.textContent = weightText ? `${ageText} - ${weightText}` : ageText;
         }
 
-        function syncModeUI() {
-            const enabled = isAutoSyncEnabled();
-            autoSyncDot.classList.toggle('hidden', !enabled);
-            updateHeaderSubtitle();
-            historyTitle.textContent = enabled
-                ? 'Vừa ghi gần đây (trên lịch Alice)'
-                : 'Vừa ghi gần đây (trên máy này)';
-            refreshHistoryBtn.classList.toggle('hidden', !enabled);
-            copyShareLinkBtn.classList.toggle('hidden', !enabled);
-            clearSettingsBtn.classList.toggle('hidden', !enabled);
-            if (!isSubmitting) {
-                submitBtnText.textContent = enabled
-                    ? 'OK - Lưu ngay vào Lịch Alice'
-                    : 'OK - Thêm vào Lịch Alice';
+        function showToast(msg, type = 'error') {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastMessage.textContent = msg;
+            if (type === 'success') {
+                toastIcon.textContent = '✅';
+                toastBox.className = 'mb-3 p-3 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
+            } else {
+                toastIcon.textContent = '⚠️';
+                toastBox.className = 'mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
+            }
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 4000);
+        }
+
+        function setDateTimeWithOffset(offsetMinutes = 0) {
+            const target = new Date(Date.now() + offsetMinutes * 60000);
+            entryDateInput.value = `${target.getFullYear()}-${padZero(target.getMonth() + 1)}-${padZero(target.getDate())}`;
+            entryTimeInput.value = `${padZero(target.getHours())}:${padZero(target.getMinutes())}`;
+        }
+
+        function setDefaultDateTimeForTab(tabKey) {
+            const offset = tabKey === 'milk' ? -30 : 0;
+            setDateTimeWithOffset(offset);
+        }
+
+        function parseWeightKg(entry) {
+            if (!entry || entry.mode !== 'weight') return null;
+            if (entry.amount !== '' && entry.amount !== null && entry.amount !== undefined) {
+                const n = Number(entry.amount);
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+            const t = String(entry.title || '');
+            const mKgG = t.match(/(\d+)\s*kg\s*(\d+)/i);
+            if (mKgG) return parseFloat(`${mKgG[1]}.${mKgG[2]}`);
+            const mDec = t.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
+            if (mDec) return parseFloat(mDec[1].replace(',', '.'));
+            return null;
+        }
+
+        function parseMilkMl(entry) {
+            if (!entry || entry.mode !== 'milk') return 0;
+            if (entry.amount !== '' && entry.amount !== null && entry.amount !== undefined) {
+                const n = Number(entry.amount);
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+            const m = String(entry.title || '').match(/(\d+)\s*ml/i);
+            return m ? parseInt(m[1], 10) : 0;
+        }
+
+        function computeLatestWeightFromEntries(entries) {
+            const sorted = sortEntriesNewest(entries || []);
+            for (const e of sorted) {
+                const kg = parseWeightKg(e);
+                if (kg !== null) return kg;
+            }
+            return null;
+        }
+
+        function sortEntriesNewest(list) {
+            return [...list].sort((a, b) => {
+                if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                const ta = a.time || '00:00';
+                const tb = b.time || '00:00';
+                if (ta !== tb) return ta < tb ? 1 : -1;
+                const ca = a.createdAt || '';
+                const cb = b.createdAt || '';
+                return ca < cb ? 1 : (ca > cb ? -1 : 0);
+            });
+        }
+
+        function loadCachedEntries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ENTRIES_KEY);
+                const parsed = JSON.parse(raw || '[]');
+                return Array.isArray(parsed) ? sortEntriesNewest(parsed) : [];
+            } catch {
+                return [];
             }
         }
 
-        /**
-         * Tạo tiêu đề sự kiện chuẩn theo từng chế độ
-         */
-        function getFormattedTitle() {
+        function saveCachedEntries(list) {
+            allEntries = sortEntriesNewest(list || []);
+            try {
+                localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(allEntries));
+            } catch (e) {
+                console.warn('Cache write failed:', e);
+            }
+            const latestKg = computeLatestWeightFromEntries(allEntries);
+            if (latestKg !== null) setLatestWeightKg(latestKg);
+            else updateHeaderSubtitle();
+        }
+
+        function syncModeUI() {
+            const connected = isSheetConnected();
+            const solidsOn = isSolidsEnabled();
+
+            autoSyncDot.classList.toggle('hidden', !connected);
+            localModeBanner.classList.toggle('hidden', connected || currentTab === 'dashboard');
+            copyShareLinkBtn.classList.toggle('hidden', !connected);
+            clearSettingsBtn.classList.toggle('hidden', !connected);
+
+            const sheetUrl = getSheetUrl();
+            if (connected && sheetUrl) {
+                openSheetLink.href = sheetUrl;
+                openSheetLink.classList.remove('hidden');
+            } else {
+                openSheetLink.classList.add('hidden');
+            }
+
+            tabSolids.classList.toggle('hidden', !solidsOn);
+            mainNav.classList.toggle('grid-cols-5', solidsOn);
+            mainNav.classList.toggle('grid-cols-4', !solidsOn);
+            if (!solidsOn && currentTab === 'solids') {
+                switchTab('milk');
+            }
+
+            updateHeaderSubtitle();
+            if (!isSubmitting) {
+                submitBtnText.textContent = connected
+                    ? 'OK - Lưu ngay'
+                    : 'OK - Lưu tạm trên máy';
+            }
+        }
+
+        function getCurrentEntryPayload() {
+            const dateVal = entryDateInput.value;
+            const timeVal = currentTab === 'weight' ? '' : entryTimeInput.value;
+            const notesVal = entryNotesInput.value.trim();
+
+            let title = '';
+            let amount = '';
+            let unit = '';
+            let category = '';
+
             if (currentTab === 'milk') {
-                const vol = milkVolumeInput.value.trim() || '...';
-                return `🍼 Sữa: ${vol} ml`;
-            }
-            if (currentTab === 'weight') {
-                const w = babyWeightInput.value.trim() || '...';
-                return `⚖️ Cân nặng: ${w} kg`;
-            }
-            if (currentTab === 'poop') {
-                return selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
+                amount = parseInt(milkVolumeInput.value, 10);
+                unit = 'ml';
+                title = `🍼 Sữa: ${amount} ml`;
+            } else if (currentTab === 'solids') {
+                amount = parseFloat(solidsAmountInput.value);
+                unit = selectedSolidUnit;
+                category = selectedSolidType;
+                title = `🥣 ${selectedSolidType}: ${amount} ${unit}`;
+            } else if (currentTab === 'weight') {
+                amount = parseFloat(babyWeightInput.value);
+                unit = 'kg';
+                title = `⚖️ Cân nặng: ${amount} kg`;
+            } else if (currentTab === 'poop') {
+                category = selectedPoopStatus;
+                title = selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
                     ? `💩 Đi ngoài (${selectedPoopStatus})`
                     : `💩 Đi ngoài`;
             }
-            return '';
+
+            return {
+                id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                mode: currentTab,
+                date: dateVal,
+                time: timeVal,
+                amount,
+                unit,
+                category,
+                title,
+                notes: notesVal,
+                createdAt: new Date().toISOString()
+            };
         }
 
-        function getEndTimeText(timeStr, durationMins) {
-            if (!timeStr || !timeStr.includes(':')) return '';
-            const [hour, minute] = timeStr.split(':').map(Number);
-            const totalMins = (hour * 60 + minute + durationMins) % (24 * 60);
-            const endHour = Math.floor(totalMins / 60);
-            const endMin = totalMins % 60;
-            return `${padZero(endHour)}:${padZero(endMin)}`;
-        }
-
-        function updatePreview() {
-            previewTitle.textContent = getFormattedTitle();
-            if (currentTab === 'weight') {
-                previewDuration.textContent = TAB_CONFIG.weight.durationText;
-            } else {
-                const durationMins = currentTab === 'poop' ? 15 : 30;
-                const startTime = entryTimeInput.value;
-                const endTime = getEndTimeText(startTime, durationMins);
-                previewDuration.textContent = startTime && endTime
-                    ? `(${startTime}–${endTime} • ${durationMins} phút)`
-                    : TAB_CONFIG[currentTab].durationText;
-            }
-            updateSubmitLink();
-        }
-
-        /**
-         * Chuyển đổi giao diện & màu sắc chủ đạo theo Tab
-         */
         function switchTab(tabKey) {
             currentTab = tabKey;
-            const cfg = TAB_CONFIG[tabKey];
+            const cfg = TAB_CONFIG[tabKey] || TAB_CONFIG.milk;
+            const isDash = tabKey === 'dashboard';
 
-            // Đổi màu thanh trạng thái điện thoại & nền trang
             metaThemeColor.setAttribute('content', cfg.metaColor);
             appBody.className = `${cfg.bodyBg} text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300`;
+            appContainer.className = isDash
+                ? 'w-full max-w-2xl mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200'
+                : 'w-full max-w-md mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200';
 
-            // Đổi icon header & viền card
             headerIcon.textContent = cfg.icon;
             headerIcon.className = `w-10 h-10 shrink-0 rounded-xl ${cfg.headerBg} flex items-center justify-center text-xl shadow-sm border transition-colors duration-300`;
             mainCard.className = `bg-white rounded-2xl p-4 shadow-sm border-2 ${cfg.cardBorder} space-y-3.5 transition-colors duration-300`;
             nowBtn.className = `text-[11px] font-extrabold ${cfg.nowBtnColor} whitespace-nowrap shrink-0 active:scale-95 transition`;
 
-            // Cập nhật trạng thái active cho 3 nút Tab
             tabButtons.forEach(btn => {
                 const isTarget = btn.dataset.tab === tabKey;
-                btn.className = 'tab-btn py-2 px-1.5 rounded-xl text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ';
-                if (isTarget) {
-                    if (tabKey === 'milk') btn.className += 'font-extrabold bg-amber-400 text-slate-950 shadow-sm';
-                    if (tabKey === 'weight') btn.className += 'font-extrabold bg-pink-500 text-white shadow-sm';
-                    if (tabKey === 'poop') btn.className += 'font-extrabold bg-amber-900 text-white shadow-sm';
-                } else {
-                    btn.className += 'font-bold text-slate-600 hover:bg-slate-100';
-                }
+                const hiddenCls = (btn.id === 'tabSolids' && !isSolidsEnabled()) ? 'hidden ' : '';
+                btn.className = `tab-btn ${hiddenCls}py-2 px-1 rounded-xl text-[11px] sm:text-xs flex flex-col items-center justify-center gap-0.5 transition active:scale-95 `;
+                btn.className += isTarget ? cfg.activeTabClass : 'font-bold text-slate-600 hover:bg-slate-100';
             });
 
-            // Ẩn/hiện panel tương ứng và điều chỉnh ô nhập giờ (Cân nặng là sự kiện cả ngày)
-            panelMilk.classList.toggle('hidden', tabKey !== 'milk');
-            panelWeight.classList.toggle('hidden', tabKey !== 'weight');
-            panelPoop.classList.toggle('hidden', tabKey !== 'poop');
+            mainCard.classList.toggle('hidden', isDash);
+            historySection.classList.toggle('hidden', isDash);
+            panelDashboard.classList.toggle('hidden', !isDash);
+            localModeBanner.classList.toggle('hidden', isSheetConnected() || isDash);
 
-            if (tabKey === 'weight') {
-                timeFieldWrapper.classList.add('hidden');
-                dateTimeGrid.classList.remove('grid-cols-[1.25fr_1fr]');
-                dateTimeGrid.classList.add('grid-cols-1');
+            if (!isDash) {
+                panelMilk.classList.toggle('hidden', tabKey !== 'milk');
+                panelSolids.classList.toggle('hidden', tabKey !== 'solids');
+                panelWeight.classList.toggle('hidden', tabKey !== 'weight');
+                panelPoop.classList.toggle('hidden', tabKey !== 'poop');
+
+                if (tabKey === 'weight') {
+                    timeFieldWrapper.classList.add('hidden');
+                    dateTimeGrid.classList.remove('grid-cols-[1.25fr_1fr]');
+                    dateTimeGrid.classList.add('grid-cols-1');
+                } else {
+                    timeFieldWrapper.classList.remove('hidden');
+                    dateTimeGrid.classList.remove('grid-cols-1');
+                    dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
+                }
+
+                submitBtn.className = `w-full py-3.5 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 cursor-pointer select-none`;
+                entryNotesInput.placeholder = cfg.notePlaceholder;
+
+                if (!hasManuallyEditedDateTime) {
+                    setDefaultDateTimeForTab(tabKey);
+                }
             } else {
-                timeFieldWrapper.classList.remove('hidden');
-                dateTimeGrid.classList.remove('grid-cols-1');
-                dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
+                requestAnimationFrame(() => renderDashboard());
             }
-
-            // Cập nhật nút OK
-            submitBtn.className = `w-full py-3.5 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 no-underline cursor-pointer select-none`;
-            entryNotesInput.placeholder = cfg.notePlaceholder;
-
-            if (!hasManuallyEditedDateTime) {
-                setDefaultDateTimeForTab(tabKey);
-            }
-
-            updatePreview();
         }
 
         function highlightVolumeButton(val) {
             volButtons.forEach(btn => {
-                if (btn.dataset.vol === String(val)) {
-                    btn.className = 'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition';
-                } else {
-                    btn.className = 'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
-                }
+                btn.className = btn.dataset.vol === String(val)
+                    ? 'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition'
+                    : 'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
             });
         }
 
-        /**
-         * Tạo chuỗi thời gian cho Google Calendar URL:
-         * - Sữa: +30 phút
-         * - Đi ngoài: +15 phút
-         * - Cân nặng: Cả ngày (YYYYMMDD/YYYYMMDD+1)
-         */
-        function buildCalendarDates(dateStr, timeStr, mode) {
-            const [year, month, day] = dateStr.split('-').map(Number);
-
-            if (mode === 'weight') {
-                const startDay = new Date(year, month - 1, day);
-                const nextDay = new Date(year, month - 1, day + 1);
-                const formatAllDay = (d) => `${d.getFullYear()}${padZero(d.getMonth() + 1)}${padZero(d.getDate())}`;
-                return `${formatAllDay(startDay)}/${formatAllDay(nextDay)}`;
-            }
-
-            const [hour, minute] = timeStr.split(':').map(Number);
-            const durationMins = mode === 'poop' ? 15 : 30;
-            const startDate = new Date(year, month - 1, day, hour, minute, 0);
-            const endDate = new Date(startDate.getTime() + durationMins * 60000);
-
-            const formatDT = (d) => {
-                return `${d.getFullYear()}${padZero(d.getMonth() + 1)}${padZero(d.getDate())}T${padZero(d.getHours())}${padZero(d.getMinutes())}00`;
-            };
-
-            return `${formatDT(startDate)}/${formatDT(endDate)}`;
+        function highlightSolidAmtButton(val) {
+            solidAmtButtons.forEach(btn => {
+                btn.className = btn.dataset.solidAmt === String(val)
+                    ? 'solid-amt-btn py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-600 active:scale-95 transition'
+                    : 'solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
+            });
         }
 
-        function buildCalendarUrl() {
-            const dateVal = entryDateInput.value;
-            const timeVal = entryTimeInput.value;
-            const notesVal = entryNotesInput.value.trim();
+        // --- Recent History Rendering (Grouped by Day + Delete Button) ---
+        function formatDayHeading(dateStr) {
+            const today = todayStr();
+            const yesterday = dateDaysAgoStr(1);
+            const shortD = shortDateLabel(dateStr);
+            if (dateStr === today) return `Hôm nay (${shortD})`;
+            if (dateStr === yesterday) return `Hôm qua (${shortD})`;
+            return `Ngày ${shortD}`;
+        }
 
-            if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
-                return null;
+        function renderHistory() {
+            const daysWindow = parseInt(historyDaysSelect.value || '2', 10) || 2;
+            const cutoff = dateDaysAgoStr(daysWindow - 1);
+            const visible = allEntries.filter(it => (it.date || '') >= cutoff);
+
+            if (visible.length === 0) {
+                historyList.innerHTML = `
+                    <div class="bg-white/70 border border-slate-200/70 rounded-xl p-4 text-center text-xs text-slate-400">
+                        Không có ghi chép nào trong ${daysWindow} ngày gần đây.
+                    </div>`;
+                return;
             }
 
-            const params = new URLSearchParams({
-                action: 'TEMPLATE',
-                text: getFormattedTitle(),
-                dates: buildCalendarDates(dateVal, timeVal, currentTab),
-                ctz: 'Europe/Paris',
-                src: ALICE_CALENDAR_ID
+            const groups = new Map();
+            visible.forEach(item => {
+                const k = item.date || 'Khác';
+                if (!groups.has(k)) groups.set(k, []);
+                groups.get(k).push(item);
             });
 
-            if (notesVal) {
-                params.append('details', notesVal);
-            }
+            const htmlParts = [];
+            groups.forEach((items, dateStr) => {
+                let dayMilkMl = 0;
+                let dayMilkCount = 0;
+                let daySolidsG = 0;
+                items.forEach(it => {
+                    if (it.mode === 'milk') {
+                        dayMilkCount += 1;
+                        dayMilkMl += parseMilkMl(it);
+                    } else if (it.mode === 'solids' && it.unit === 'g' && Number(it.amount)) {
+                        daySolidsG += Number(it.amount);
+                    }
+                });
 
-            const webUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
+                const summaryParts = [];
+                if (dayMilkCount > 0) summaryParts.push(`🍼 ${dayMilkMl} ml • ${dayMilkCount} cữ`);
+                if (daySolidsG > 0) summaryParts.push(`🥣 ${daySolidsG} g`);
 
-            // Trên Android dùng intent:// để ép mở trực tiếp app Google Calendar (fallback về web nếu chưa cài app)
-            if (isAndroidDevice()) {
-                return `intent://calendar.google.com/calendar/render?${params.toString()}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
-            }
-
-            return webUrl;
-        }
-
-        function updateSubmitLink() {
-            const url = buildCalendarUrl();
-            submitBtn.href = url || '#';
-
-            // Trên iOS và Android, không dùng target="_blank" để Universal Link / Intent chuyển thẳng sang app Google Calendar
-            if (isAndroidDevice() || isIOSDevice()) {
-                submitBtn.removeAttribute('target');
-                submitBtn.removeAttribute('rel');
-            } else {
-                submitBtn.setAttribute('target', '_blank');
-                submitBtn.setAttribute('rel', 'noopener noreferrer');
-            }
-        }
-
-        function saveToHistory(entry) {
-            try {
-                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                existing.unshift(entry);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 5)));
-                renderHistory();
-            } catch (e) {
-                console.error('Không thể lưu lịch sử:', e);
-            }
-        }
-
-        function renderHistory(overrideItems = null) {
-            try {
-                const items = Array.isArray(overrideItems)
-                    ? overrideItems
-                    : JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                if (items.length === 0) {
-                    clearHistoryBtn.classList.add('hidden');
-                    historyList.innerHTML = `
-                        <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
-                            Chưa có ghi chép nào từ ứng dụng này.
-                        </div>`;
-                    return;
-                }
-
-                clearHistoryBtn.classList.toggle('hidden', isAutoSyncEnabled());
-                historyList.innerHTML = items.map(item => {
-                    const parts = String(item.date || '').split('-');
-                    const shortDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : escapeHtml(item.date);
+                const cardsHtml = items.map(item => {
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
                     const timePart = (item.mode === 'weight' || !item.time) ? 'Cả ngày' : `🕒 ${escapeHtml(item.time)}`;
-                    const notesHtml = item.notes ? `• 📝 ${escapeHtml(item.notes)}` : '';
+                    const notesHtml = item.notes ? ` • 📝 ${escapeHtml(item.notes)}` : '';
 
                     return `
                         <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between gap-2 shadow-sm">
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.title)}</div>
                                 <div class="text-xs text-slate-500 mt-0.5 truncate">
-                                    ${timePart} • 📅 ${shortDate} ${notesHtml}
+                                    ${timePart}${notesHtml}
                                 </div>
                             </div>
-                            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badgeBg}">
-                                ${cfg.badgeLabel}
-                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cfg.badgeBg}">
+                                    ${cfg.badgeLabel}
+                                </span>
+                                <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="Xóa mục này"
+                                    class="delete-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
+                                    🗑️
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
-            } catch (e) {
-                console.error('Lỗi đọc lịch sử:', e);
-            }
-        }
 
-        async function fetchRemoteRecent() {
-            const url = getGasUrl();
-            if (!url) return;
-            try {
-                const q = new URLSearchParams({ action: 'recent', limit: '8', pin: getGasPin() });
-                const resp = await fetch(`${url}?${q.toString()}`);
-                const data = await resp.json();
-                if (data && data.ok) {
-                    if (data.latestWeightKg) {
-                        setLatestWeightKg(data.latestWeightKg);
-                    }
-                    if (Array.isArray(data.items)) {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(data.items));
-                        renderHistory(data.items);
-                    }
-                }
-            } catch (e) {
-                console.warn('Không tải được lịch sử từ Google Calendar:', e);
-            }
-        }
-
-        function applyHashConfigIfPresent() {
-            const rawHash = window.location.hash || '';
-            if (!rawHash.includes('gas=')) return;
-            try {
-                const params = new URLSearchParams(rawHash.slice(1));
-                const gas = (params.get('gas') || '').trim();
-                const pin = (params.get('pin') || '').trim();
-                if (gas && gas.startsWith('https://script.google.com/')) {
-                    localStorage.setItem(GAS_URL_KEY, gas);
-                    localStorage.setItem(GAS_PIN_KEY, pin);
-                    history.replaceState(null, '', window.location.pathname + window.location.search);
-                    showToast('Đã cài xong đồng bộ tự động vào lịch Alice!', 'success');
-                }
-            } catch (e) {
-                console.error('Lỗi đọc cấu hình từ link:', e);
-            }
-        }
-
-        // --- Sự kiện tương tác ---
-
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                switchTab(btn.dataset.tab);
+                htmlParts.push(`
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 px-1">
+                            <span class="text-xs font-extrabold text-slate-700">${escapeHtml(formatDayHeading(dateStr))}</span>
+                            ${summaryParts.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${escapeHtml(summaryParts.join(' • '))}</span>` : ''}
+                        </div>
+                        <div class="space-y-1.5">${cardsHtml}</div>
+                    </div>
+                `);
             });
+
+            historyList.innerHTML = htmlParts.join('');
+        }
+
+        // --- 2-Way Fetch & Sync ---
+        async function fetchEntries(showFeedback = false) {
+            const url = getGasUrl();
+            if (!url) {
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                return;
+            }
+            if (isRefreshing) return;
+            isRefreshing = true;
+            refreshHistoryBtn.disabled = true;
+            dashRefreshBtn.disabled = true;
+            refreshHistoryBtn.textContent = '⏳';
+            dashRefreshBtn.textContent = '⏳';
+
+            try {
+                const q = new URLSearchParams({
+                    action: 'list',
+                    days: 'all',
+                    pin: getGasPin(),
+                    _t: String(Date.now())
+                });
+                const resp = await fetch(`${url}?${q.toString()}`, { cache: 'no-store' });
+                const data = await resp.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || 'Không tải được dữ liệu từ Google Sheet.');
+                }
+                if (data.sheetUrl) {
+                    localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
+                }
+                saveCachedEntries(data.items || []);
+                if (data.latestWeightKg) {
+                    setLatestWeightKg(data.latestWeightKg);
+                }
+                syncModeUI();
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                if (showFeedback) {
+                    showToast(`Đã đồng bộ ${(data.items || []).length} ghi chép từ Google Sheet.`, 'success');
+                }
+            } catch (err) {
+                if (showFeedback) {
+                    showToast(`Lỗi làm mới: ${err.message || err}`);
+                }
+            } finally {
+                isRefreshing = false;
+                refreshHistoryBtn.disabled = false;
+                dashRefreshBtn.disabled = false;
+                refreshHistoryBtn.textContent = '↻';
+                dashRefreshBtn.textContent = '↻';
+            }
+        }
+
+        // --- Delete Flow ---
+        function openDeleteModal(id) {
+            const target = allEntries.find(e => e.id === id);
+            if (!target) return;
+            pendingDeleteId = id;
+            const timeTxt = target.time ? `${target.time} • ` : '';
+            deleteConfirmText.textContent = `Bạn có chắc muốn xóa "${target.title}" (${timeTxt}${shortDateLabel(target.date)}) không?`;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        historyList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.delete-entry-btn');
+            if (!btn) return;
+            openDeleteModal(btn.dataset.deleteId);
+        });
+
+        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+        deleteModal.addEventListener('click', (e) => {
+            if (e.target === deleteModal) closeDeleteModal();
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (!pendingDeleteId) return;
+            const idToDelete = pendingDeleteId;
+
+            if (!isSheetConnected()) {
+                saveCachedEntries(allEntries.filter(e => e.id !== idToDelete));
+                closeDeleteModal();
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                showToast('Đã xóa mục ghi chép.', 'success');
+                return;
+            }
+
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.textContent = 'Đang xóa...';
+            try {
+                const resp = await fetch(getGasUrl(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'delete',
+                        id: idToDelete,
+                        pin: getGasPin()
+                    })
+                });
+                const res = await resp.json();
+                if (!res || !res.ok) {
+                    throw new Error((res && res.error) || 'Không xóa được trên Google Sheet.');
+                }
+                if (Array.isArray(res.items)) {
+                    saveCachedEntries(res.items);
+                } else {
+                    saveCachedEntries(allEntries.filter(e => e.id !== idToDelete));
+                }
+                if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
+                closeDeleteModal();
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                showToast('Đã xóa và đồng bộ với Google Sheet!', 'success');
+            } catch (err) {
+                showToast(`Lỗi xóa: ${err.message || err}`);
+            } finally {
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.textContent = 'Xóa';
+            }
+        });
+
+        // --- Dashboard & WHO Analytics ---
+        function interpolateWho(ageMonths) {
+            const clamped = Math.max(0, Math.min(24, ageMonths));
+            const i0 = Math.floor(clamped);
+            const i1 = Math.min(24, i0 + 1);
+            const t = clamped - i0;
+            const a = WHO_GIRLS_WEIGHT[i0];
+            const b = WHO_GIRLS_WEIGHT[i1];
+            return {
+                sd_2: a[1] + (b[1] - a[1]) * t,
+                sd_1: a[2] + (b[2] - a[2]) * t,
+                median: a[3] + (b[3] - a[3]) * t,
+                sd1: a[4] + (b[4] - a[4]) * t,
+                sd2: a[5] + (b[5] - a[5]) * t
+            };
+        }
+
+        function ageInMonthsAt(dateStr) {
+            const d0 = new Date(ALICE_BIRTH_DATE + 'T00:00:00');
+            const d1 = new Date(dateStr + 'T00:00:00');
+            return Math.max(0, (d1 - d0) / (86400000 * 30.4375));
+        }
+
+        function buildDailySeries() {
+            const map = new Map();
+            allEntries.forEach(e => {
+                if (!e.date) return;
+                if (!map.has(e.date)) {
+                    map.set(e.date, { date: e.date, ml: 0, feeds: 0, solidsG: 0, notesCount: 0 });
+                }
+                const row = map.get(e.date);
+                if (e.mode === 'milk') {
+                    row.feeds += 1;
+                    row.ml += parseMilkMl(e);
+                } else if (e.mode === 'solids' && e.unit === 'g' && Number(e.amount)) {
+                    row.solidsG += Number(e.amount);
+                }
+                if (e.notes) row.notesCount += 1;
+            });
+            return [...map.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+        }
+
+        function buildWeightSeries() {
+            const byDate = new Map();
+            allEntries.forEach(e => {
+                if (e.mode !== 'weight' || !e.date) return;
+                const kg = parseWeightKg(e);
+                if (kg === null) return;
+                const clothed = /quần áo/i.test(e.title || '') || /quần áo/i.test(e.notes || '');
+                byDate.set(e.date, { date: e.date, kg, clothed, title: e.title });
+            });
+            return [...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+        }
+
+        function setupCanvas(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        function getDashboardFilteredDays(daily) {
+            const feedingDays = daily.filter(r => r.feeds > 0);
+            if (dashRange === 'all') return feedingDays;
+            const n = parseInt(dashRange, 10) || 30;
+            const cutoff = dateDaysAgoStr(n - 1);
+            return feedingDays.filter(r => r.date >= cutoff);
+        }
+
+        function pearsonCorr(xs, ys) {
+            if (xs.length < 2) return null;
+            const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+            const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+            let num = 0, dx = 0, dy = 0;
+            for (let i = 0; i < xs.length; i++) {
+                num += (xs[i] - mx) * (ys[i] - my);
+                dx += (xs[i] - mx) ** 2;
+                dy += (ys[i] - my) ** 2;
+            }
+            const den = Math.sqrt(dx * dy);
+            return den ? num / den : null;
+        }
+
+        function renderDashboard() {
+            const dailyAll = buildDailySeries();
+            const feedingAll = dailyAll.filter(r => r.feeds > 0);
+            const today = todayStr();
+
+            // 7-day rolling average on full feeding days (exclude 2026-09-05 partial start & today if partial)
+            const fullAll = feedingAll.filter(r => r.date !== '2026-09-05' && r.date !== today);
+            const ma7Map = {};
+            fullAll.forEach((r, idx) => {
+                const win = fullAll.slice(Math.max(0, idx - 6), idx + 1);
+                ma7Map[r.date] = win.reduce((s, x) => s + x.ml, 0) / win.length;
+            });
+
+            const rows = getDashboardFilteredDays(dailyAll);
+            const fullRows = rows.filter(r => r.date !== '2026-09-05' && r.date !== today);
+            const statBase = fullRows.length ? fullRows : rows;
+
+            // KPIs
+            if (statBase.length > 0) {
+                const sumMl = statBase.reduce((s, r) => s + r.ml, 0);
+                const sumFeeds = statBase.reduce((s, r) => s + r.feeds, 0);
+                dashKpiMl.textContent = `${Math.round(sumMl / statBase.length)} ml`;
+                dashKpiMlSub.textContent = `TB ${sumFeeds ? Math.round(sumMl / sumFeeds) : 0} ml/cữ (${statBase.length} ngày)`;
+                dashKpiFeeds.textContent = `${(sumFeeds / statBase.length).toFixed(1)} cữ`;
+            } else {
+                dashKpiMl.textContent = '—';
+                dashKpiMlSub.textContent = 'Chưa có dữ liệu';
+                dashKpiFeeds.textContent = '—';
+            }
+
+            const todayRow = dailyAll.find(r => r.date === today);
+            dashKpiToday.textContent = todayRow
+                ? `Hôm nay: ${todayRow.ml} ml (${todayRow.feeds} cữ)`
+                : 'Hôm nay: chưa có cữ nào';
+
+            const weightPts = buildWeightSeries();
+            if (weightPts.length > 0) {
+                const firstW = weightPts[0];
+                const lastW = weightPts[weightPts.length - 1];
+                dashKpiWeight.textContent = formatWeightKgG(lastW.kg);
+                if (weightPts.length >= 2) {
+                    const daysSpan = Math.max(1, Math.round((new Date(lastW.date) - new Date(firstW.date)) / 86400000));
+                    const gainG = (lastW.kg - firstW.kg) * 1000;
+                    dashKpiWeightSub.textContent = `+${Math.round(gainG)}g (${(gainG / daysSpan).toFixed(1)} g/ngày)`;
+                } else {
+                    dashKpiWeightSub.textContent = `Đo ngày ${shortDateLabel(lastW.date)}`;
+                }
+
+                // WHO comparison at last measured weight date
+                const ageMo = ageInMonthsAt(lastW.date);
+                const who = interpolateWho(ageMo);
+                let band = 'Bình thường (-1SD..+1SD)';
+                if (lastW.kg < who.sd_2) band = 'Dưới -2SD (cần theo dõi)';
+                else if (lastW.kg < who.sd_1) band = 'Nhẹ bình thường (-2SD..-1SD)';
+                else if (lastW.kg > who.sd2) band = 'Trên +2SD';
+                else if (lastW.kg > who.sd1) band = 'Khá bụ (+1SD..+2SD)';
+                dashKpiWho.textContent = band;
+                dashKpiWhoSub.textContent = `Chuẩn WHO (${ageMo.toFixed(1)} th): ${who.median.toFixed(2)} kg`;
+            } else {
+                const fallbackKg = getLatestWeightKg();
+                dashKpiWeight.textContent = formatWeightKgG(fallbackKg);
+                dashKpiWeightSub.textContent = 'Chưa có lịch sử cân trong Sheet';
+                const ageMo = ageInMonthsAt(today);
+                const who = interpolateWho(ageMo);
+                dashKpiWho.textContent = `WHO: ${who.median.toFixed(2)} kg`;
+                dashKpiWhoSub.textContent = `Chuẩn ở ${ageMo.toFixed(1)} tháng tuổi`;
+            }
+
+            drawDashMainChart(rows, ma7Map, today);
+            drawDashWeightChart(weightPts, dailyAll, today);
+            drawDashVelocityChart(weightPts, dailyAll, today);
+            drawDashWeeklyChart(fullAll);
+        }
+
+        function drawDashMainChart(rows, ma7Map, today) {
+            dashMainWrap.style.minWidth = rows.length > 45 ? '640px' : '460px';
+            const { ctx, w, h } = setupCanvas(dashMainChart);
+            ctx.clearRect(0, 0, w, h);
+
+            if (!rows.length) {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Chưa có dữ liệu uống sữa trong khoảng này.', w / 2, h / 2);
+                return;
+            }
+
+            const pad = { l: 42, r: 40, t: 14, b: 28 };
+            const cw = w - pad.l - pad.r;
+            const ch = h - pad.t - pad.b;
+            const maxMl = Math.max(850, ...rows.map(r => r.ml)) + 50;
+            const maxFeeds = Math.max(10, ...rows.map(r => r.feeds)) + 1;
+
+            ctx.font = '12px sans-serif';
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.t + ch - (i / 4) * ch;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(pad.l + cw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 6, y);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}c`, pad.l + cw + 6, y);
+            }
+
+            const stepX = cw / rows.length;
+            const barW = Math.max(3, Math.min(20, stepX * 0.62));
+
+            rows.forEach((r, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const bh = (r.ml / maxMl) * ch;
+                const isPartial = (r.date === '2026-09-05' || r.date === today);
+                ctx.save();
+                ctx.globalAlpha = isPartial ? 0.38 : (i === dashHoverIdx ? 1 : 0.85);
+                ctx.fillStyle = '#F59E0B';
+                ctx.fillRect(cx - barW / 2, pad.t + ch - bh, barW, bh);
+                if (i === dashHoverIdx) {
+                    ctx.globalAlpha = 1;
+                    ctx.strokeStyle = '#0F172A';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(cx - barW / 2, pad.t + ch - bh, barW, bh);
+                }
+                ctx.restore();
+            });
+
+            // 7-day moving average line
+            ctx.strokeStyle = '#2563EB';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            let started = false;
+            rows.forEach((r, i) => {
+                const ma = ma7Map[r.date];
+                if (ma == null) return;
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (ma / maxMl) * ch;
+                if (!started) { ctx.moveTo(cx, y); started = true; }
+                else ctx.lineTo(cx, y);
+            });
+            ctx.stroke();
+
+            // Daily feed count line + dots
+            ctx.strokeStyle = '#EC4899';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            rows.forEach((r, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (r.feeds / maxFeeds) * ch;
+                if (i === 0) ctx.moveTo(cx, y);
+                else ctx.lineTo(cx, y);
+            });
+            ctx.stroke();
+
+            rows.forEach((r, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (r.feeds / maxFeeds) * ch;
+                ctx.fillStyle = '#EC4899';
+                ctx.beginPath();
+                ctx.arc(cx, y, i === dashHoverIdx ? 4.2 : 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const maxLabels = Math.max(4, Math.floor(cw / 60));
+            const labelStep = Math.max(1, Math.ceil(rows.length / maxLabels));
+            ctx.fillStyle = '#64748B';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            rows.forEach((r, i) => {
+                if (i % labelStep === 0 || i === rows.length - 1) {
+                    ctx.fillText(shortDateLabel(r.date), pad.l + (i + 0.5) * stepX, pad.t + ch + 8);
+                }
+            });
+        }
+
+        function drawDashWeightChart(weightPts, dailyAll, today) {
+            const canvas = document.getElementById('dashWeightChart');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            if (!weightPts.length) {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Chưa có dữ liệu cân nặng.', w / 2, h / 2);
+                return;
+            }
+
+            const byDate = Object.fromEntries(dailyAll.map(r => [r.date, r]));
+            const enriched = weightPts.map(pt => {
+                const ageMo = ageInMonthsAt(pt.date);
+                const who = interpolateWho(ageMo);
+                // 3-day average ml ending at weight date
+                const d1 = new Date(pt.date + 'T00:00:00');
+                const win = [];
+                for (let k = 0; k < 3; k++) {
+                    const dt = new Date(d1.getTime() - k * 86400000);
+                    const ks = `${dt.getFullYear()}-${padZero(dt.getMonth() + 1)}-${padZero(dt.getDate())}`;
+                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== '2026-09-05' && ks !== today) {
+                        win.push(byDate[ks].ml);
+                    }
+                }
+                const avg3 = win.length ? (win.reduce((a, b) => a + b, 0) / win.length) : null;
+                return { ...pt, ageMo, who, mlKg: avg3 ? avg3 / pt.kg : null };
+            });
+
+            const pad = { l: 40, r: 42, t: 20, b: 28 };
+            const cw = w - pad.l - pad.r;
+            const ch = h - pad.t - pad.b;
+
+            const allKgVals = enriched.flatMap(p => [p.kg, p.who.sd_2, p.who.sd2]);
+            const minKg = Math.max(2.0, Math.floor((Math.min(...allKgVals) - 0.3) * 2) / 2);
+            const maxKg = Math.ceil((Math.max(...allKgVals) + 0.3) * 2) / 2;
+            const minMk = 80, maxMk = 250;
+
+            ctx.font = '12px sans-serif';
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.t + ch - (i / 4) * ch;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(pad.l + cw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText((minKg + (i / 4) * (maxKg - minKg)).toFixed(1), pad.l - 6, y);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(String(Math.round(minMk + (i / 4) * (maxMk - minMk))), pad.l + cw + 6, y);
+            }
+
+            const t0 = new Date(enriched[0].date + 'T00:00:00').getTime();
+            const t1 = new Date(enriched[enriched.length - 1].date + 'T00:00:00').getTime();
+            const spanT = Math.max(86400000, t1 - t0);
+            const xOf = (dateStr) => {
+                if (enriched.length === 1) return pad.l + cw / 2;
+                const t = new Date(dateStr + 'T00:00:00').getTime();
+                return pad.l + ((t - t0) / spanT) * cw;
+            };
+            const yKgOf = (kg) => pad.t + ch - ((kg - minKg) / (maxKg - minKg)) * ch;
+
+            // WHO -2SD to +2SD shaded band
+            if (enriched.length >= 2) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+                ctx.beginPath();
+                enriched.forEach((p, i) => {
+                    const x = xOf(p.date), y = yKgOf(p.who.sd2);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                for (let i = enriched.length - 1; i >= 0; i--) {
+                    ctx.lineTo(xOf(enriched[i].date), yKgOf(enriched[i].who.sd_2));
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // WHO Median dashed line
+                ctx.strokeStyle = '#64748B';
+                ctx.lineWidth = 1.6;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                enriched.forEach((p, i) => {
+                    const x = xOf(p.date), y = yKgOf(p.who.median);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // ml/kg/day line
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            let startedMk = false;
+            enriched.forEach(p => {
+                if (p.mlKg == null) return;
+                const x = xOf(p.date);
+                const y = pad.t + ch - ((Math.min(maxMk, Math.max(minMk, p.mlKg)) - minMk) / (maxMk - minMk)) * ch;
+                if (!startedMk) { ctx.moveTo(x, y); startedMk = true; }
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Alice weight curve
+            ctx.strokeStyle = '#EC4899';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            enriched.forEach((p, i) => {
+                const x = xOf(p.date), y = yKgOf(p.kg);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            enriched.forEach((p, i) => {
+                const x = xOf(p.date), y = yKgOf(p.kg);
+                ctx.fillStyle = '#EC4899';
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (i === 0 || i === enriched.length - 1 || i % 2 === 0) {
+                    ctx.fillStyle = '#0F172A';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(p.kg.toFixed(2), x, y - 5);
+
+                    ctx.fillStyle = '#64748B';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(shortDateLabel(p.date), x, pad.t + ch + 8);
+                }
+            });
+        }
+
+        function drawDashVelocityChart(weightPts, dailyAll, today) {
+            const canvas = document.getElementById('dashVelocityChart');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            const cleanPts = weightPts.filter(p => !p.clothed);
+            const byDate = Object.fromEntries(dailyAll.map(r => [r.date, r]));
+            const intervals = [];
+
+            for (let i = 1; i < cleanPts.length; i++) {
+                const a = cleanPts[i - 1], b = cleanPts[i];
+                const d0 = new Date(a.date + 'T00:00:00');
+                const d1 = new Date(b.date + 'T00:00:00');
+                const daysN = Math.round((d1 - d0) / 86400000);
+                if (daysN < 3) continue;
+                const gPerDay = ((b.kg - a.kg) * 1000) / daysN;
+                const midKg = (a.kg + b.kg) / 2;
+                const feedRows = [];
+                for (let k = 0; k < daysN; k++) {
+                    const dt = new Date(d0.getTime() + k * 86400000);
+                    const ks = `${dt.getFullYear()}-${padZero(dt.getMonth() + 1)}-${padZero(dt.getDate())}`;
+                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== '2026-09-05' && ks !== today) {
+                        feedRows.push(byDate[ks].ml);
+                    }
+                }
+                if (!feedRows.length) continue;
+                const avgMl = feedRows.reduce((s, v) => s + v, 0) / feedRows.length;
+                intervals.push({
+                    label: shortDateLabel(b.date),
+                    gPerDay,
+                    mlKg: avgMl / midKg
+                });
+            }
+
+            if (intervals.length < 2) {
+                dashCorrBadge.textContent = 'Cần ≥ 2 chặng cân';
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Chưa đủ dữ liệu chặng cân để vẽ tốc độ tăng cân.', w / 2, h / 2);
+                return;
+            }
+
+            const r = pearsonCorr(intervals.map(x => x.mlKg), intervals.map(x => x.gPerDay));
+            dashCorrBadge.textContent = r !== null ? `r = ${r.toFixed(2)}` : '—';
+
+            const pad = { l: 42, r: 42, t: 18, b: 28 };
+            const cw = w - pad.l - pad.r;
+            const ch = h - pad.t - pad.b;
+            const maxG = Math.max(80, Math.ceil(Math.max(...intervals.map(x => x.gPerDay)) / 10) * 10);
+            const maxMk = Math.max(240, Math.ceil(Math.max(...intervals.map(x => x.mlKg)) / 20) * 20);
+
+            ctx.font = '12px sans-serif';
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.t + ch - (i / 4) * ch;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(pad.l + cw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${Math.round((i / 4) * maxG)}g`, pad.l - 6, y);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(String(Math.round((i / 4) * maxMk)), pad.l + cw + 6, y);
+            }
+
+            const stepX = cw / intervals.length;
+            const bw = Math.max(12, stepX * 0.54);
+            intervals.forEach((it, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const bh = Math.max(0, (it.gPerDay / maxG) * ch);
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+                ctx.fillRect(cx - bw / 2, pad.t + ch - bh, bw, bh);
+
+                ctx.fillStyle = '#0F172A';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(String(Math.round(it.gPerDay)), cx, pad.t + ch - bh - 3);
+
+                ctx.fillStyle = '#64748B';
+                ctx.textBaseline = 'top';
+                ctx.fillText(it.label, cx, pad.t + ch + 8);
+            });
+
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            intervals.forEach((it, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (it.mlKg / maxMk) * ch;
+                if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+            });
+            ctx.stroke();
+            intervals.forEach((it, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (it.mlKg / maxMk) * ch;
+                ctx.fillStyle = '#10B981';
+                ctx.beginPath();
+                ctx.arc(cx, y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawDashWeeklyChart(fullAll) {
+            const canvas = document.getElementById('dashWeeklyChart');
+            const { ctx, w, h } = setupCanvas(canvas);
+            ctx.clearRect(0, 0, w, h);
+
+            if (fullAll.length < 2) {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Chưa đủ dữ liệu tuần.', w / 2, h / 2);
+                return;
+            }
+
+            const weeks = [];
+            for (let i = 0; i < fullAll.length; i += 7) {
+                const chunk = fullAll.slice(i, i + 7);
+                const sumMl = chunk.reduce((s, r) => s + r.ml, 0);
+                const sumFeeds = chunk.reduce((s, r) => s + r.feeds, 0);
+                weeks.push({
+                    label: `T${String(i / 7 + 1).padStart(2, '0')}`,
+                    avgMl: sumMl / chunk.length,
+                    avgPerFeed: sumFeeds ? sumMl / sumFeeds : 0
+                });
+            }
+
+            const pad = { l: 42, r: 40, t: 14, b: 28 };
+            const cw = w - pad.l - pad.r;
+            const ch = h - pad.t - pad.b;
+            const maxMl = 800, maxPerFeed = 160;
+
+            ctx.font = '12px sans-serif';
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.t + ch - (i / 4) * ch;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(pad.l + cw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 6, y);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(String(Math.round((i / 4) * maxPerFeed)), pad.l + cw + 6, y);
+            }
+
+            const stepX = cw / weeks.length;
+            const bw = Math.max(10, stepX * 0.56);
+            weeks.forEach((wk, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const bh = (wk.avgMl / maxMl) * ch;
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.82)';
+                ctx.fillRect(cx - bw / 2, pad.t + ch - bh, bw, bh);
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(wk.label, cx, pad.t + ch + 8);
+            });
+
+            ctx.strokeStyle = '#2563EB';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            weeks.forEach((wk, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
+                if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+            });
+            ctx.stroke();
+
+            weeks.forEach((wk, i) => {
+                const cx = pad.l + (i + 0.5) * stepX;
+                const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
+                ctx.fillStyle = '#2563EB';
+                ctx.beginPath();
+                ctx.arc(cx, y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function handleDashPointer(clientX) {
+            const rect = dashMainChart.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const padL = 42, padR = 40;
+            const cw = rect.width - padL - padR;
+            const dailyAll = buildDailySeries();
+            const rows = getDashboardFilteredDays(dailyAll);
+
+            if (!rows.length || x < padL || x > padL + cw) {
+                dashHoverIdx = -1;
+                dashHoverReadout.textContent = 'Chạm lên biểu đồ để xem chi tiết từng ngày.';
+            } else {
+                dashHoverIdx = Math.min(rows.length - 1, Math.max(0, Math.floor(((x - padL) / cw) * rows.length)));
+                const r = rows[dashHoverIdx];
+                const avgF = r.feeds ? Math.round(r.ml / r.feeds) : 0;
+                dashHoverReadout.innerHTML = `<strong>${shortDateLabel(r.date)}</strong> • Tổng sữa: <strong>${r.ml} ml</strong> • Số cữ: <strong>${r.feeds} cữ</strong> (${avgF} ml/cữ)`;
+            }
+            const today = todayStr();
+            const fullAll = dailyAll.filter(r => r.feeds > 0 && r.date !== '2026-09-05' && r.date !== today);
+            const ma7Map = {};
+            fullAll.forEach((r, idx) => {
+                const win = fullAll.slice(Math.max(0, idx - 6), idx + 1);
+                ma7Map[r.date] = win.reduce((s, item) => s + item.ml, 0) / win.length;
+            });
+            drawDashMainChart(rows, ma7Map, today);
+        }
+
+        dashMainChart.addEventListener('mousemove', (e) => handleDashPointer(e.clientX));
+        dashMainChart.addEventListener('touchstart', (e) => { if (e.touches[0]) handleDashPointer(e.touches[0].clientX); }, { passive: true });
+        dashMainChart.addEventListener('mouseleave', () => {
+            dashHoverIdx = -1;
+            dashHoverReadout.textContent = 'Chạm lên biểu đồ để xem chi tiết từng ngày.';
+            renderDashboard();
+        });
+
+        // --- Event Listeners ---
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
         nowBtn.addEventListener('click', () => {
             hasManuallyEditedDateTime = true;
             setDateTimeWithOffset(0);
-            updatePreview();
         });
 
         [entryDateInput, entryTimeInput].forEach(el => {
-            el.addEventListener('input', () => {
-                hasManuallyEditedDateTime = true;
-                updatePreview();
-            });
-            el.addEventListener('change', () => {
-                hasManuallyEditedDateTime = true;
-                updatePreview();
-            });
+            el.addEventListener('input', () => { hasManuallyEditedDateTime = true; });
+            el.addEventListener('change', () => { hasManuallyEditedDateTime = true; });
         });
-
-        entryNotesInput.addEventListener('input', updateSubmitLink);
 
         volButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 const val = btn.dataset.vol;
                 milkVolumeInput.value = val;
                 highlightVolumeButton(val);
-                updatePreview();
+            });
+        });
+        milkVolumeInput.addEventListener('input', () => highlightVolumeButton(milkVolumeInput.value));
+
+        solidTypeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSolidType = btn.dataset.solidType;
+                solidTypeButtons.forEach(b => {
+                    b.className = 'solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
+                });
+                btn.className = 'solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition';
             });
         });
 
-        milkVolumeInput.addEventListener('input', () => {
-            highlightVolumeButton(milkVolumeInput.value);
-            updatePreview();
+        solidUnitButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSolidUnit = btn.dataset.unit;
+                solidsUnitLabel.textContent = selectedSolidUnit;
+                solidUnitButtons.forEach(b => {
+                    b.className = b.dataset.unit === selectedSolidUnit
+                        ? 'solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white'
+                        : 'solid-unit-btn px-2 py-0.5 rounded-md text-slate-600';
+                });
+            });
         });
 
-        babyWeightInput.addEventListener('input', updatePreview);
+        solidAmtButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.solidAmt;
+                solidsAmountInput.value = val;
+                highlightSolidAmtButton(val);
+            });
+        });
+        solidsAmountInput.addEventListener('input', () => highlightSolidAmtButton(solidsAmountInput.value));
 
         poopButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -892,130 +1989,86 @@
                     b.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
                 });
                 btn.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition';
-                updatePreview();
             });
         });
 
-        // Cập nhật href trước khi ngón tay nhấc lên để iOS/Android nhận đúng URL mới nhất
-        submitBtn.addEventListener('pointerdown', updateSubmitLink);
-        submitBtn.addEventListener('touchstart', updateSubmitLink, { passive: true });
-
-        // Xử lý bấm OK - Tự động ghi qua Apps Script nếu đã cấu hình, ngược lại mở app Google Calendar
-        submitBtn.addEventListener('click', async (e) => {
+        // Submit Entry
+        submitBtn.addEventListener('click', async () => {
             const dateVal = entryDateInput.value;
             const timeVal = entryTimeInput.value;
-            const notesVal = entryNotesInput.value.trim();
-
             if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
-                e.preventDefault();
                 showToast('Vui lòng chọn đầy đủ ngày và giờ.');
                 return;
             }
-
             if (currentTab === 'milk') {
-                const volVal = parseInt(milkVolumeInput.value, 10);
-                if (!volVal || volVal <= 0) {
-                    e.preventDefault();
+                const vol = parseInt(milkVolumeInput.value, 10);
+                if (!vol || vol <= 0) {
                     showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
                     milkVolumeInput.focus();
                     return;
                 }
-            }
-
-            if (currentTab === 'weight') {
-                const weightVal = parseFloat(babyWeightInput.value);
-                if (!weightVal || weightVal <= 0) {
-                    e.preventDefault();
+            } else if (currentTab === 'solids') {
+                const amt = parseFloat(solidsAmountInput.value);
+                if (!amt || amt <= 0) {
+                    showToast('Vui lòng nhập khẩu phần ăn hợp lệ.');
+                    solidsAmountInput.focus();
+                    return;
+                }
+            } else if (currentTab === 'weight') {
+                const w = parseFloat(babyWeightInput.value);
+                if (!w || w <= 0) {
                     showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
                     babyWeightInput.focus();
                     return;
                 }
             }
 
-            if (!isAutoSyncEnabled()) {
-                updateSubmitLink();
+            if (isSubmitting) return;
+            const entry = getCurrentEntryPayload();
+
+            if (!isSheetConnected()) {
+                saveCachedEntries([entry, ...allEntries]);
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
-                if (currentTab === 'weight') {
-                    setLatestWeightKg(babyWeightInput.value);
-                }
-                saveToHistory({
-                    mode: currentTab,
-                    title: getFormattedTitle(),
-                    date: dateVal,
-                    time: timeVal,
-                    notes: notesVal
-                });
-                return; // Không gọi e.preventDefault() để mở app Google Calendar
+                entryNotesInput.value = '';
+                renderHistory();
+                showToast(`Đã lưu tạm "${entry.title}" trên máy này.`, 'success');
+                return;
             }
-
-            // Chế độ tự động lưu qua Google Apps Script
-            e.preventDefault();
-            if (isSubmitting) return;
 
             isSubmitting = true;
-            submitBtnText.textContent = '⏳ Đang lưu vào Lịch Alice...';
+            submitBtnText.textContent = '⏳ Đang lưu...';
             submitBtn.classList.add('opacity-80', 'pointer-events-none');
-
-            const titleText = getFormattedTitle();
-            const durationMins = currentTab === 'poop' ? 15 : 30;
-            const payload = {
-                pin: getGasPin(),
-                mode: currentTab,
-                title: titleText,
-                date: dateVal,
-                time: timeVal,
-                allDay: currentTab === 'weight',
-                notes: notesVal
-            };
-
-            if (currentTab !== 'weight') {
-                const [year, month, day] = dateVal.split('-').map(Number);
-                const [hour, minute] = timeVal.split(':').map(Number);
-                const startDate = new Date(year, month - 1, day, hour, minute, 0);
-                const endDate = new Date(startDate.getTime() + durationMins * 60000);
-                payload.startIso = startDate.toISOString();
-                payload.endIso = endDate.toISOString();
-            }
 
             try {
                 const resp = await fetch(getGasUrl(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        action: 'add',
+                        pin: getGasPin(),
+                        ...entry
+                    })
                 });
                 const res = await resp.json();
                 if (!res || !res.ok) {
-                    throw new Error((res && res.error) || 'Không lưu được vào Google Calendar.');
+                    throw new Error((res && res.error) || 'Không lưu được vào Google Sheet.');
                 }
 
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
 
-                if (res.latestWeightKg) {
-                    setLatestWeightKg(res.latestWeightKg);
-                } else if (currentTab === 'weight') {
-                    setLatestWeightKg(babyWeightInput.value);
-                }
-
                 if (Array.isArray(res.items)) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(res.items));
-                    renderHistory(res.items);
+                    saveCachedEntries(res.items);
                 } else {
-                    saveToHistory({
-                        mode: currentTab,
-                        title: titleText,
-                        date: dateVal,
-                        time: timeVal,
-                        notes: notesVal
-                    });
+                    saveCachedEntries([entry, ...allEntries]);
                 }
-
-                const colorNote = (TAB_CONFIG[currentTab] && TAB_CONFIG[currentTab].colorName) || '';
-                showToast(`Đã lưu "${titleText}" vào lịch Alice (${colorNote})!`, 'success');
+                if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
+                renderHistory();
+                showToast(`Đã lưu "${entry.title}" lên Google Sheet!`, 'success');
             } catch (err) {
-                showToast(`Lỗi tự động lưu: ${err.message || err}. Kiểm tra mạng hoặc ⚙️ Cài đặt.`);
+                showToast(`Lỗi lưu dữ liệu: ${err.message || err}`);
             } finally {
                 isSubmitting = false;
                 submitBtn.classList.remove('opacity-80', 'pointer-events-none');
@@ -1023,28 +2076,28 @@
             }
         });
 
-        // Khi mở lại ứng dụng từ màn hình chính sau > 1 phút, tự cập nhật lại giờ mặc định & số ngày tuổi
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                updateHeaderSubtitle();
-                if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
-                    setDefaultDateTimeForTab(currentTab);
-                    updatePreview();
-                }
-                if (isAutoSyncEnabled()) {
-                    fetchRemoteRecent();
-                }
-            }
-        });
-
-        refreshHistoryBtn.addEventListener('click', fetchRemoteRecent);
-
-        clearHistoryBtn.addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEY);
+        historyDaysSelect.addEventListener('change', () => {
+            localStorage.setItem(HISTORY_DAYS_KEY, historyDaysSelect.value);
             renderHistory();
         });
 
-        // Modal cài đặt tự động
+        refreshHistoryBtn.addEventListener('click', () => fetchEntries(true));
+        dashRefreshBtn.addEventListener('click', () => fetchEntries(true));
+
+        dashRangeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                dashRange = btn.dataset.range;
+                dashHoverIdx = -1;
+                dashRangeButtons.forEach(b => {
+                    b.className = b.dataset.range === dashRange
+                        ? 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition'
+                        : 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition';
+                });
+                renderDashboard();
+            });
+        });
+
+        // Settings Modal
         function showSettingsStatus(msg, isOk) {
             settingsStatus.textContent = msg;
             settingsStatus.className = isOk
@@ -1053,15 +2106,18 @@
             settingsStatus.classList.remove('hidden');
         }
 
-        settingsBtn.addEventListener('click', () => {
+        function openSettingsModal() {
             gasUrlInput.value = getGasUrl();
             familyPinInput.value = getGasPin();
+            solidsToggle.checked = isSolidsEnabled();
             settingsStatus.classList.add('hidden');
             syncModeUI();
             settingsModal.classList.remove('hidden');
             settingsModal.classList.add('flex');
-        });
+        }
 
+        settingsBtn.addEventListener('click', openSettingsModal);
+        bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
         closeSettingsBtn.addEventListener('click', () => {
             settingsModal.classList.add('hidden');
             settingsModal.classList.remove('flex');
@@ -1071,6 +2127,11 @@
                 settingsModal.classList.add('hidden');
                 settingsModal.classList.remove('flex');
             }
+        });
+
+        solidsToggle.addEventListener('change', () => {
+            localStorage.setItem(SOLIDS_ENABLED_KEY, solidsToggle.checked ? 'true' : 'false');
+            syncModeUI();
         });
 
         saveSettingsBtn.addEventListener('click', async () => {
@@ -1083,22 +2144,21 @@
             saveSettingsBtn.disabled = true;
             saveSettingsBtn.textContent = 'Đang kiểm tra kết nối...';
             try {
-                const q = new URLSearchParams({ action: 'ping', pin });
-                const resp = await fetch(`${url}?${q.toString()}`);
+                const q = new URLSearchParams({ action: 'ping', pin, _t: String(Date.now()) });
+                const resp = await fetch(`${url}?${q.toString()}`, { cache: 'no-store' });
                 const data = await resp.json();
                 if (!data || !data.ok) {
-                    showSettingsStatus((data && data.error) || 'Không kết nối được. Kiểm tra lại URL hoặc mã PIN.', false);
+                    showSettingsStatus((data && data.error) || 'Không kết nối được. Kiểm tra URL hoặc mã PIN.', false);
                     return;
                 }
                 localStorage.setItem(GAS_URL_KEY, url);
                 localStorage.setItem(GAS_PIN_KEY, pin);
-                if (data.latestWeightKg) {
-                    setLatestWeightKg(data.latestWeightKg);
-                }
+                if (data.sheetUrl) localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
+                if (data.latestWeightKg) setLatestWeightKg(data.latestWeightKg);
                 syncModeUI();
-                showSettingsStatus(`✅ Kết nối thành công với lịch "${data.calendar || 'Alice'}"!`, true);
-                fetchRemoteRecent();
-            } catch (err) {
+                showSettingsStatus(`✅ Kết nối thành công với "${data.sheetName || 'Google Sheet'}" (${data.count || 0} bản ghi)!`, true);
+                fetchEntries(false);
+            } catch {
                 showSettingsStatus('Không gọi được Web App. Hãy chắc chắn đã Deploy với quyền "Anyone".', false);
             } finally {
                 saveSettingsBtn.disabled = false;
@@ -1110,7 +2170,7 @@
             const url = getGasUrl();
             const pin = getGasPin();
             if (!url) return;
-            const shareParams = new URLSearchParams({ gas: url, pin });
+            const shareParams = new URLSearchParams({ gas: url, pin, solids: isSolidsEnabled() ? '1' : '0' });
             const shareUrl = `${window.location.origin}${window.location.pathname}#${shareParams.toString()}`;
             try {
                 await navigator.clipboard.writeText(shareUrl);
@@ -1123,14 +2183,15 @@
         clearSettingsBtn.addEventListener('click', () => {
             localStorage.removeItem(GAS_URL_KEY);
             localStorage.removeItem(GAS_PIN_KEY);
+            localStorage.removeItem(SHEET_URL_KEY);
             gasUrlInput.value = '';
             familyPinInput.value = '';
             syncModeUI();
             renderHistory();
-            showSettingsStatus('Đã tắt đồng bộ tự động.', true);
+            showSettingsStatus('Đã ngắt kết nối Google Sheet (chuyển sang lưu cục bộ).', true);
         });
 
-        // Modal hướng dẫn
+        // Help Modal
         helpBtn.addEventListener('click', () => {
             helpModal.classList.remove('hidden');
             helpModal.classList.add('flex');
@@ -1148,16 +2209,64 @@
             }
         });
 
-        // Khởi tạo mặc định
+        function applyHashConfigIfPresent() {
+            const rawHash = window.location.hash || '';
+            if (!rawHash.includes('gas=')) return;
+            try {
+                const params = new URLSearchParams(rawHash.slice(1));
+                const gas = (params.get('gas') || '').trim();
+                const pin = (params.get('pin') || '').trim();
+                const solids = params.get('solids');
+                if (gas && gas.startsWith('https://script.google.com/')) {
+                    localStorage.setItem(GAS_URL_KEY, gas);
+                    localStorage.setItem(GAS_PIN_KEY, pin);
+                    if (solids === '1' || solids === '0') {
+                        localStorage.setItem(SOLIDS_ENABLED_KEY, solids === '1' ? 'true' : 'false');
+                    }
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    showToast('Đã cài xong đồng bộ Google Sheet!', 'success');
+                }
+            } catch (e) {
+                console.error('Lỗi đọc cấu hình từ link:', e);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                updateHeaderSubtitle();
+                if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
+                    setDefaultDateTimeForTab(currentTab);
+                }
+                if (isSheetConnected()) {
+                    fetchEntries(false);
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (currentTab === 'dashboard') renderDashboard();
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             applyHashConfigIfPresent();
+            allEntries = loadCachedEntries();
+
+            const savedDays = localStorage.getItem(HISTORY_DAYS_KEY);
+            if (savedDays && ['2', '7', '14', '30'].includes(savedDays)) {
+                historyDaysSelect.value = savedDays;
+            }
+
             milkVolumeInput.value = '120';
             highlightVolumeButton('120');
+            solidsAmountInput.value = '50';
+            highlightSolidAmtButton('50');
+
             switchTab('milk');
             syncModeUI();
             renderHistory();
-            if (isAutoSyncEnabled()) {
-                fetchRemoteRecent();
+
+            if (isSheetConnected()) {
+                fetchEntries(false);
             }
         });
     </script>
