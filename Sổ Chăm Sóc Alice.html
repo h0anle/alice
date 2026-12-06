@@ -61,19 +61,46 @@
     <div id="appContainer" class="w-full max-w-md mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200">
 
         <!-- Header ứng dụng -->
-        <header class="flex items-center justify-between mb-3">
+        <header class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div id="headerIcon" class="w-10 h-10 shrink-0 rounded-xl bg-amber-400 flex items-center justify-center text-xl shadow-sm border border-amber-300 transition-colors duration-300">
                     🍼
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice 🌸</h1>
+                    <h1 data-i18n="appTitle" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice 🌸</h1>
                     <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5kg520g</p>
                 </div>
             </div>
-            <!-- Nút cài đặt -->
+            <!-- Menu ngôn ngữ & Cài đặt -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="settingsBtn" aria-label="Cài đặt đồng bộ & chế độ ăn"
+                <div class="relative" id="langMenuWrap">
+                    <button type="button" id="langMenuBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false"
+                        class="h-9 px-2.5 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm flex items-center gap-1 active:scale-95 transition hover:bg-slate-50">
+                        <span id="langBtnLabel">🇻🇳 VN</span>
+                        <svg class="w-3 h-3 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <div id="langMenu" role="menu"
+                        class="hidden absolute right-0 mt-1.5 w-40 bg-white rounded-2xl shadow-lg border border-slate-200/90 py-1.5 z-40">
+                        <button type="button" role="menuitem" data-lang="vi"
+                            class="lang-option-btn w-full px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-amber-50 flex items-center justify-between">
+                            <span>🇻🇳 Tiếng Việt</span>
+                            <span class="lang-check text-amber-600">✓</span>
+                        </button>
+                        <button type="button" role="menuitem" data-lang="en"
+                            class="lang-option-btn w-full px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-amber-50 flex items-center justify-between">
+                            <span>🇬🇧 English</span>
+                            <span class="lang-check hidden text-amber-600">✓</span>
+                        </button>
+                        <button type="button" role="menuitem" data-lang="fr"
+                            class="lang-option-btn w-full px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-amber-50 flex items-center justify-between">
+                            <span>🇫🇷 Français</span>
+                            <span class="lang-check hidden text-amber-600">✓</span>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" id="settingsBtn" aria-label="Settings"
                     class="relative w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-base shadow-sm flex items-center justify-center active:scale-95 transition">
                     <span>⚙️</span>
                     <span id="autoSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
@@ -82,51 +109,51 @@
         </header>
 
         <!-- Thanh chuyển đổi Tab -->
-        <nav id="mainNav" class="grid grid-cols-4 gap-1 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Chọn chức năng">
+        <nav id="mainNav" class="grid grid-cols-4 gap-1 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Tabs">
             <button type="button" data-tab="milk" id="tabMilk"
                 class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
                 <span class="text-base leading-none">🍼</span>
-                <span>Uống sữa</span>
+                <span data-i18n="tabMilk">Uống sữa</span>
             </button>
             <button type="button" data-tab="solids" id="tabSolids"
                 class="tab-btn hidden py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-emerald-50 transition active:scale-95">
                 <span class="text-base leading-none">🥣</span>
-                <span>Ăn dặm</span>
+                <span data-i18n="tabSolids">Ăn dặm</span>
             </button>
             <button type="button" data-tab="weight" id="tabWeight"
                 class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
                 <span class="text-base leading-none">⚖️</span>
-                <span>Cân nặng</span>
+                <span data-i18n="tabWeight">Cân nặng</span>
             </button>
             <button type="button" data-tab="poop" id="tabPoop"
                 class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
                 <span class="text-base leading-none">💩</span>
-                <span>Đi ngoài</span>
+                <span data-i18n="tabPoop">Đi ngoài</span>
             </button>
             <button type="button" data-tab="dashboard" id="tabDashboard"
                 class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-indigo-50 transition active:scale-95">
                 <span class="text-base leading-none">📊</span>
-                <span>Tổng quan</span>
+                <span data-i18n="tabDashboard">Tổng quan</span>
             </button>
         </nav>
 
         <!-- Hộp thông báo trạng thái -->
         <div id="toastBox" class="hidden mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
             <span id="toastIcon">⚠️</span>
-            <span id="toastMessage">Vui lòng nhập đầy đủ thông tin!</span>
+            <span id="toastMessage" data-i18n="toastFillRequired">Vui lòng nhập đầy đủ thông tin!</span>
         </div>
 
         <!-- Nhắc nhẹ khi chưa kết nối Google Sheet -->
         <div id="localModeBanner" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl bg-white/90 border border-amber-200 text-xs text-slate-600 flex items-center justify-between gap-2 shadow-sm">
-            <span>Đang lưu cục bộ trên máy này. Kết nối Google Sheet để đồng bộ 2 vợ chồng.</span>
-            <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 font-extrabold text-amber-700 underline">Cài đặt ⚙️</button>
+            <span data-i18n="localBannerText">Đang lưu cục bộ trên máy này. Kết nối Google Sheet để đồng bộ 2 vợ chồng.</span>
+            <button type="button" id="bannerOpenSettingsBtn" data-i18n="bannerSettingsBtn" class="shrink-0 font-extrabold text-amber-700 underline">Cài đặt ⚙️</button>
         </div>
 
         <!-- Card nhập liệu chính -->
         <main id="mainCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
 
             <!-- Thời gian kể từ lần cuối nhập thông tin -->
-            <div id="lastEntryBanner"
+            <div id="lastEntryBanner" data-i18n="bannerNoData"
                 class="rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-extrabold border bg-amber-50 border-amber-200/80 text-amber-900 transition-colors duration-300">
                 Chưa có dữ liệu lần trước
             </div>
@@ -135,7 +162,7 @@
             <div id="dateTimeGrid" class="grid grid-cols-[1.25fr_1fr] gap-2.5">
                 <div id="dateFieldWrapper" class="min-w-0">
                     <div class="flex items-center min-h-[20px] mb-1">
-                        <label for="entryDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <label for="entryDate" data-i18n="dateLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Ngày ghi nhận
                         </label>
                     </div>
@@ -144,10 +171,10 @@
                 </div>
                 <div id="timeFieldWrapper" class="min-w-0">
                     <div class="flex items-center justify-between gap-1 min-h-[20px] mb-1">
-                        <label for="entryTime" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                        <label for="entryTime" data-i18n="timeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
                             Giờ bắt đầu
                         </label>
-                        <button type="button" id="nowBtn"
+                        <button type="button" id="nowBtn" data-i18n="nowBtn"
                             class="text-[11px] font-extrabold text-amber-600 whitespace-nowrap shrink-0 active:scale-95 transition">
                             ↻ Bây giờ
                         </button>
@@ -160,7 +187,7 @@
             <!-- ================= PANEL 1: UỐNG SỮA ================= -->
             <div id="panelMilk" class="space-y-2.5">
                 <div>
-                    <label for="milkVolume" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <label for="milkVolume" data-i18n="milkAmountLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Lượng sữa (ml)
                     </label>
                     <div class="relative flex items-center">
@@ -182,20 +209,20 @@
             <!-- ================= PANEL 2: ĂN DẶM (BẬT TRONG CÀI ĐẶT) ================= -->
             <div id="panelSolids" class="hidden space-y-2.5">
                 <div>
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <span data-i18n="solidsTypeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Loại món ăn dặm
                     </span>
                     <div class="grid grid-cols-2 gap-2" id="solidsTypeGroup">
-                        <button type="button" data-solid-type="Bột / Cháo" class="solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-solid-type="Bột / Cháo" data-i18n="solidTypePorridge" class="solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition">
                             🥣 Bột / Cháo
                         </button>
-                        <button type="button" data-solid-type="Rau củ / Quả" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-solid-type="Rau củ / Quả" data-i18n="solidTypeVeggies" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             🥦 Rau củ / Quả
                         </button>
-                        <button type="button" data-solid-type="Đạm / Thịt cá" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-solid-type="Đạm / Thịt cá" data-i18n="solidTypeProtein" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             🍗 Đạm / Thịt cá
                         </button>
-                        <button type="button" data-solid-type="Bánh / Phụ" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-solid-type="Bánh / Phụ" data-i18n="solidTypeSnack" class="solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             🍪 Bánh / Phụ
                         </button>
                     </div>
@@ -203,13 +230,13 @@
 
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label for="solidsAmount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <label for="solidsAmount" data-i18n="solidsPortionLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Khẩu phần ăn
                         </label>
                         <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold" id="solidsUnitGroup">
                             <button type="button" data-unit="g" class="solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white">g</button>
                             <button type="button" data-unit="ml" class="solid-unit-btn px-2 py-0.5 rounded-md text-slate-600">ml</button>
-                            <button type="button" data-unit="muỗng" class="solid-unit-btn px-2 py-0.5 rounded-md text-slate-600">muỗng</button>
+                            <button type="button" data-unit="muỗng" data-i18n="unitSpoon" class="solid-unit-btn px-2 py-0.5 rounded-md text-slate-600">muỗng</button>
                         </div>
                     </div>
                     <div class="relative flex items-center">
@@ -230,7 +257,7 @@
             <!-- ================= PANEL 3: CÂN NẶNG ================= -->
             <div id="panelWeight" class="hidden space-y-2.5">
                 <div>
-                    <label for="babyWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <label for="babyWeight" data-i18n="weightCurrentLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Cân nặng hiện tại (kg)
                     </label>
                     <div class="relative flex items-center">
@@ -238,7 +265,7 @@
                             class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
                         <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1.5">
+                    <p data-i18n-html="weightHintHtml" class="text-[11px] text-slate-400 mt-1.5">
                         Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.
                     </p>
                 </div>
@@ -247,20 +274,20 @@
             <!-- ================= PANEL 4: ĐI NGOÀI ================= -->
             <div id="panelPoop" class="hidden space-y-2.5">
                 <div>
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <span data-i18n="poopQuickLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Tình trạng nhanh
                     </span>
                     <div class="grid grid-cols-2 gap-2" id="poopQuickGroup">
-                        <button type="button" data-poop="Bình thường" class="poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Bình thường" data-i18n="poopNormal" class="poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition">
                             👍 Bình thường
                         </button>
-                        <button type="button" data-poop="Hơi lỏng" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Hơi lỏng" data-i18n="poopLoose" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             💧 Hơi lỏng
                         </button>
-                        <button type="button" data-poop="Táo bón / Đặc" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Táo bón / Đặc" data-i18n="poopConstipated" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             🧱 Táo bón / Đặc
                         </button>
-                        <button type="button" data-poop="Nhiều" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                        <button type="button" data-poop="Nhiều" data-i18n="poopHeavy" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             💥 Rất nhiều
                         </button>
                     </div>
@@ -269,10 +296,10 @@
 
             <!-- Ghi chú thêm -->
             <div>
-                <label for="entryNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label for="entryNotes" data-i18n="notesOptionalLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Ghi chú thêm (tùy chọn)
                 </label>
-                <input type="text" id="entryNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
+                <input type="text" id="entryNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-i18n-placeholder="milkNotePlaceholder" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
@@ -280,7 +307,7 @@
             <div class="pt-0.5">
                 <button type="button" id="submitBtn"
                     class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 cursor-pointer select-none">
-                    <span id="submitBtnText">OK - Lưu ghi chép</span>
+                    <span id="submitBtnText" data-i18n="saveNow">OK - Lưu ngay</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
@@ -288,32 +315,32 @@
             </div>
         </main>
 
-        <!-- Lịch sử vừa ghi gần đây (nhóm theo ngày, mặc định 2 ngày, có nút xóa xác nhận) -->
+        <!-- Lịch sử vừa ghi gần đây (nhóm theo ngày, mặc định 2 ngày, có nút sửa & xóa xác nhận) -->
         <section id="historySection" class="mt-4">
             <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-                <h2 id="historyTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <h2 id="historyTitle" data-i18n="historyHeading" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Vừa ghi gần đây
                 </h2>
                 <div class="flex items-center gap-2">
-                    <select id="historyDaysSelect" aria-label="Số ngày hiển thị"
+                    <select id="historyDaysSelect" aria-label="Days filter"
                         class="h-9 bg-white border border-slate-200 rounded-xl px-2.5 text-xs font-bold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <option value="2" selected>2 ngày</option>
-                        <option value="7">7 ngày</option>
-                        <option value="14">14 ngày</option>
-                        <option value="30">30 ngày</option>
+                        <option value="2" data-i18n="days2" selected>2 ngày</option>
+                        <option value="7" data-i18n="days7">7 ngày</option>
+                        <option value="14" data-i18n="days14">14 ngày</option>
+                        <option value="30" data-i18n="days30">30 ngày</option>
                     </select>
-                    <button type="button" id="refreshHistoryBtn" aria-label="Làm mới dữ liệu" title="Làm mới dữ liệu"
+                    <button type="button" id="refreshHistoryBtn" aria-label="Refresh" title="Refresh"
                         class="h-9 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
                         <svg id="refreshHistoryIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                             <polyline points="21 3 21 9 15 9" />
                         </svg>
-                        <span>Làm mới</span>
+                        <span data-i18n="refreshBtnLabel">Làm mới</span>
                     </button>
                 </div>
             </div>
             <div id="historyList" class="space-y-3">
-                <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
+                <div data-i18n="noHistoryYet" class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
                     Chưa có ghi chép nào.
                 </div>
             </div>
@@ -324,13 +351,13 @@
             <!-- Thanh chọn khoảng thời gian -->
             <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dashRangeGroup">
-                    <button type="button" data-range="7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
-                    <button type="button" data-range="14" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
-                    <button type="button" data-range="30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">30 ngày</button>
-                    <button type="button" data-range="90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
-                    <button type="button" data-range="all" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
+                    <button type="button" data-range="7" data-i18n="range7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="14" data-i18n="range14" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">30 ngày</button>
+                    <button type="button" data-range="90" data-i18n="range90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" data-i18n="rangeAll" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
                 </div>
-                <button type="button" id="dashRefreshBtn" aria-label="Làm mới dữ liệu tổng quan" title="Làm mới dữ liệu"
+                <button type="button" id="dashRefreshBtn" aria-label="Refresh overview" title="Refresh"
                     class="shrink-0 h-9 w-10 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center active:scale-95 transition">
                     <svg id="dashRefreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -342,22 +369,22 @@
             <!-- 4 KPI Cards -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB sữa / ngày</div>
+                    <div data-i18n="kpiAvgMilk" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB sữa / ngày</div>
                     <div id="dashKpiMl" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">—</div>
                     <div id="dashKpiMlSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB số cữ / ngày</div>
+                    <div data-i18n="kpiAvgFeeds" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB số cữ / ngày</div>
                     <div id="dashKpiFeeds" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">—</div>
                     <div id="dashKpiToday" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cân nặng mới nhất</div>
+                    <div data-i18n="kpiLatestWeight" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cân nặng mới nhất</div>
                     <div id="dashKpiWeight" class="text-xl font-extrabold text-pink-600 mt-0.5 tabular-nums">—</div>
                     <div id="dashKpiWeightSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chuẩn WHO bé gái</div>
+                    <div data-i18n="kpiWho" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Chuẩn WHO bé gái</div>
                     <div id="dashKpiWho" class="text-base font-extrabold text-emerald-700 mt-1 leading-tight">—</div>
                     <div id="dashKpiWhoSub" class="text-[11px] text-slate-500 mt-0.5 truncate">—</div>
                 </div>
@@ -366,14 +393,14 @@
             <!-- Chart 1: Lượng sữa hàng ngày & số lần ăn -->
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Lượng sữa (ml) & Số lần ăn mỗi ngày</h2>
+                    <h2 data-i18n="chart1Title" class="text-sm font-extrabold text-slate-900">Lượng sữa (ml) &amp; Số lần ăn mỗi ngày</h2>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Sữa (ml)</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> TB 7 ngày</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> Số cữ (trục phải)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> <span data-i18n="legendMilk">Sữa (ml)</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> <span data-i18n="legendMa7">TB 7 ngày</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> <span data-i18n="legendFeedsRight">Số cữ (trục phải)</span></span>
                     </div>
                 </div>
-                <div id="dashHoverReadout" class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
+                <div id="dashHoverReadout" data-i18n="hoverHint" class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
                     Chạm lên biểu đồ để xem chi tiết từng ngày.
                 </div>
                 <div class="w-full">
@@ -384,12 +411,12 @@
             <!-- Chart 2: Cân nặng vs Chuẩn WHO bé gái & ml/kg/ngày -->
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng)</h2>
+                    <h2 data-i18n="chart2Title" class="text-sm font-extrabold text-slate-900">Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng)</h2>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> Alice (kg)</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-slate-500 inline-block border-t border-dashed"></span> WHO chuẩn TB (0 SD)</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-300 inline-block"></span> Vùng bình thường (-2SD..+2SD)</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-emerald-600 inline-block"></span> ml/kg/ngày</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> <span data-i18n="legendAliceKg">Alice (kg)</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-slate-500 inline-block border-t border-dashed"></span> <span data-i18n="legendWhoMedian">WHO chuẩn TB (0 SD)</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-300 inline-block"></span> <span data-i18n="legendWhoBand">Vùng bình thường (-2SD..+2SD)</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-emerald-600 inline-block"></span> <span data-i18n="legendMlKgDay">ml/kg/ngày</span></span>
                     </div>
                 </div>
                 <div class="w-full">
@@ -401,8 +428,8 @@
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <h2 class="text-sm font-extrabold text-slate-900">Tốc độ tăng cân (g/ngày) & Mức ăn (ml/kg/ngày)</h2>
-                        <p class="text-[11px] text-slate-500">Đối chiếu từng chặng cân (bỏ qua chặng &lt; 3 ngày &amp; mốc mặc quần áo)</p>
+                        <h2 data-i18n="chart3Title" class="text-sm font-extrabold text-slate-900">Tốc độ tăng cân (g/ngày) &amp; Mức ăn (ml/kg/ngày)</h2>
+                        <p data-i18n="chart3Sub" class="text-[11px] text-slate-500">Đối chiếu từng chặng cân (bỏ qua chặng &lt; 3 ngày &amp; mốc mặc quần áo)</p>
                     </div>
                     <span id="dashCorrBadge" class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">—</span>
                 </div>
@@ -414,10 +441,10 @@
             <!-- Chart 4: Diễn biến theo tuần -->
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Diễn biến theo tuần: TB ml/ngày & TB ml/cữ</h2>
+                    <h2 data-i18n="chart4Title" class="text-sm font-extrabold text-slate-900">Diễn biến theo tuần: TB ml/ngày &amp; TB ml/cữ</h2>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> TB ml/ngày</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> TB ml/cữ (trục phải)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> <span data-i18n="legendAvgMlDay">TB ml/ngày</span></span>
+                        <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> <span data-i18n="legendAvgPerFeedRight">TB ml/cữ (trục phải)</span></span>
                     </div>
                 </div>
                 <div class="w-full">
@@ -431,15 +458,15 @@
     <!-- Modal xác nhận xóa -->
     <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-xl border border-slate-100 space-y-3.5">
-            <h3 class="text-base font-extrabold text-slate-900">Xác nhận xóa ghi chép</h3>
-            <p id="deleteConfirmText" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 data-i18n="deleteModalTitle" class="text-base font-extrabold text-slate-900">Xác nhận xóa ghi chép</h3>
+            <p id="deleteConfirmText" data-i18n="deleteDefaultConfirm" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Bạn có chắc muốn xóa mục này không?
             </p>
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" id="cancelDeleteBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
+                <button type="button" id="cancelDeleteBtn" data-i18n="cancelBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
                     Hủy
                 </button>
-                <button type="button" id="confirmDeleteBtn" class="py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-sm active:scale-95 transition">
+                <button type="button" id="confirmDeleteBtn" data-i18n="deleteBtn" class="py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-sm active:scale-95 transition">
                     Xóa
                 </button>
             </div>
@@ -456,12 +483,12 @@
 
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="min-w-0">
-                    <label for="editDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ngày</label>
+                    <label for="editDate" data-i18n="editDateLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ngày</label>
                     <input type="date" id="editDate" autocomplete="off" data-lpignore="true" data-1p-ignore="true"
                         class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div id="editTimeWrap" class="min-w-0">
-                    <label for="editTime" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Giờ</label>
+                    <label for="editTime" data-i18n="editTimeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Giờ</label>
                     <input type="time" id="editTime" autocomplete="off" data-lpignore="true" data-1p-ignore="true"
                         class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
@@ -469,7 +496,7 @@
 
             <!-- Sữa -->
             <div id="editMilkField" class="hidden space-y-2">
-                <label for="editMilkVolume" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Lượng sữa (ml)</label>
+                <label for="editMilkVolume" data-i18n="milkAmountLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Lượng sữa (ml)</label>
                 <div class="relative flex items-center">
                     <input type="number" id="editMilkVolume" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="120" min="5" max="1000" step="5"
                         class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-12 py-2 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -487,28 +514,28 @@
             <!-- Ăn dặm -->
             <div id="editSolidsField" class="hidden space-y-2.5">
                 <div>
-                    <label for="editSolidsType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Loại món ăn dặm</label>
+                    <label for="editSolidsType" data-i18n="solidsTypeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Loại món ăn dặm</label>
                     <select id="editSolidsType"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                        <option value="Bột / Cháo">🥣 Bột / Cháo</option>
-                        <option value="Rau củ / Quả">🥦 Rau củ / Quả</option>
-                        <option value="Đạm / Thịt cá">🍗 Đạm / Thịt cá</option>
-                        <option value="Bánh / Phụ">🍪 Bánh / Phụ</option>
+                        <option value="Bột / Cháo" data-i18n="solidTypePorridge">🥣 Bột / Cháo</option>
+                        <option value="Rau củ / Quả" data-i18n="solidTypeVeggies">🥦 Rau củ / Quả</option>
+                        <option value="Đạm / Thịt cá" data-i18n="solidTypeProtein">🍗 Đạm / Thịt cá</option>
+                        <option value="Bánh / Phụ" data-i18n="solidTypeSnack">🍪 Bánh / Phụ</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div class="col-span-2">
-                        <label for="editSolidsAmount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Khẩu phần</label>
+                        <label for="editSolidsAmount" data-i18n="editSolidsAmountLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Khẩu phần</label>
                         <input type="number" id="editSolidsAmount" inputmode="decimal" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="50" min="1" max="1000" step="5"
                             class="w-full bg-emerald-50/70 border-2 border-emerald-300 rounded-xl px-3 py-2 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
                     </div>
                     <div>
-                        <label for="editSolidsUnit" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Đơn vị</label>
+                        <label for="editSolidsUnit" data-i18n="editSolidsUnitLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Đơn vị</label>
                         <select id="editSolidsUnit"
                             class="w-full h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400">
                             <option value="g">g</option>
                             <option value="ml">ml</option>
-                            <option value="muỗng">muỗng</option>
+                            <option value="muỗng" data-i18n="unitSpoon">muỗng</option>
                         </select>
                     </div>
                 </div>
@@ -516,7 +543,7 @@
 
             <!-- Cân nặng -->
             <div id="editWeightField" class="hidden space-y-1">
-                <label for="editBabyWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Cân nặng (kg)</label>
+                <label for="editBabyWeight" data-i18n="editWeightLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Cân nặng (kg)</label>
                 <div class="relative flex items-center">
                     <input type="number" id="editBabyWeight" inputmode="decimal" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
                         class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400">
@@ -526,28 +553,28 @@
 
             <!-- Đi ngoài -->
             <div id="editPoopField" class="hidden space-y-1">
-                <label for="editPoopStatus" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Tình trạng</label>
+                <label for="editPoopStatus" data-i18n="editPoopLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Tình trạng</label>
                 <select id="editPoopStatus"
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    <option value="Bình thường">👍 Bình thường</option>
-                    <option value="Hơi lỏng">💧 Hơi lỏng</option>
-                    <option value="Táo bón / Đặc">🧱 Táo bón / Đặc</option>
-                    <option value="Nhiều">💥 Rất nhiều</option>
+                    <option value="Bình thường" data-i18n="poopNormal">👍 Bình thường</option>
+                    <option value="Hơi lỏng" data-i18n="poopLoose">💧 Hơi lỏng</option>
+                    <option value="Táo bón / Đặc" data-i18n="poopConstipated">🧱 Táo bón / Đặc</option>
+                    <option value="Nhiều" data-i18n="poopHeavy">💥 Rất nhiều</option>
                 </select>
             </div>
 
             <!-- Ghi chú -->
             <div>
-                <label for="editNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ghi chú thêm</label>
-                <input type="text" id="editNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
+                <label for="editNotes" data-i18n="notesExtraLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ghi chú thêm</label>
+                <input type="text" id="editNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-i18n-placeholder="milkNotePlaceholder" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button type="button" id="cancelEditBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
+                <button type="button" id="cancelEditBtn" data-i18n="cancelBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
                     Hủy
                 </button>
-                <button type="button" id="confirmEditBtn" class="py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">
+                <button type="button" id="confirmEditBtn" data-i18n="saveChangesBtn" class="py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">
                     Lưu thay đổi
                 </button>
             </div>
@@ -558,15 +585,15 @@
     <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900">Cài đặt ứng dụng ⚙️</h3>
+                <h3 data-i18n="settingsTitle" class="text-base font-extrabold text-slate-900">Cài đặt ứng dụng ⚙️</h3>
                 <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
 
             <!-- Section 1: Chế độ ăn mở rộng -->
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
                 <div>
-                    <div class="text-xs font-extrabold text-slate-800">🥣 Bật chế độ Ăn dặm</div>
-                    <div class="text-[11px] text-slate-500">Hiện thêm tab Ăn dặm khi bé lớn hơn</div>
+                    <div data-i18n="solidsToggleTitle" class="text-xs font-extrabold text-slate-800">🥣 Bật chế độ Ăn dặm</div>
+                    <div data-i18n="solidsToggleDesc" class="text-[11px] text-slate-500">Hiện thêm tab Ăn dặm khi bé lớn hơn</div>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer shrink-0">
                     <input type="checkbox" id="solidsToggle" class="sr-only peer">
@@ -576,22 +603,22 @@
 
             <!-- Section 2: Google Drive / Google Sheets -->
             <div class="space-y-2.5 border-t border-slate-100 pt-3">
-                <div class="text-xs font-extrabold text-slate-800">📊 Đồng bộ Google Sheet (Google Drive)</div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
+                <div data-i18n="sheetSyncTitle" class="text-xs font-extrabold text-slate-800">📊 Đồng bộ Google Sheet (Google Drive)</div>
+                <p data-i18n="sheetSyncDesc" class="text-[11px] text-slate-500 leading-relaxed">
                     Lưu trực tiếp vào Google Sheet chung trên Drive của 2 vợ chồng (đồng bộ 2 chiều, thêm &amp; xóa tức thì, không cần Google Calendar).
                 </p>
                 <div>
-                    <label for="gasUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <label for="gasUrlInput" data-i18n="gasUrlLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Link Web App (Apps Script)
                     </label>
                     <input type="url" id="gasUrlInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="https://script.google.com/macros/s/.../exec"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
-                    <label for="familyPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    <label for="familyPinInput" data-i18n="familyPinLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Mã PIN gia đình
                     </label>
-                    <input type="text" id="familyPinInput" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security: disc;" placeholder="VD: 2026"
+                    <input type="text" id="familyPinInput" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security: disc;" data-i18n-placeholder="pinPlaceholder" placeholder="VD: 2026"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
             </div>
@@ -599,17 +626,17 @@
             <div id="settingsStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></div>
 
             <div class="space-y-2">
-                <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
+                <button type="button" id="saveSettingsBtn" data-i18n="saveSettingsBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
                     Kiểm tra &amp; Lưu cấu hình
                 </button>
-                <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer"
+                <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openSheetLink"
                     class="hidden w-full py-2.5 rounded-2xl bg-emerald-50 text-emerald-900 font-bold text-xs border border-emerald-200 text-center block no-underline active:scale-95 transition">
                     📊 Mở Google Sheet dữ liệu trên Drive
                 </a>
-                <button type="button" id="copyShareLinkBtn" class="hidden w-full py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs border border-amber-200 active:scale-95 transition">
+                <button type="button" id="copyShareLinkBtn" data-i18n="copyShareLinkBtn" class="hidden w-full py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs border border-amber-200 active:scale-95 transition">
                     🔗 Sao chép link cài nhanh cho vợ/chồng
                 </button>
-                <button type="button" id="clearSettingsBtn" class="hidden w-full py-2 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-xs active:scale-95 transition">
+                <button type="button" id="clearSettingsBtn" data-i18n="clearSettingsBtn" class="hidden w-full py-2 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-xs active:scale-95 transition">
                     Ngắt kết nối Google Sheet (dùng cục bộ)
                 </button>
             </div>
@@ -627,6 +654,589 @@
         const SOLIDS_ENABLED_KEY = 'alice_enable_solids_v1';
         const LATEST_WEIGHT_KEY = 'alice_latest_weight_kg_v1';
         const HISTORY_DAYS_KEY = 'alice_history_days_v1';
+        const LANG_KEY = 'alice_lang_v1';
+
+        const I18N = {
+            vi: {
+                pageTitle: 'Sổ Chăm Sóc Alice',
+                langBtnLabel: '🇻🇳 VN',
+                appTitle: 'Sổ Chăm Sóc Alice 🌸',
+                tabMilk: 'Uống sữa',
+                tabSolids: 'Ăn dặm',
+                tabWeight: 'Cân nặng',
+                tabPoop: 'Đi ngoài',
+                tabDashboard: 'Tổng quan',
+                toastFillRequired: 'Vui lòng nhập đầy đủ thông tin!',
+                localBannerText: 'Đang lưu cục bộ trên máy này. Kết nối Google Sheet để đồng bộ 2 vợ chồng.',
+                bannerSettingsBtn: 'Cài đặt ⚙️',
+                bannerNoData: 'Chưa có dữ liệu lần trước',
+                dateLabel: 'Ngày ghi nhận',
+                timeLabel: 'Giờ bắt đầu',
+                nowBtn: '↻ Bây giờ',
+                milkAmountLabel: 'Lượng sữa (ml)',
+                solidsTypeLabel: 'Loại món ăn dặm',
+                solidTypePorridge: '🥣 Bột / Cháo',
+                solidTypeVeggies: '🥦 Rau củ / Quả',
+                solidTypeProtein: '🍗 Đạm / Thịt cá',
+                solidTypeSnack: '🍪 Bánh / Phụ',
+                solidsPortionLabel: 'Khẩu phần ăn',
+                unitSpoon: 'muỗng',
+                weightCurrentLabel: 'Cân nặng hiện tại (kg)',
+                weightHintHtml: 'Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.',
+                poopQuickLabel: 'Tình trạng nhanh',
+                poopNormal: '👍 Bình thường',
+                poopLoose: '💧 Hơi lỏng',
+                poopConstipated: '🧱 Táo bón / Đặc',
+                poopHeavy: '💥 Rất nhiều',
+                notesOptionalLabel: 'Ghi chú thêm (tùy chọn)',
+                milkNotePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
+                solidsNotePlaceholder: 'VD: Bí đỏ nghiền, ăn hết, thích thú...',
+                weightNotePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
+                poopNotePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
+                saveNow: 'OK - Lưu ngay',
+                saveLocal: 'OK - Lưu tạm trên máy',
+                savingSync: '⏳ Đang đồng bộ...',
+                historyHeading: 'Vừa ghi gần đây',
+                days2: '2 ngày',
+                days7: '7 ngày',
+                days14: '14 ngày',
+                days30: '30 ngày',
+                refreshBtnLabel: 'Làm mới',
+                noHistoryYet: 'Chưa có ghi chép nào.',
+                range7: '7 ngày',
+                range14: '14 ngày',
+                range30: '30 ngày',
+                range90: '90 ngày',
+                rangeAll: 'Tất cả',
+                kpiAvgMilk: 'TB sữa / ngày',
+                kpiAvgFeeds: 'TB số cữ / ngày',
+                kpiLatestWeight: 'Cân nặng mới nhất',
+                kpiWho: 'Chuẩn WHO bé gái',
+                chart1Title: 'Lượng sữa (ml) & Số lần ăn mỗi ngày',
+                legendMilk: 'Sữa (ml)',
+                legendMa7: 'TB 7 ngày',
+                legendFeedsRight: 'Số cữ (trục phải)',
+                hoverHint: 'Chạm lên biểu đồ để xem chi tiết từng ngày.',
+                chart2Title: 'Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng)',
+                legendAliceKg: 'Alice (kg)',
+                legendWhoMedian: 'WHO chuẩn TB (0 SD)',
+                legendWhoBand: 'Vùng bình thường (-2SD..+2SD)',
+                legendMlKgDay: 'ml/kg/ngày',
+                chart3Title: 'Tốc độ tăng cân (g/ngày) & Mức ăn (ml/kg/ngày)',
+                chart3Sub: 'Đối chiếu từng chặng cân (bỏ qua chặng < 3 ngày & mốc mặc quần áo)',
+                chart4Title: 'Diễn biến theo tuần: TB ml/ngày & TB ml/cữ',
+                legendAvgMlDay: 'TB ml/ngày',
+                legendAvgPerFeedRight: 'TB ml/cữ (trục phải)',
+                deleteModalTitle: 'Xác nhận xóa ghi chép',
+                deleteDefaultConfirm: 'Bạn có chắc muốn xóa mục này không?',
+                cancelBtn: 'Hủy',
+                deleteBtn: 'Xóa',
+                deletingBtn: 'Đang xóa...',
+                editDateLabel: 'Ngày',
+                editTimeLabel: 'Giờ',
+                editSolidsAmountLabel: 'Khẩu phần',
+                editSolidsUnitLabel: 'Đơn vị',
+                editWeightLabel: 'Cân nặng (kg)',
+                editPoopLabel: 'Tình trạng',
+                notesExtraLabel: 'Ghi chú thêm',
+                saveChangesBtn: 'Lưu thay đổi',
+                savingBtn: 'Đang lưu...',
+                settingsTitle: 'Cài đặt ứng dụng ⚙️',
+                solidsToggleTitle: '🥣 Bật chế độ Ăn dặm',
+                solidsToggleDesc: 'Hiện thêm tab Ăn dặm khi bé lớn hơn',
+                sheetSyncTitle: '📊 Đồng bộ Google Sheet (Google Drive)',
+                sheetSyncDesc: 'Lưu trực tiếp vào Google Sheet chung trên Drive của 2 vợ chồng (đồng bộ 2 chiều, thêm & xóa tức thì, không cần Google Calendar).',
+                gasUrlLabel: 'Link Web App (Apps Script)',
+                familyPinLabel: 'Mã PIN gia đình',
+                pinPlaceholder: 'VD: 2026',
+                saveSettingsBtn: 'Kiểm tra & Lưu cấu hình',
+                openSheetLink: '📊 Mở Google Sheet dữ liệu trên Drive',
+                copyShareLinkBtn: '🔗 Sao chép link cài nhanh cho vợ/chồng',
+                clearSettingsBtn: 'Ngắt kết nối Google Sheet (dùng cục bộ)',
+                ageYear: 'năm',
+                ageYears: 'năm',
+                ageMonth: 'tháng',
+                ageMonths: 'tháng',
+                ageDay: 'ngày',
+                ageDays: 'ngày',
+                bannerWeighedToday: 'Hôm nay đã cân nặng',
+                bannerDaysSinceWeight: 'Đã {d} ngày kể từ lần cân trước',
+                bannerJustNow: 'Vừa mới ghi chưa đầy 1 phút trước',
+                bannerMinsAgo: 'Đã {m} phút kể từ {label}',
+                bannerHoursMinsAgo: 'Đã {h} tiếng {m} phút kể từ {label}',
+                bannerHoursAgo: 'Đã {h} tiếng kể từ {label}',
+                bannerDaysHoursAgo: 'Đã {d} ngày {h} tiếng kể từ {label}',
+                bannerDaysAgo: 'Đã {d} ngày kể từ {label}',
+                bannerLastAt: 'Lần gần nhất ghi lúc {time}',
+                sinceMilk: 'lần ăn trước',
+                sinceSolids: 'lần ăn dặm trước',
+                sincePoop: 'lần đi ngoài trước',
+                sinceDefault: 'lần trước',
+                todayHeading: 'Hôm nay ({date})',
+                yesterdayHeading: 'Hôm qua ({date})',
+                dateHeading: 'Ngày {date}',
+                noHistoryInDays: 'Không có ghi chép nào trong {days} ngày gần đây.',
+                otherGroup: 'Khác',
+                allDay: 'Cả ngày',
+                feedsUnit: 'cữ',
+                feedAxisShort: 'c',
+                weekPrefix: 'T',
+                titleMilk: '🍼 Sữa: {amount} ml',
+                titleBreastfed: '🍼 Ti mẹ',
+                titleWeight: '⚖️ Cân nặng: {amount} kg',
+                titlePoopNormal: '💩 Đi ngoài',
+                titlePoopWithStatus: '💩 Đi ngoài ({status})',
+                editEntryBtnLabel: 'Chỉnh sửa mục này',
+                editEntryBtnTitle: 'Chỉnh sửa',
+                deleteEntryBtnLabel: 'Xóa mục này',
+                deleteEntryBtnTitle: 'Xóa',
+                syncLoadedToast: 'Đã đồng bộ {count} ghi chép từ Google Sheet.',
+                fetchErrTimeout: 'Kết nối quá lâu (12s), vui lòng bấm Làm mới thử lại.',
+                fetchErrGeneric: 'Lỗi làm mới: {err}',
+                fetchErrLoad: 'Không tải được dữ liệu từ Google Sheet.',
+                deleteConfirmMsg: 'Bạn có chắc muốn xóa "{title}" ({meta}) không?',
+                deletedLocalToast: 'Đã xóa mục ghi chép.',
+                deletedSyncToast: 'Đã xóa và đồng bộ với Google Sheet!',
+                deleteErrTimeout: 'Xóa quá lâu (quá 20s), vui lòng thử lại.',
+                deleteErrGeneric: 'Lỗi xóa: {err}',
+                deleteErrSheet: 'Không xóa được trên Google Sheet.',
+                editModalHeading: 'Chỉnh sửa • {icon} {label}',
+                editErrDateTime: 'Vui lòng nhập đầy đủ ngày và giờ.',
+                editErrMilk: 'Vui lòng nhập lượng sữa (ml) lớn hơn 0.',
+                editErrSolids: 'Vui lòng nhập khẩu phần ăn hợp lệ.',
+                editErrWeight: 'Vui lòng nhập cân nặng (kg) hợp lệ.',
+                updatedLocalToast: 'Đã cập nhật ghi chép.',
+                updatedSyncToast: 'Đã cập nhật và đồng bộ với Google Sheet!',
+                editErrTimeout: 'Lưu thay đổi quá lâu (quá 20s), vui lòng thử lại.',
+                editErrGeneric: 'Lỗi chỉnh sửa: {err}',
+                editErrUpdate: 'Không cập nhật được trên Google Sheet.',
+                editErrAddFallback: 'Không cập nhật được bản ghi mới trên Google Sheet.',
+                editErrDelFallback: 'Đã tạo bản ghi mới nhưng chưa xóa được bản ghi cũ.',
+                dashNoData: 'Chưa có dữ liệu',
+                dashAvgPerFeed: 'TB {avg} ml/cữ ({days} ngày)',
+                dashTodayWithData: 'Hôm nay: {ml} ml ({feeds} cữ)',
+                dashTodayNone: 'Hôm nay: chưa có cữ nào',
+                dashGainRate: '+{gain}g ({rate} g/ngày)',
+                dashMeasuredOn: 'Đo ngày {date}',
+                dashNoSheetWeight: 'Chưa có lịch sử cân trong Sheet',
+                dashWhoAtAge: 'Chuẩn WHO ({age} th): {kg} kg',
+                dashWhoStandardAt: 'Chuẩn ở {age} tháng tuổi',
+                whoBelow2: 'Dưới -2SD (cần theo dõi)',
+                whoMildLow: 'Nhẹ bình thường (-2SD..-1SD)',
+                whoNormal: 'Bình thường (-1SD..+1SD)',
+                whoChubby: 'Khá bụ (+1SD..+2SD)',
+                whoAbove2: 'Trên +2SD',
+                chart1Empty: 'Chưa có dữ liệu uống sữa trong khoảng này.',
+                chart2Empty: 'Chưa có dữ liệu cân nặng.',
+                chart3NeedIntervals: 'Cần ≥ 2 chặng cân',
+                chart3Empty: 'Chưa đủ dữ liệu chặng cân để vẽ tốc độ tăng cân.',
+                chart4Empty: 'Chưa đủ dữ liệu tuần.',
+                hoverReadoutHtml: '<strong>{date}</strong> • Tổng sữa: <strong>{ml} ml</strong> • Số cữ: <strong>{feeds} cữ</strong> ({avg} ml/cữ)',
+                submitErrMilk: 'Vui lòng nhập lượng sữa (ml) lớn hơn 0.',
+                submitErrSolids: 'Vui lòng nhập khẩu phần ăn hợp lệ.',
+                submitErrWeight: 'Vui lòng nhập cân nặng (kg) hợp lệ.',
+                submitSavedLocal: 'Đã lưu tạm "{title}" trên máy này.',
+                submitSavedSync: 'Đã lưu "{title}" lên Google Sheet!',
+                submitErrTimeout: 'Lưu quá lâu (quá 20s), vui lòng bấm Lưu lại.',
+                submitErrGeneric: 'Lỗi lưu dữ liệu: {err}',
+                submitErrSheet: 'Không lưu được vào Google Sheet.',
+                settingsChecking: 'Đang kiểm tra kết nối...',
+                settingsErrInvalidUrl: 'Vui lòng dán đúng link Web App bắt đầu bằng https://script.google.com/...',
+                settingsErrConnect: 'Không kết nối được. Kiểm tra URL hoặc mã PIN.',
+                settingsConnected: '✅ Kết nối thành công với "{name}" ({count} bản ghi)!',
+                settingsErrDeploy: 'Không gọi được Web App. Hãy chắc chắn đã Deploy với quyền "Anyone".',
+                shareCopied: '✅ Đã chép link! Gửi link này để vợ/chồng mở 1 lần là tự cài xong.',
+                sharePrompt: 'Copy link này gửi cho vợ/chồng:',
+                disconnectedLocal: 'Đã ngắt kết nối Google Sheet (chuyển sang lưu cục bộ).',
+                hashConfigInstalled: 'Đã cài xong đồng bộ Google Sheet!'
+            },
+            en: {
+                pageTitle: "Alice's Care Log",
+                langBtnLabel: '🇬🇧 EN',
+                appTitle: "Alice's Care Log 🌸",
+                tabMilk: 'Milk',
+                tabSolids: 'Solids',
+                tabWeight: 'Weight',
+                tabPoop: 'Diaper',
+                tabDashboard: 'Overview',
+                toastFillRequired: 'Please fill in all required fields!',
+                localBannerText: 'Saving locally on this device. Connect Google Sheet to sync between both parents.',
+                bannerSettingsBtn: 'Settings ⚙️',
+                bannerNoData: 'No previous entries yet',
+                dateLabel: 'Date',
+                timeLabel: 'Start time',
+                nowBtn: '↻ Now',
+                milkAmountLabel: 'Milk volume (ml)',
+                solidsTypeLabel: 'Solid food type',
+                solidTypePorridge: '🥣 Porridge / Cereal',
+                solidTypeVeggies: '🥦 Veggies / Fruit',
+                solidTypeProtein: '🍗 Protein / Meat & Fish',
+                solidTypeSnack: '🍪 Snack / Other',
+                solidsPortionLabel: 'Portion',
+                unitSpoon: 'spoons',
+                weightCurrentLabel: 'Current weight (kg)',
+                weightHintHtml: 'Example: Enter <strong class="text-slate-600">5.65</strong> for 5 kg 650 g.',
+                poopQuickLabel: 'Condition',
+                poopNormal: '👍 Normal',
+                poopLoose: '💧 Slightly loose',
+                poopConstipated: '🧱 Firm / Constipated',
+                poopHeavy: '💥 Heavy / Blowout',
+                notesOptionalLabel: 'Additional notes (optional)',
+                milkNotePlaceholder: 'e.g. Vitamin D, sleepy feed, mild spit-up...',
+                solidsNotePlaceholder: 'e.g. Mashed pumpkin, finished all, loved it...',
+                weightNotePlaceholder: 'e.g. Morning weigh-in before feeding...',
+                poopNotePlaceholder: 'e.g. Seediness, slight straining...',
+                saveNow: 'OK - Save now',
+                saveLocal: 'OK - Save on device',
+                savingSync: '⏳ Syncing...',
+                historyHeading: 'Recent entries',
+                days2: '2 days',
+                days7: '7 days',
+                days14: '14 days',
+                days30: '30 days',
+                refreshBtnLabel: 'Refresh',
+                noHistoryYet: 'No entries recorded yet.',
+                range7: '7 days',
+                range14: '14 days',
+                range30: '30 days',
+                range90: '90 days',
+                rangeAll: 'All time',
+                kpiAvgMilk: 'Avg milk / day',
+                kpiAvgFeeds: 'Avg feeds / day',
+                kpiLatestWeight: 'Latest weight',
+                kpiWho: 'WHO Girls Standard',
+                chart1Title: 'Daily Milk (ml) & Feed Count',
+                legendMilk: 'Milk (ml)',
+                legendMa7: '7-day avg',
+                legendFeedsRight: 'Feeds (right axis)',
+                hoverHint: 'Tap chart to view daily details.',
+                chart2Title: 'Alice Weight vs WHO Girls Standard (0–24 mo)',
+                legendAliceKg: 'Alice (kg)',
+                legendWhoMedian: 'WHO median (0 SD)',
+                legendWhoBand: 'Normal range (-2SD..+2SD)',
+                legendMlKgDay: 'ml/kg/day',
+                chart3Title: 'Weight Gain (g/day) & Intake (ml/kg/day)',
+                chart3Sub: 'Across weigh-in intervals (skips < 3 days & clothed weights)',
+                chart4Title: 'Weekly Trend: Avg ml/day & Avg ml/feed',
+                legendAvgMlDay: 'Avg ml/day',
+                legendAvgPerFeedRight: 'Avg ml/feed (right axis)',
+                deleteModalTitle: 'Confirm delete entry',
+                deleteDefaultConfirm: 'Are you sure you want to delete this entry?',
+                cancelBtn: 'Cancel',
+                deleteBtn: 'Delete',
+                deletingBtn: 'Deleting...',
+                editDateLabel: 'Date',
+                editTimeLabel: 'Time',
+                editSolidsAmountLabel: 'Amount',
+                editSolidsUnitLabel: 'Unit',
+                editWeightLabel: 'Weight (kg)',
+                editPoopLabel: 'Condition',
+                notesExtraLabel: 'Notes',
+                saveChangesBtn: 'Save changes',
+                savingBtn: 'Saving...',
+                settingsTitle: 'App Settings ⚙️',
+                solidsToggleTitle: '🥣 Enable Solid Foods tab',
+                solidsToggleDesc: 'Show Solids tab as baby grows older',
+                sheetSyncTitle: '📊 Google Sheet Sync (Google Drive)',
+                sheetSyncDesc: 'Store entries in your shared Google Sheet on Drive (2-way sync, instant edit & delete, no Google Calendar needed).',
+                gasUrlLabel: 'Apps Script Web App URL',
+                familyPinLabel: 'Family PIN',
+                pinPlaceholder: 'e.g. 2026',
+                saveSettingsBtn: 'Test & Save Settings',
+                openSheetLink: '📊 Open Google Sheet on Drive',
+                copyShareLinkBtn: '🔗 Copy quick-setup link for partner',
+                clearSettingsBtn: 'Disconnect Google Sheet (local only)',
+                ageYear: 'year',
+                ageYears: 'years',
+                ageMonth: 'month',
+                ageMonths: 'months',
+                ageDay: 'day',
+                ageDays: 'days',
+                bannerWeighedToday: 'Weighed today',
+                bannerDaysSinceWeight: '{d} days since last weigh-in',
+                bannerJustNow: 'Logged less than a minute ago',
+                bannerMinsAgo: '{m} min ago since {label}',
+                bannerHoursMinsAgo: '{h}h {m}m since {label}',
+                bannerHoursAgo: '{h}h since {label}',
+                bannerDaysHoursAgo: '{d}d {h}h since {label}',
+                bannerDaysAgo: '{d}d since {label}',
+                bannerLastAt: 'Last entry at {time}',
+                sinceMilk: 'last feed',
+                sinceSolids: 'last solids',
+                sincePoop: 'last diaper',
+                sinceDefault: 'last entry',
+                todayHeading: 'Today ({date})',
+                yesterdayHeading: 'Yesterday ({date})',
+                dateHeading: 'Date {date}',
+                noHistoryInDays: 'No entries in the last {days} days.',
+                otherGroup: 'Other',
+                allDay: 'All day',
+                feedsUnit: 'feeds',
+                feedAxisShort: 'f',
+                weekPrefix: 'W',
+                titleMilk: '🍼 Milk: {amount} ml',
+                titleBreastfed: '🍼 Breastfed',
+                titleWeight: '⚖️ Weight: {amount} kg',
+                titlePoopNormal: '💩 Diaper',
+                titlePoopWithStatus: '💩 Diaper ({status})',
+                editEntryBtnLabel: 'Edit entry',
+                editEntryBtnTitle: 'Edit',
+                deleteEntryBtnLabel: 'Delete entry',
+                deleteEntryBtnTitle: 'Delete',
+                syncLoadedToast: 'Synced {count} entries from Google Sheet.',
+                fetchErrTimeout: 'Request timed out (12s), please tap Refresh to retry.',
+                fetchErrGeneric: 'Refresh error: {err}',
+                fetchErrLoad: 'Unable to load data from Google Sheet.',
+                deleteConfirmMsg: 'Are you sure you want to delete "{title}" ({meta})?',
+                deletedLocalToast: 'Entry deleted.',
+                deletedSyncToast: 'Deleted and synced with Google Sheet!',
+                deleteErrTimeout: 'Delete timed out (20s), please try again.',
+                deleteErrGeneric: 'Delete error: {err}',
+                deleteErrSheet: 'Could not delete from Google Sheet.',
+                editModalHeading: 'Edit • {icon} {label}',
+                editErrDateTime: 'Please enter both date and time.',
+                editErrMilk: 'Please enter milk volume (ml) greater than 0.',
+                editErrSolids: 'Please enter a valid food portion.',
+                editErrWeight: 'Please enter a valid weight (kg).',
+                updatedLocalToast: 'Entry updated.',
+                updatedSyncToast: 'Updated and synced with Google Sheet!',
+                editErrTimeout: 'Update timed out (20s), please try again.',
+                editErrGeneric: 'Edit error: {err}',
+                editErrUpdate: 'Could not update Google Sheet.',
+                editErrAddFallback: 'Could not save updated entry to Google Sheet.',
+                editErrDelFallback: 'Saved updated entry, but could not remove the old one.',
+                dashNoData: 'No data yet',
+                dashAvgPerFeed: 'Avg {avg} ml/feed ({days} days)',
+                dashTodayWithData: 'Today: {ml} ml ({feeds} feeds)',
+                dashTodayNone: 'Today: no feeds yet',
+                dashGainRate: '+{gain}g ({rate} g/day)',
+                dashMeasuredOn: 'Measured on {date}',
+                dashNoSheetWeight: 'No weight history in Sheet',
+                dashWhoAtAge: 'WHO ({age} mo): {kg} kg',
+                dashWhoStandardAt: 'Standard at {age} months',
+                whoBelow2: 'Below -2SD (monitor)',
+                whoMildLow: 'Low normal (-2SD..-1SD)',
+                whoNormal: 'Normal (-1SD..+1SD)',
+                whoChubby: 'High normal (+1SD..+2SD)',
+                whoAbove2: 'Above +2SD',
+                chart1Empty: 'No milk data in this date range.',
+                chart2Empty: 'No weight data yet.',
+                chart3NeedIntervals: 'Need ≥ 2 intervals',
+                chart3Empty: 'Not enough weigh-in intervals for growth velocity.',
+                chart4Empty: 'Not enough weekly data yet.',
+                hoverReadoutHtml: '<strong>{date}</strong> • Total milk: <strong>{ml} ml</strong> • Feeds: <strong>{feeds}</strong> ({avg} ml/feed)',
+                submitErrMilk: 'Please enter milk volume (ml) greater than 0.',
+                submitErrSolids: 'Please enter a valid food portion.',
+                submitErrWeight: 'Please enter a valid weight (kg).',
+                submitSavedLocal: 'Saved "{title}" locally on this device.',
+                submitSavedSync: 'Saved "{title}" to Google Sheet!',
+                submitErrTimeout: 'Save timed out (20s), please tap Save again.',
+                submitErrGeneric: 'Save error: {err}',
+                submitErrSheet: 'Could not save to Google Sheet.',
+                settingsChecking: 'Testing connection...',
+                settingsErrInvalidUrl: 'Please paste a valid Web App URL starting with https://script.google.com/...',
+                settingsErrConnect: 'Connection failed. Check URL or PIN.',
+                settingsConnected: '✅ Connected to "{name}" ({count} entries)!',
+                settingsErrDeploy: 'Unable to reach Web App. Make sure access is set to "Anyone".',
+                shareCopied: '✅ Link copied! Send it to your partner to auto-configure in one tap.',
+                sharePrompt: 'Copy this link for your partner:',
+                disconnectedLocal: 'Disconnected Google Sheet (switched to local storage).',
+                hashConfigInstalled: 'Google Sheet sync configured!'
+            },
+            fr: {
+                pageTitle: "Carnet d'Alice",
+                langBtnLabel: '🇫🇷 FR',
+                appTitle: "Carnet d'Alice 🌸",
+                tabMilk: 'Biberon',
+                tabSolids: 'Purée / Repas',
+                tabWeight: 'Poids',
+                tabPoop: 'Selles',
+                tabDashboard: 'Aperçu',
+                toastFillRequired: 'Veuillez remplir tous les champs requis !',
+                localBannerText: 'Sauvegarde locale sur cet appareil. Connectez Google Sheet pour synchroniser à deux.',
+                bannerSettingsBtn: 'Réglages ⚙️',
+                bannerNoData: 'Aucune donnée précédente',
+                dateLabel: 'Date',
+                timeLabel: 'Heure de début',
+                nowBtn: '↻ Maintenant',
+                milkAmountLabel: 'Quantité de lait (ml)',
+                solidsTypeLabel: "Type d'aliment",
+                solidTypePorridge: '🥣 Bouillie / Céréales',
+                solidTypeVeggies: '🥦 Légumes / Fruits',
+                solidTypeProtein: '🍗 Viande / Poisson',
+                solidTypeSnack: '🍪 Goûter / Biscuit',
+                solidsPortionLabel: 'Portion',
+                unitSpoon: 'cuillères',
+                weightCurrentLabel: 'Poids actuel (kg)',
+                weightHintHtml: 'Exemple : Saisissez <strong class="text-slate-600">5.65</strong> pour 5 kg 650 g.',
+                poopQuickLabel: 'Aspect',
+                poopNormal: '👍 Normal',
+                poopLoose: '💧 Un peu liquide',
+                poopConstipated: '🧱 Dur / Constipé',
+                poopHeavy: '💥 Très abondant',
+                notesOptionalLabel: 'Notes complémentaires (optionnel)',
+                milkNotePlaceholder: 'ex. Vitamine D, tétée endormie, régurgitation...',
+                solidsNotePlaceholder: 'ex. Purée potiron, tout fini, a adoré...',
+                weightNotePlaceholder: 'ex. Pesée du matin avant le repas...',
+                poopNotePlaceholder: 'ex. Petits grains, léger effort...',
+                saveNow: 'OK - Enregistrer',
+                saveLocal: 'OK - Sauver localement',
+                savingSync: '⏳ Synchronisation...',
+                historyHeading: 'Derniers ajouts',
+                days2: '2 jours',
+                days7: '7 jours',
+                days14: '14 jours',
+                days30: '30 jours',
+                refreshBtnLabel: 'Actualiser',
+                noHistoryYet: 'Aucun enregistrement.',
+                range7: '7 jours',
+                range14: '14 jours',
+                range30: '30 jours',
+                range90: '90 jours',
+                rangeAll: 'Tout',
+                kpiAvgMilk: 'Moy. lait / jour',
+                kpiAvgFeeds: 'Moy. repas / jour',
+                kpiLatestWeight: 'Dernier poids',
+                kpiWho: 'Norme OMS fille',
+                chart1Title: 'Lait quotidien (ml) & Nombre de prises',
+                legendMilk: 'Lait (ml)',
+                legendMa7: 'Moy. 7 jours',
+                legendFeedsRight: 'Prises (axe droit)',
+                hoverHint: 'Touchez le graphique pour voir le détail du jour.',
+                chart2Title: 'Poids d’Alice vs Courbe OMS fille (0–24 mois)',
+                legendAliceKg: 'Alice (kg)',
+                legendWhoMedian: 'Médiane OMS (0 ET)',
+                legendWhoBand: 'Zone normale (-2ET..+2ET)',
+                legendMlKgDay: 'ml/kg/j',
+                chart3Title: 'Prise de poids (g/j) & Ration (ml/kg/j)',
+                chart3Sub: 'Par intervalle de pesée (ignore < 3 jours & pesées habillée)',
+                chart4Title: 'Tendance hebdo : Moy. ml/j & Moy. ml/prise',
+                legendAvgMlDay: 'Moy. ml/j',
+                legendAvgPerFeedRight: 'Moy. ml/prise (axe droit)',
+                deleteModalTitle: 'Confirmer la suppression',
+                deleteDefaultConfirm: 'Voulez-vous vraiment supprimer cette entrée ?',
+                cancelBtn: 'Annuler',
+                deleteBtn: 'Supprimer',
+                deletingBtn: 'Suppression...',
+                editDateLabel: 'Date',
+                editTimeLabel: 'Heure',
+                editSolidsAmountLabel: 'Quantité',
+                editSolidsUnitLabel: 'Unité',
+                editWeightLabel: 'Poids (kg)',
+                editPoopLabel: 'Aspect',
+                notesExtraLabel: 'Notes',
+                saveChangesBtn: 'Enregistrer',
+                savingBtn: 'Enregistrement...',
+                settingsTitle: "Réglages de l'app ⚙️",
+                solidsToggleTitle: '🥣 Activer la diversification',
+                solidsToggleDesc: 'Afficher l’onglet Purée / Repas en grandissant',
+                sheetSyncTitle: '📊 Synchro Google Sheet (Google Drive)',
+                sheetSyncDesc: 'Enregistrez sur un Google Sheet partagé sur Drive (synchro bidirectionnelle, modif & suppression immédiates).',
+                gasUrlLabel: 'URL Web App (Apps Script)',
+                familyPinLabel: 'Code PIN famille',
+                pinPlaceholder: 'ex. 2026',
+                saveSettingsBtn: 'Tester & Enregistrer',
+                openSheetLink: '📊 Ouvrir le Google Sheet sur Drive',
+                copyShareLinkBtn: '🔗 Copier le lien rapide pour conjoint',
+                clearSettingsBtn: 'Déconnecter Google Sheet (mode local)',
+                ageYear: 'an',
+                ageYears: 'ans',
+                ageMonth: 'mois',
+                ageMonths: 'mois',
+                ageDay: 'jour',
+                ageDays: 'jours',
+                bannerWeighedToday: "Pesée aujourd'hui",
+                bannerDaysSinceWeight: 'Il y a {d} jours depuis la dernière pesée',
+                bannerJustNow: "Ajouté il y a moins d'une minute",
+                bannerMinsAgo: 'Il y a {m} min depuis {label}',
+                bannerHoursMinsAgo: 'Il y a {h} h {m} min depuis {label}',
+                bannerHoursAgo: 'Il y a {h} h depuis {label}',
+                bannerDaysHoursAgo: 'Il y a {d} j {h} h depuis {label}',
+                bannerDaysAgo: 'Il y a {d} j depuis {label}',
+                bannerLastAt: 'Dernier ajout à {time}',
+                sinceMilk: 'le dernier biberon',
+                sinceSolids: 'le dernier repas',
+                sincePoop: 'les dernières selles',
+                sinceDefault: 'le dernier ajout',
+                todayHeading: "Aujourd'hui ({date})",
+                yesterdayHeading: 'Hier ({date})',
+                dateHeading: 'Le {date}',
+                noHistoryInDays: 'Aucune entrée sur les {days} derniers jours.',
+                otherGroup: 'Autre',
+                allDay: 'Toute la journée',
+                feedsUnit: 'bib.',
+                feedAxisShort: 'b',
+                weekPrefix: 'S',
+                titleMilk: '🍼 Lait : {amount} ml',
+                titleBreastfed: '🍼 Allaitement',
+                titleWeight: '⚖️ Poids : {amount} kg',
+                titlePoopNormal: '💩 Selles',
+                titlePoopWithStatus: '💩 Selles ({status})',
+                editEntryBtnLabel: 'Modifier cette entrée',
+                editEntryBtnTitle: 'Modifier',
+                deleteEntryBtnLabel: 'Supprimer cette entrée',
+                deleteEntryBtnTitle: 'Supprimer',
+                syncLoadedToast: '{count} entrées synchronisées depuis Google Sheet.',
+                fetchErrTimeout: 'Délai dépassé (12 s), appuyez sur Actualiser.',
+                fetchErrGeneric: 'Erreur d’actualisation : {err}',
+                fetchErrLoad: 'Impossible de charger les données depuis Google Sheet.',
+                deleteConfirmMsg: 'Voulez-vous supprimer « {title} » ({meta}) ?',
+                deletedLocalToast: 'Entrée supprimée.',
+                deletedSyncToast: 'Supprimé et synchronisé avec Google Sheet !',
+                deleteErrTimeout: 'Délai dépassé (20 s), veuillez réessayer.',
+                deleteErrGeneric: 'Erreur de suppression : {err}',
+                deleteErrSheet: 'Impossible de supprimer sur Google Sheet.',
+                editModalHeading: 'Modifier • {icon} {label}',
+                editErrDateTime: 'Veuillez saisir la date et l’heure.',
+                editErrMilk: 'Veuillez saisir une quantité de lait (> 0 ml).',
+                editErrSolids: 'Veuillez saisir une portion valide.',
+                editErrWeight: 'Veuillez saisir un poids (kg) valide.',
+                updatedLocalToast: 'Entrée mise à jour.',
+                updatedSyncToast: 'Modifié et synchronisé avec Google Sheet !',
+                editErrTimeout: 'Délai dépassé (20 s), veuillez réessayer.',
+                editErrGeneric: 'Erreur de modification : {err}',
+                editErrUpdate: 'Impossible de modifier sur Google Sheet.',
+                editErrAddFallback: 'Impossible d’enregistrer la nouvelle entrée sur Google Sheet.',
+                editErrDelFallback: 'Nouvelle entrée créée, mais ancienne non supprimée.',
+                dashNoData: 'Pas de données',
+                dashAvgPerFeed: 'Moy. {avg} ml/prise ({days} j)',
+                dashTodayWithData: "Aujourd'hui : {ml} ml ({feeds} bib.)",
+                dashTodayNone: "Aujourd'hui : aucun biberon",
+                dashGainRate: '+{gain}g ({rate} g/j)',
+                dashMeasuredOn: 'Mesuré le {date}',
+                dashNoSheetWeight: 'Aucun historique de poids dans le Sheet',
+                dashWhoAtAge: 'OMS ({age} mois) : {kg} kg',
+                dashWhoStandardAt: 'Norme à {age} mois',
+                whoBelow2: 'Sous -2ET (à surveiller)',
+                whoMildLow: 'Légèrement bas (-2ET..-1ET)',
+                whoNormal: 'Normal (-1ET..+1ET)',
+                whoChubby: 'Supérieur (+1ET..+2ET)',
+                whoAbove2: 'Au-dessus de +2ET',
+                chart1Empty: 'Aucune donnée de lait sur cette période.',
+                chart2Empty: 'Aucune donnée de poids.',
+                chart3NeedIntervals: '≥ 2 pesées requises',
+                chart3Empty: 'Pas assez d’intervalles de pesée pour la vitesse.',
+                chart4Empty: 'Pas encore assez de données hebdomadaires.',
+                hoverReadoutHtml: '<strong>{date}</strong> • Total lait : <strong>{ml} ml</strong> • Prises : <strong>{feeds}</strong> ({avg} ml/prise)',
+                submitErrMilk: 'Veuillez saisir une quantité de lait (> 0 ml).',
+                submitErrSolids: 'Veuillez saisir une portion valide.',
+                submitErrWeight: 'Veuillez saisir un poids (kg) valide.',
+                submitSavedLocal: '« {title} » sauvegardé localement.',
+                submitSavedSync: '« {title} » enregistré sur Google Sheet !',
+                submitErrTimeout: 'Délai dépassé (20 s), veuillez réessayer.',
+                submitErrGeneric: 'Erreur d’enregistrement : {err}',
+                submitErrSheet: 'Impossible d’enregistrer sur Google Sheet.',
+                settingsChecking: 'Test de connexion...',
+                settingsErrInvalidUrl: 'Veuillez coller un lien Web App valide commençant par https://script.google.com/...',
+                settingsErrConnect: 'Connexion échouée. Vérifiez le lien ou le PIN.',
+                settingsConnected: '✅ Connecté à « {name} » ({count} entrées) !',
+                settingsErrDeploy: 'Web App inaccessible. Vérifiez l’accès "Anyone".',
+                shareCopied: '✅ Lien copié ! Envoyez-le à votre conjoint pour tout configurer en 1 clic.',
+                sharePrompt: 'Copiez ce lien pour votre conjoint :',
+                disconnectedLocal: 'Google Sheet déconnecté (stockage local activé).',
+                hashConfigInstalled: 'Synchro Google Sheet configurée !'
+            }
+        };
 
         // Chuẩn tăng trưởng WHO bé gái 0–24 tháng: [ageMonths, -2SD, -1SD, median(0SD), +1SD, +2SD]
         const WHO_GIRLS_WEIGHT = [
@@ -668,8 +1278,8 @@
                 nowBtnColor: 'text-amber-600',
                 btnClass: 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-200/80',
                 activeTabClass: 'font-extrabold bg-amber-400 text-slate-950 shadow-sm',
-                notePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
-                badgeLabel: 'Uống sữa',
+                notePlaceholderKey: 'milkNotePlaceholder',
+                badgeKey: 'tabMilk',
                 badgeBg: 'bg-amber-100 text-amber-900'
             },
             solids: {
@@ -682,8 +1292,8 @@
                 nowBtnColor: 'text-emerald-700',
                 btnClass: 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-200/80',
                 activeTabClass: 'font-extrabold bg-emerald-500 text-white shadow-sm',
-                notePlaceholder: 'VD: Bí đỏ nghiền, ăn hết, thích thú...',
-                badgeLabel: 'Ăn dặm',
+                notePlaceholderKey: 'solidsNotePlaceholder',
+                badgeKey: 'tabSolids',
                 badgeBg: 'bg-emerald-100 text-emerald-900'
             },
             weight: {
@@ -696,8 +1306,8 @@
                 nowBtnColor: 'text-pink-600',
                 btnClass: 'bg-pink-500 hover:bg-pink-600 text-white shadow-pink-200/80',
                 activeTabClass: 'font-extrabold bg-pink-500 text-white shadow-sm',
-                notePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
-                badgeLabel: 'Cân nặng',
+                notePlaceholderKey: 'weightNotePlaceholder',
+                badgeKey: 'tabWeight',
                 badgeBg: 'bg-pink-100 text-pink-900'
             },
             poop: {
@@ -710,8 +1320,8 @@
                 nowBtnColor: 'text-amber-800',
                 btnClass: 'bg-amber-900 hover:bg-amber-950 text-white shadow-stone-300',
                 activeTabClass: 'font-extrabold bg-amber-900 text-white shadow-sm',
-                notePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
-                badgeLabel: 'Đi ngoài',
+                notePlaceholderKey: 'poopNotePlaceholder',
+                badgeKey: 'tabPoop',
                 badgeBg: 'bg-amber-900/15 text-amber-950'
             },
             dashboard: {
@@ -723,8 +1333,8 @@
                 nowBtnColor: 'text-indigo-600',
                 btnClass: 'bg-indigo-600 text-white',
                 activeTabClass: 'font-extrabold bg-indigo-600 text-white shadow-sm',
-                notePlaceholder: '',
-                badgeLabel: 'Tổng quan',
+                notePlaceholderKey: 'milkNotePlaceholder',
+                badgeKey: 'tabDashboard',
                 badgeBg: 'bg-indigo-100 text-indigo-900'
             }
         };
@@ -735,6 +1345,11 @@
         const metaThemeColor = document.getElementById('metaThemeColor');
         const headerIcon = document.getElementById('headerIcon');
         const headerSubtitle = document.getElementById('headerSubtitle');
+        const langMenuWrap = document.getElementById('langMenuWrap');
+        const langMenuBtn = document.getElementById('langMenuBtn');
+        const langBtnLabel = document.getElementById('langBtnLabel');
+        const langMenu = document.getElementById('langMenu');
+        const langOptionButtons = document.querySelectorAll('.lang-option-btn');
         const mainNav = document.getElementById('mainNav');
         const mainCard = document.getElementById('mainCard');
         const lastEntryBanner = document.getElementById('lastEntryBanner');
@@ -836,6 +1451,7 @@
         const clearSettingsBtn = document.getElementById('clearSettingsBtn');
 
         // App State
+        let currentLang = 'vi';
         let currentTab = 'milk';
         let selectedPoopStatus = 'Bình thường';
         let selectedSolidType = 'Bột / Cháo';
@@ -857,6 +1473,135 @@
         let dashRange = '30';
         let dashHoverIdx = -1;
         let allEntries = [];
+
+        // --- Localization Helpers ---
+        function t(key, params = {}) {
+            const dict = I18N[currentLang] || I18N.vi;
+            let str = dict[key] !== undefined ? dict[key] : (I18N.vi[key] !== undefined ? I18N.vi[key] : key);
+            Object.entries(params).forEach(([k, v]) => {
+                str = str.replaceAll(`{${k}}`, String(v));
+            });
+            return str;
+        }
+
+        function localizeSolidType(raw) {
+            const map = {
+                'Bột / Cháo': 'solidTypePorridge',
+                'Rau củ / Quả': 'solidTypeVeggies',
+                'Đạm / Thịt cá': 'solidTypeProtein',
+                'Bánh / Phụ': 'solidTypeSnack'
+            };
+            const k = map[raw];
+            return k ? t(k) : String(raw || '');
+        }
+
+        function localizeUnit(raw) {
+            return raw === 'muỗng' ? t('unitSpoon') : String(raw || '');
+        }
+
+        function localizePoopStatus(raw) {
+            const map = {
+                'Bình thường': 'poopNormal',
+                'Hơi lỏng': 'poopLoose',
+                'Táo bón / Đặc': 'poopConstipated',
+                'Nhiều': 'poopHeavy'
+            };
+            const k = map[raw];
+            return k ? t(k) : String(raw || '');
+        }
+
+        function stripLeadingEmoji(str) {
+            return String(str || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+        }
+
+        function formatEntryTitleForDisplay(item) {
+            if (!item) return '';
+            if (currentLang === 'vi') return String(item.title || '');
+            const mode = item.mode || 'milk';
+            if (mode === 'milk') {
+                const ml = parseMilkMl(item);
+                if (ml > 0) return t('titleMilk', { amount: ml });
+                if (/ti mẹ/i.test(String(item.title || '')) || item.category === 'Ti mẹ') {
+                    return t('titleBreastfed');
+                }
+                return String(item.title || '');
+            }
+            if (mode === 'solids') {
+                const typeLabel = stripLeadingEmoji(localizeSolidType(item.category || 'Bột / Cháo'));
+                const unitLabel = localizeUnit(item.unit || 'g');
+                const amt = item.amount !== '' && item.amount !== undefined ? item.amount : '';
+                return amt !== '' ? `🥣 ${typeLabel}: ${amt} ${unitLabel}` : `🥣 ${typeLabel}`;
+            }
+            if (mode === 'weight') {
+                const kg = parseWeightKg(item);
+                if (kg !== null) return t('titleWeight', { amount: kg });
+                return String(item.title || '');
+            }
+            if (mode === 'poop') {
+                const st = inferPoopStatus(item);
+                if (!st || st === 'Bình thường') return t('titlePoopNormal');
+                const localizedSt = stripLeadingEmoji(localizePoopStatus(st));
+                return t('titlePoopWithStatus', { status: localizedSt });
+            }
+            return String(item.title || '');
+        }
+
+        function closeLangMenu() {
+            langMenu.classList.add('hidden');
+            langMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function applyLanguage(lang, persist = true) {
+            if (!I18N[lang]) lang = 'vi';
+            currentLang = lang;
+            if (persist) {
+                localStorage.setItem(LANG_KEY, lang);
+            }
+            document.documentElement.lang = lang;
+            document.title = t('pageTitle');
+            langBtnLabel.textContent = t('langBtnLabel');
+
+            langOptionButtons.forEach(btn => {
+                const active = btn.dataset.lang === lang;
+                btn.classList.toggle('bg-amber-50', active);
+                btn.classList.toggle('text-amber-900', active);
+                const chk = btn.querySelector('.lang-check');
+                if (chk) chk.classList.toggle('hidden', !active);
+            });
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                el.innerHTML = t(el.dataset.i18nHtml);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                el.placeholder = t(el.dataset.i18nPlaceholder);
+            });
+
+            solidsUnitLabel.textContent = localizeUnit(selectedSolidUnit);
+            const activeCfg = TAB_CONFIG[currentTab] || TAB_CONFIG.milk;
+            if (activeCfg.notePlaceholderKey) {
+                entryNotesInput.placeholder = t(activeCfg.notePlaceholderKey);
+            }
+            refreshHistoryBtn.setAttribute('aria-label', t('refreshBtnLabel'));
+            refreshHistoryBtn.title = t('refreshBtnLabel');
+            dashRefreshBtn.setAttribute('aria-label', t('refreshBtnLabel'));
+            dashRefreshBtn.title = t('refreshBtnLabel');
+
+            if (!confirmEditBtn.disabled) confirmEditBtn.textContent = t('saveChangesBtn');
+            if (!confirmDeleteBtn.disabled) confirmDeleteBtn.textContent = t('deleteBtn');
+            if (!saveSettingsBtn.disabled) saveSettingsBtn.textContent = t('saveSettingsBtn');
+
+            updateHeaderSubtitle();
+            updateLastEntryBanner();
+            syncModeUI();
+            renderHistory();
+            if (currentTab === 'dashboard') {
+                dashHoverIdx = -1;
+                renderDashboard();
+            }
+        }
 
         // --- Storage & Config Helpers ---
         function getGasUrl() {
@@ -933,12 +1678,12 @@
                 months += 12;
                 years -= 1;
             }
-            if (years < 0) return '0 days';
+            if (years < 0) return `0 ${t('ageDays')}`;
 
             const parts = [];
-            if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
-            if (months > 0) parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
-            if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+            if (years > 0) parts.push(`${years} ${years === 1 ? t('ageYear') : t('ageYears')}`);
+            if (months > 0) parts.push(`${months} ${months === 1 ? t('ageMonth') : t('ageMonths')}`);
+            if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? t('ageDay') : t('ageDays')}`);
             return parts.join(' ');
         }
 
@@ -1046,14 +1791,14 @@
 
             const latest = allEntries.find(e => e.mode === currentTab);
             if (!latest) {
-                lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                lastEntryBanner.textContent = t('bannerNoData');
                 return;
             }
 
             if (currentTab === 'weight') {
                 const [y, m, d] = String(latest.date || '').split('-').map(Number);
                 if (!y || !m || !d) {
-                    lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                    lastEntryBanner.textContent = t('bannerNoData');
                     return;
                 }
                 const now = new Date();
@@ -1061,19 +1806,19 @@
                 const lastMid = new Date(y, m - 1, d);
                 const diffDays = Math.round((todayMid - lastMid) / 86400000);
                 if (diffDays <= 0) {
-                    lastEntryBanner.textContent = 'Hôm nay đã cân nặng';
+                    lastEntryBanner.textContent = t('bannerWeighedToday');
                 } else {
-                    lastEntryBanner.textContent = `Đã ${diffDays} ngày kể từ lần cân trước`;
+                    lastEntryBanner.textContent = t('bannerDaysSinceWeight', { d: diffDays });
                 }
                 return;
             }
 
-            const labels = {
-                milk: 'lần ăn trước',
-                solids: 'lần ăn dặm trước',
-                poop: 'lần đi ngoài trước'
+            const labelKeys = {
+                milk: 'sinceMilk',
+                solids: 'sinceSolids',
+                poop: 'sincePoop'
             };
-            const label = labels[currentTab] || 'lần trước';
+            const label = t(labelKeys[currentTab] || 'sinceDefault');
 
             let lastDate = null;
             if (latest.date && latest.time) {
@@ -1088,29 +1833,29 @@
                 if (!Number.isNaN(parsed.getTime())) lastDate = parsed;
             }
             if (!lastDate) {
-                lastEntryBanner.textContent = 'Chưa có dữ liệu lần trước';
+                lastEntryBanner.textContent = t('bannerNoData');
                 return;
             }
 
             const diffMins = Math.floor((Date.now() - lastDate.getTime()) / 60000);
             if (diffMins < 0) {
-                lastEntryBanner.textContent = `Lần gần nhất ghi lúc ${latest.time || shortDateLabel(latest.date)}`;
+                lastEntryBanner.textContent = t('bannerLastAt', { time: latest.time || shortDateLabel(latest.date) });
             } else if (diffMins < 1) {
-                lastEntryBanner.textContent = 'Vừa mới ghi chưa đầy 1 phút trước';
+                lastEntryBanner.textContent = t('bannerJustNow');
             } else if (diffMins < 60) {
-                lastEntryBanner.textContent = `Đã ${diffMins} phút kể từ ${label}`;
+                lastEntryBanner.textContent = t('bannerMinsAgo', { m: diffMins, label });
             } else if (diffMins < 1440) {
                 const h = Math.floor(diffMins / 60);
                 const m = diffMins % 60;
                 lastEntryBanner.textContent = m > 0
-                    ? `Đã ${h} tiếng ${m} phút kể từ ${label}`
-                    : `Đã ${h} tiếng kể từ ${label}`;
+                    ? t('bannerHoursMinsAgo', { h, m, label })
+                    : t('bannerHoursAgo', { h, label });
             } else {
                 const d = Math.floor(diffMins / 1440);
                 const h = Math.floor((diffMins % 1440) / 60);
                 lastEntryBanner.textContent = h > 0
-                    ? `Đã ${d} ngày ${h} tiếng kể từ ${label}`
-                    : `Đã ${d} ngày kể từ ${label}`;
+                    ? t('bannerDaysHoursAgo', { d, h, label })
+                    : t('bannerDaysAgo', { d, label });
             }
         }
 
@@ -1154,8 +1899,8 @@
             updateHeaderSubtitle();
             if (!isSubmitting) {
                 submitBtnText.textContent = connected
-                    ? 'OK - Lưu ngay'
-                    : 'OK - Lưu tạm trên máy';
+                    ? t('saveNow')
+                    : t('saveLocal');
             }
         }
 
@@ -1248,7 +1993,7 @@
                 }
 
                 submitBtn.className = `w-full py-3.5 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 cursor-pointer select-none`;
-                entryNotesInput.placeholder = cfg.notePlaceholder;
+                entryNotesInput.placeholder = t(cfg.notePlaceholderKey || 'milkNotePlaceholder');
 
                 if (!hasManuallyEditedDateTime) {
                     setDefaultDateTimeForTab(tabKey);
@@ -1275,14 +2020,14 @@
             });
         }
 
-        // --- Recent History Rendering (Grouped by Day + Delete Button) ---
+        // --- Recent History Rendering (Grouped by Day + Edit/Delete Buttons) ---
         function formatDayHeading(dateStr) {
             const today = todayStr();
             const yesterday = dateDaysAgoStr(1);
             const shortD = shortDateLabel(dateStr);
-            if (dateStr === today) return `Hôm nay (${shortD})`;
-            if (dateStr === yesterday) return `Hôm qua (${shortD})`;
-            return `Ngày ${shortD}`;
+            if (dateStr === today) return t('todayHeading', { date: shortD });
+            if (dateStr === yesterday) return t('yesterdayHeading', { date: shortD });
+            return t('dateHeading', { date: shortD });
         }
 
         function renderHistory() {
@@ -1293,14 +2038,14 @@
             if (visible.length === 0) {
                 historyList.innerHTML = `
                     <div class="bg-white/70 border border-slate-200/70 rounded-xl p-4 text-center text-xs text-slate-400">
-                        Không có ghi chép nào trong ${daysWindow} ngày gần đây.
+                        ${escapeHtml(t('noHistoryInDays', { days: daysWindow }))}
                     </div>`;
                 return;
             }
 
             const groups = new Map();
             visible.forEach(item => {
-                const k = item.date || 'Khác';
+                const k = item.date || t('otherGroup');
                 if (!groups.has(k)) groups.set(k, []);
                 groups.get(k).push(item);
             });
@@ -1320,31 +2065,33 @@
                 });
 
                 const summaryParts = [];
-                if (dayMilkCount > 0) summaryParts.push(`🍼 ${dayMilkMl} ml • ${dayMilkCount} cữ`);
+                if (dayMilkCount > 0) summaryParts.push(`🍼 ${dayMilkMl} ml • ${dayMilkCount} ${t('feedsUnit')}`);
                 if (daySolidsG > 0) summaryParts.push(`🥣 ${daySolidsG} g`);
 
                 const cardsHtml = items.map(item => {
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
-                    const timePart = (item.mode === 'weight' || !item.time) ? 'Cả ngày' : `🕒 ${escapeHtml(item.time)}`;
+                    const timePart = (item.mode === 'weight' || !item.time) ? escapeHtml(t('allDay')) : `🕒 ${escapeHtml(item.time)}`;
                     const notesHtml = item.notes ? ` • 📝 ${escapeHtml(item.notes)}` : '';
+                    const displayTitle = formatEntryTitleForDisplay(item);
+                    const badgeLabel = t(cfg.badgeKey || 'tabMilk');
 
                     return `
                         <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between gap-2 shadow-sm">
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.title)}</div>
+                                <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(displayTitle)}</div>
                                 <div class="text-xs text-slate-500 mt-0.5 truncate">
                                     ${timePart}${notesHtml}
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full ${cfg.badgeBg}">
-                                    ${cfg.badgeLabel}
+                                    ${escapeHtml(badgeLabel)}
                                 </span>
-                                <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="Chỉnh sửa mục này" title="Chỉnh sửa"
+                                <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('editEntryBtnLabel'))}" title="${escapeHtml(t('editEntryBtnTitle'))}"
                                     class="edit-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-700 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
                                     ✏️
                                 </button>
-                                <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="Xóa mục này" title="Xóa"
+                                <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('deleteEntryBtnLabel'))}" title="${escapeHtml(t('deleteEntryBtnTitle'))}"
                                     class="delete-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
                                     🗑️
                                 </button>
@@ -1416,7 +2163,7 @@
                 });
                 const data = await resp.json();
                 if (!data || !data.ok) {
-                    throw new Error((data && data.error) || 'Không tải được dữ liệu từ Google Sheet.');
+                    throw new Error((data && data.error) || t('fetchErrLoad'));
                 }
                 if (data.supportsUpdate) serverSupportsUpdate = true;
                 if (reqVersion !== syncVersion) {
@@ -1439,14 +2186,14 @@
                     updateLastEntryBanner();
                 }
                 if (showFeedback) {
-                    showToast(`Đã đồng bộ ${nextItems.length} ghi chép từ Google Sheet.`, 'success');
+                    showToast(t('syncLoadedToast', { count: nextItems.length }), 'success');
                 }
             } catch (err) {
                 if (showFeedback && activeFetchController === controller) {
                     if (err && err.name === 'AbortError') {
-                        showToast('Kết nối quá lâu (12s), vui lòng bấm Làm mới thử lại.');
+                        showToast(t('fetchErrTimeout'));
                     } else {
-                        showToast(`Lỗi làm mới: ${err.message || err}`);
+                        showToast(t('fetchErrGeneric', { err: err.message || err }));
                     }
                 }
             } finally {
@@ -1468,7 +2215,10 @@
             if (!target) return;
             pendingDeleteId = id;
             const timeTxt = target.time ? `${target.time} • ` : '';
-            deleteConfirmText.textContent = `Bạn có chắc muốn xóa "${target.title}" (${timeTxt}${shortDateLabel(target.date)}) không?`;
+            deleteConfirmText.textContent = t('deleteConfirmMsg', {
+                title: formatEntryTitleForDisplay(target),
+                meta: `${timeTxt}${shortDateLabel(target.date)}`
+            });
             deleteModal.classList.remove('hidden');
             deleteModal.classList.add('flex');
         }
@@ -1512,7 +2262,10 @@
             const mode = target.mode || 'milk';
             const cfg = TAB_CONFIG[mode] || TAB_CONFIG.milk;
 
-            editModalTitle.textContent = `Chỉnh sửa • ${cfg.icon} ${cfg.badgeLabel}`;
+            editModalTitle.textContent = t('editModalHeading', {
+                icon: cfg.icon,
+                label: t(cfg.badgeKey || 'tabMilk')
+            });
             editDate.value = target.date || todayStr();
             editTime.value = target.time || '';
             editNotes.value = target.notes || '';
@@ -1578,7 +2331,7 @@
             const notesVal = editNotes.value.trim();
 
             if (!dateVal || (mode !== 'weight' && !timeVal)) {
-                showToast('Vui lòng nhập đầy đủ ngày và giờ.');
+                showToast(t('editErrDateTime'));
                 return;
             }
 
@@ -1590,7 +2343,7 @@
             if (mode === 'milk') {
                 amount = parseInt(editMilkVolume.value, 10);
                 if (!amount || amount <= 0) {
-                    showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
+                    showToast(t('editErrMilk'));
                     editMilkVolume.focus();
                     return;
                 }
@@ -1599,7 +2352,7 @@
             } else if (mode === 'solids') {
                 amount = parseFloat(editSolidsAmount.value);
                 if (!amount || amount <= 0) {
-                    showToast('Vui lòng nhập khẩu phần ăn hợp lệ.');
+                    showToast(t('editErrSolids'));
                     editSolidsAmount.focus();
                     return;
                 }
@@ -1609,7 +2362,7 @@
             } else if (mode === 'weight') {
                 amount = parseFloat(editBabyWeight.value);
                 if (!amount || amount <= 0) {
-                    showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
+                    showToast(t('editErrWeight'));
                     editBabyWeight.focus();
                     return;
                 }
@@ -1642,7 +2395,7 @@
                 closeEditModal();
                 renderHistory();
                 if (currentTab === 'dashboard') renderDashboard();
-                showToast('Đã cập nhật ghi chép.', 'success');
+                showToast(t('updatedLocalToast'), 'success');
                 return;
             }
 
@@ -1657,7 +2410,7 @@
             renderHistory();
 
             confirmEditBtn.disabled = true;
-            confirmEditBtn.textContent = 'Đang lưu...';
+            confirmEditBtn.textContent = t('savingBtn');
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
 
@@ -1676,7 +2429,7 @@
                     });
                     res = await resp.json();
                     if (!res || !res.ok) {
-                        throw new Error((res && res.error) || 'Không cập nhật được trên Google Sheet.');
+                        throw new Error((res && res.error) || t('editErrUpdate'));
                     }
                 } else {
                     const replacement = {
@@ -1695,7 +2448,7 @@
                     });
                     const addRes = await addResp.json();
                     if (!addRes || !addRes.ok) {
-                        throw new Error((addRes && addRes.error) || 'Không cập nhật được bản ghi mới trên Google Sheet.');
+                        throw new Error((addRes && addRes.error) || t('editErrAddFallback'));
                     }
 
                     const delResp = await fetch(getGasUrl(), {
@@ -1710,7 +2463,7 @@
                     });
                     const delRes = await delResp.json();
                     if (!delRes || !delRes.ok) {
-                        throw new Error((delRes && delRes.error) || 'Đã tạo bản ghi mới nhưng chưa xóa được bản ghi cũ.');
+                        throw new Error((delRes && delRes.error) || t('editErrDelFallback'));
                     }
                     res = delRes;
                 }
@@ -1728,19 +2481,19 @@
                 closeEditModal();
                 renderHistory();
                 if (currentTab === 'dashboard') renderDashboard();
-                showToast('Đã cập nhật và đồng bộ với Google Sheet!', 'success');
+                showToast(t('updatedSyncToast'), 'success');
             } catch (err) {
                 saveCachedEntries(prevEntries);
                 renderHistory();
                 if (err && err.name === 'AbortError') {
-                    showToast('Lưu thay đổi quá lâu (quá 20s), vui lòng thử lại.');
+                    showToast(t('editErrTimeout'));
                 } else {
-                    showToast(`Lỗi chỉnh sửa: ${err.message || err}`);
+                    showToast(t('editErrGeneric', { err: err.message || err }));
                 }
             } finally {
                 clearTimeout(timeoutId);
                 confirmEditBtn.disabled = false;
-                confirmEditBtn.textContent = 'Lưu thay đổi';
+                confirmEditBtn.textContent = t('saveChangesBtn');
             }
         });
 
@@ -1770,12 +2523,12 @@
                 closeDeleteModal();
                 renderHistory();
                 if (currentTab === 'dashboard') renderDashboard();
-                showToast('Đã xóa mục ghi chép.', 'success');
+                showToast(t('deletedLocalToast'), 'success');
                 return;
             }
 
             confirmDeleteBtn.disabled = true;
-            confirmDeleteBtn.textContent = 'Đang xóa...';
+            confirmDeleteBtn.textContent = t('deletingBtn');
             syncVersion++;
             if (activeFetchController) {
                 activeFetchController.abort();
@@ -1795,7 +2548,7 @@
                 });
                 const res = await resp.json();
                 if (!res || !res.ok) {
-                    throw new Error((res && res.error) || 'Không xóa được trên Google Sheet.');
+                    throw new Error((res && res.error) || t('deleteErrSheet'));
                 }
                 syncVersion++;
                 if (Array.isArray(res.items)) {
@@ -1807,17 +2560,17 @@
                 closeDeleteModal();
                 renderHistory();
                 if (currentTab === 'dashboard') renderDashboard();
-                showToast('Đã xóa và đồng bộ với Google Sheet!', 'success');
+                showToast(t('deletedSyncToast'), 'success');
             } catch (err) {
                 if (err && err.name === 'AbortError') {
-                    showToast('Xóa quá lâu (quá 20s), vui lòng thử lại.');
+                    showToast(t('deleteErrTimeout'));
                 } else {
-                    showToast(`Lỗi xóa: ${err.message || err}`);
+                    showToast(t('deleteErrGeneric', { err: err.message || err }));
                 }
             } finally {
                 clearTimeout(timeoutId);
                 confirmDeleteBtn.disabled = false;
-                confirmDeleteBtn.textContent = 'Xóa';
+                confirmDeleteBtn.textContent = t('deleteBtn');
             }
         });
 
@@ -1929,18 +2682,21 @@
                 const sumMl = statBase.reduce((s, r) => s + r.ml, 0);
                 const sumFeeds = statBase.reduce((s, r) => s + r.feeds, 0);
                 dashKpiMl.textContent = `${Math.round(sumMl / statBase.length)} ml`;
-                dashKpiMlSub.textContent = `TB ${sumFeeds ? Math.round(sumMl / sumFeeds) : 0} ml/cữ (${statBase.length} ngày)`;
-                dashKpiFeeds.textContent = `${(sumFeeds / statBase.length).toFixed(1)} cữ`;
+                dashKpiMlSub.textContent = t('dashAvgPerFeed', {
+                    avg: sumFeeds ? Math.round(sumMl / sumFeeds) : 0,
+                    days: statBase.length
+                });
+                dashKpiFeeds.textContent = `${(sumFeeds / statBase.length).toFixed(1)} ${t('feedsUnit')}`;
             } else {
                 dashKpiMl.textContent = '—';
-                dashKpiMlSub.textContent = 'Chưa có dữ liệu';
+                dashKpiMlSub.textContent = t('dashNoData');
                 dashKpiFeeds.textContent = '—';
             }
 
             const todayRow = dailyAll.find(r => r.date === today);
             dashKpiToday.textContent = todayRow
-                ? `Hôm nay: ${todayRow.ml} ml (${todayRow.feeds} cữ)`
-                : 'Hôm nay: chưa có cữ nào';
+                ? t('dashTodayWithData', { ml: todayRow.ml, feeds: todayRow.feeds })
+                : t('dashTodayNone');
 
             const weightPts = buildWeightSeries();
             if (weightPts.length > 0) {
@@ -1950,29 +2706,35 @@
                 if (weightPts.length >= 2) {
                     const daysSpan = Math.max(1, Math.round((new Date(lastW.date) - new Date(firstW.date)) / 86400000));
                     const gainG = (lastW.kg - firstW.kg) * 1000;
-                    dashKpiWeightSub.textContent = `+${Math.round(gainG)}g (${(gainG / daysSpan).toFixed(1)} g/ngày)`;
+                    dashKpiWeightSub.textContent = t('dashGainRate', {
+                        gain: Math.round(gainG),
+                        rate: (gainG / daysSpan).toFixed(1)
+                    });
                 } else {
-                    dashKpiWeightSub.textContent = `Đo ngày ${shortDateLabel(lastW.date)}`;
+                    dashKpiWeightSub.textContent = t('dashMeasuredOn', { date: shortDateLabel(lastW.date) });
                 }
 
                 // WHO comparison at last measured weight date
                 const ageMo = ageInMonthsAt(lastW.date);
                 const who = interpolateWho(ageMo);
-                let band = 'Bình thường (-1SD..+1SD)';
-                if (lastW.kg < who.sd_2) band = 'Dưới -2SD (cần theo dõi)';
-                else if (lastW.kg < who.sd_1) band = 'Nhẹ bình thường (-2SD..-1SD)';
-                else if (lastW.kg > who.sd2) band = 'Trên +2SD';
-                else if (lastW.kg > who.sd1) band = 'Khá bụ (+1SD..+2SD)';
+                let band = t('whoNormal');
+                if (lastW.kg < who.sd_2) band = t('whoBelow2');
+                else if (lastW.kg < who.sd_1) band = t('whoMildLow');
+                else if (lastW.kg > who.sd2) band = t('whoAbove2');
+                else if (lastW.kg > who.sd1) band = t('whoChubby');
                 dashKpiWho.textContent = band;
-                dashKpiWhoSub.textContent = `Chuẩn WHO (${ageMo.toFixed(1)} th): ${who.median.toFixed(2)} kg`;
+                dashKpiWhoSub.textContent = t('dashWhoAtAge', {
+                    age: ageMo.toFixed(1),
+                    kg: who.median.toFixed(2)
+                });
             } else {
                 const fallbackKg = getLatestWeightKg();
                 dashKpiWeight.textContent = formatWeightKgG(fallbackKg);
-                dashKpiWeightSub.textContent = 'Chưa có lịch sử cân trong Sheet';
+                dashKpiWeightSub.textContent = t('dashNoSheetWeight');
                 const ageMo = ageInMonthsAt(today);
                 const who = interpolateWho(ageMo);
                 dashKpiWho.textContent = `WHO: ${who.median.toFixed(2)} kg`;
-                dashKpiWhoSub.textContent = `Chuẩn ở ${ageMo.toFixed(1)} tháng tuổi`;
+                dashKpiWhoSub.textContent = t('dashWhoStandardAt', { age: ageMo.toFixed(1) });
             }
 
             drawDashMainChart(rows, ma7Map, today);
@@ -1989,7 +2751,7 @@
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Chưa có dữ liệu uống sữa trong khoảng này.', w / 2, h / 2);
+                ctx.fillText(t('chart1Empty'), w / 2, h / 2);
                 return;
             }
 
@@ -2015,7 +2777,7 @@
                 ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 5, y);
 
                 ctx.textAlign = 'left';
-                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}c`, pad.l + cw + 5, y);
+                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}${t('feedAxisShort')}`, pad.l + cw + 5, y);
             }
 
             const stepX = cw / rows.length;
@@ -2096,7 +2858,7 @@
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Chưa có dữ liệu cân nặng.', w / 2, h / 2);
+                ctx.fillText(t('chart2Empty'), w / 2, h / 2);
                 return;
             }
 
@@ -2269,11 +3031,11 @@
             }
 
             if (intervals.length < 2) {
-                dashCorrBadge.textContent = 'Cần ≥ 2 chặng cân';
+                dashCorrBadge.textContent = t('chart3NeedIntervals');
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Chưa đủ dữ liệu chặng cân để vẽ tốc độ tăng cân.', w / 2, h / 2);
+                ctx.fillText(t('chart3Empty'), w / 2, h / 2);
                 return;
             }
 
@@ -2359,7 +3121,7 @@
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Chưa đủ dữ liệu tuần.', w / 2, h / 2);
+                ctx.fillText(t('chart4Empty'), w / 2, h / 2);
                 return;
             }
 
@@ -2369,7 +3131,7 @@
                 const sumMl = chunk.reduce((s, r) => s + r.ml, 0);
                 const sumFeeds = chunk.reduce((s, r) => s + r.feeds, 0);
                 weeks.push({
-                    label: `T${String(i / 7 + 1).padStart(2, '0')}`,
+                    label: `${t('weekPrefix')}${String(i / 7 + 1).padStart(2, '0')}`,
                     avgMl: sumMl / chunk.length,
                     avgPerFeed: sumFeeds ? sumMl / sumFeeds : 0
                 });
@@ -2446,12 +3208,17 @@
 
             if (!rows.length || x < padL || x > padL + cw) {
                 dashHoverIdx = -1;
-                dashHoverReadout.textContent = 'Chạm lên biểu đồ để xem chi tiết từng ngày.';
+                dashHoverReadout.textContent = t('hoverHint');
             } else {
                 dashHoverIdx = Math.min(rows.length - 1, Math.max(0, Math.floor(((x - padL) / cw) * rows.length)));
                 const r = rows[dashHoverIdx];
                 const avgF = r.feeds ? Math.round(r.ml / r.feeds) : 0;
-                dashHoverReadout.innerHTML = `<strong>${shortDateLabel(r.date)}</strong> • Tổng sữa: <strong>${r.ml} ml</strong> • Số cữ: <strong>${r.feeds} cữ</strong> (${avgF} ml/cữ)`;
+                dashHoverReadout.innerHTML = t('hoverReadoutHtml', {
+                    date: shortDateLabel(r.date),
+                    ml: r.ml,
+                    feeds: r.feeds,
+                    avg: avgF
+                });
             }
             const today = todayStr();
             const fullAll = dailyAll.filter(r => r.feeds > 0 && r.date !== '2026-09-05' && r.date !== today);
@@ -2467,7 +3234,7 @@
         dashMainChart.addEventListener('touchstart', (e) => { if (e.touches[0]) handleDashPointer(e.touches[0].clientX); }, { passive: true });
         dashMainChart.addEventListener('mouseleave', () => {
             dashHoverIdx = -1;
-            dashHoverReadout.textContent = 'Chạm lên biểu đồ để xem chi tiết từng ngày.';
+            dashHoverReadout.textContent = t('hoverHint');
             renderDashboard();
         });
 
@@ -2508,7 +3275,7 @@
         solidUnitButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedSolidUnit = btn.dataset.unit;
-                solidsUnitLabel.textContent = selectedSolidUnit;
+                solidsUnitLabel.textContent = localizeUnit(selectedSolidUnit);
                 solidUnitButtons.forEach(b => {
                     b.className = b.dataset.unit === selectedSolidUnit
                         ? 'solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white'
@@ -2541,27 +3308,27 @@
             const dateVal = entryDateInput.value;
             const timeVal = entryTimeInput.value;
             if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
-                showToast('Vui lòng chọn đầy đủ ngày và giờ.');
+                showToast(t('editErrDateTime'));
                 return;
             }
             if (currentTab === 'milk') {
                 const vol = parseInt(milkVolumeInput.value, 10);
                 if (!vol || vol <= 0) {
-                    showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
+                    showToast(t('submitErrMilk'));
                     milkVolumeInput.focus();
                     return;
                 }
             } else if (currentTab === 'solids') {
                 const amt = parseFloat(solidsAmountInput.value);
                 if (!amt || amt <= 0) {
-                    showToast('Vui lòng nhập khẩu phần ăn hợp lệ.');
+                    showToast(t('submitErrSolids'));
                     solidsAmountInput.focus();
                     return;
                 }
             } else if (currentTab === 'weight') {
                 const w = parseFloat(babyWeightInput.value);
                 if (!w || w <= 0) {
-                    showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
+                    showToast(t('submitErrWeight'));
                     babyWeightInput.focus();
                     return;
                 }
@@ -2576,7 +3343,7 @@
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
                 renderHistory();
-                showToast(`Đã lưu tạm "${entry.title}" trên máy này.`, 'success');
+                showToast(t('submitSavedLocal', { title: formatEntryTitleForDisplay(entry) }), 'success');
                 return;
             }
 
@@ -2587,7 +3354,7 @@
             }
 
             isSubmitting = true;
-            submitBtnText.textContent = '⏳ Đang đồng bộ...';
+            submitBtnText.textContent = t('savingSync');
             submitBtn.classList.add('opacity-80', 'pointer-events-none');
             saveCachedEntries([entry, ...prevEntries]);
             renderHistory();
@@ -2608,7 +3375,7 @@
                 });
                 const res = await resp.json();
                 if (!res || !res.ok) {
-                    throw new Error((res && res.error) || 'Không lưu được vào Google Sheet.');
+                    throw new Error((res && res.error) || t('submitErrSheet'));
                 }
 
                 syncVersion++;
@@ -2623,14 +3390,14 @@
                 }
                 if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
                 renderHistory();
-                showToast(`Đã lưu "${entry.title}" lên Google Sheet!`, 'success');
+                showToast(t('submitSavedSync', { title: formatEntryTitleForDisplay(entry) }), 'success');
             } catch (err) {
                 saveCachedEntries(prevEntries);
                 renderHistory();
                 if (err && err.name === 'AbortError') {
-                    showToast('Lưu quá lâu (quá 20s), vui lòng bấm Lưu lại.');
+                    showToast(t('submitErrTimeout'));
                 } else {
-                    showToast(`Lỗi lưu dữ liệu: ${err.message || err}`);
+                    showToast(t('submitErrGeneric', { err: err.message || err }));
                 }
             } finally {
                 clearTimeout(timeoutId);
@@ -2705,17 +3472,17 @@
             const url = gasUrlInput.value.trim();
             const pin = familyPinInput.value.trim();
             if (!url || !url.startsWith('https://script.google.com/')) {
-                showSettingsStatus('Vui lòng dán đúng link Web App bắt đầu bằng https://script.google.com/...', false);
+                showSettingsStatus(t('settingsErrInvalidUrl'), false);
                 return;
             }
             saveSettingsBtn.disabled = true;
-            saveSettingsBtn.textContent = 'Đang kiểm tra kết nối...';
+            saveSettingsBtn.textContent = t('settingsChecking');
             try {
                 const q = new URLSearchParams({ action: 'ping', pin, _t: String(Date.now()) });
                 const resp = await fetch(`${url}?${q.toString()}`, { cache: 'no-store' });
                 const data = await resp.json();
                 if (!data || !data.ok) {
-                    showSettingsStatus((data && data.error) || 'Không kết nối được. Kiểm tra URL hoặc mã PIN.', false);
+                    showSettingsStatus((data && data.error) || t('settingsErrConnect'), false);
                     return;
                 }
                 if (data.supportsUpdate) serverSupportsUpdate = true;
@@ -2724,13 +3491,16 @@
                 if (data.sheetUrl) localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
                 if (data.latestWeightKg) setLatestWeightKg(data.latestWeightKg);
                 syncModeUI();
-                showSettingsStatus(`✅ Kết nối thành công với "${data.sheetName || 'Google Sheet'}" (${data.count || 0} bản ghi)!`, true);
+                showSettingsStatus(t('settingsConnected', {
+                    name: data.sheetName || 'Google Sheet',
+                    count: data.count || 0
+                }), true);
                 fetchEntries(false);
             } catch {
-                showSettingsStatus('Không gọi được Web App. Hãy chắc chắn đã Deploy với quyền "Anyone".', false);
+                showSettingsStatus(t('settingsErrDeploy'), false);
             } finally {
                 saveSettingsBtn.disabled = false;
-                saveSettingsBtn.textContent = 'Kiểm tra & Lưu cấu hình';
+                saveSettingsBtn.textContent = t('saveSettingsBtn');
             }
         });
 
@@ -2742,9 +3512,9 @@
             const shareUrl = `${window.location.origin}${window.location.pathname}#${shareParams.toString()}`;
             try {
                 await navigator.clipboard.writeText(shareUrl);
-                showSettingsStatus('✅ Đã chép link! Gửi link này để vợ/chồng mở 1 lần là tự cài xong.', true);
+                showSettingsStatus(t('shareCopied'), true);
             } catch {
-                prompt('Copy link này gửi cho vợ/chồng:', shareUrl);
+                prompt(t('sharePrompt'), shareUrl);
             }
         });
 
@@ -2756,7 +3526,34 @@
             familyPinInput.value = '';
             syncModeUI();
             renderHistory();
-            showSettingsStatus('Đã ngắt kết nối Google Sheet (chuyển sang lưu cục bộ).', true);
+            showSettingsStatus(t('disconnectedLocal'), true);
+        });
+
+        // Language Switcher Menu
+        langMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = langMenu.classList.contains('hidden');
+            langMenu.classList.toggle('hidden', !willOpen);
+            langMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        langOptionButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyLanguage(btn.dataset.lang, true);
+                closeLangMenu();
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!langMenuWrap.contains(e.target)) {
+                closeLangMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLangMenu();
+            }
         });
 
         function applyHashConfigIfPresent() {
@@ -2774,7 +3571,7 @@
                         localStorage.setItem(SOLIDS_ENABLED_KEY, solids === '1' ? 'true' : 'false');
                     }
                     history.replaceState(null, '', window.location.pathname + window.location.search);
-                    showToast('Đã cài xong đồng bộ Google Sheet!', 'success');
+                    showToast(t('hashConfigInstalled'), 'success');
                 }
             } catch (e) {
                 console.error('Lỗi đọc cấu hình từ link:', e);
@@ -2812,6 +3609,8 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem(LANG_KEY);
+            applyLanguage(I18N[savedLang] ? savedLang : 'vi', false);
             applyHashConfigIfPresent();
             allEntries = loadCachedEntries();
 
@@ -2826,9 +3625,7 @@
             highlightSolidAmtButton('50');
 
             switchTab('milk');
-            syncModeUI();
-            updateLastEntryBanner();
-            renderHistory();
+            applyLanguage(currentLang, false);
             setInterval(updateLastEntryBanner, 60000);
             setInterval(() => {
                 if (document.visibilityState === 'visible' && isSheetConnected() && !isSubmitting && !isRefreshing) {
