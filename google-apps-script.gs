@@ -211,6 +211,7 @@ function doGet(e) {
     if (params.action === 'ping') {
       return jsonResponse_({
         ok: true,
+        supportsUpdate: true,
         sheetName: snapshot.sheetName,
         sheetUrl: snapshot.sheetUrl,
         count: snapshot.items.length,
@@ -221,6 +222,7 @@ function doGet(e) {
     var filtered = filterByDays_(snapshot.items, params.days || 'all', tz);
     return jsonResponse_({
       ok: true,
+      supportsUpdate: true,
       items: filtered,
       latestWeightKg: snapshot.latestWeightKg,
       sheetUrl: snapshot.sheetUrl,
@@ -274,10 +276,83 @@ function doPost(e) {
       });
       return jsonResponse_({
         ok: true,
+        supportsUpdate: true,
         deletedId: targetId,
         alreadyDeleted: !deleted,
         items: afterDel.items,
         latestWeightKg: afterDel.latestWeightKg,
+        sheetUrl: ctx.ss.getUrl()
+      });
+    }
+
+    if (action === 'update') {
+      var updId = String(data.id || '').trim();
+      var updMode = String(data.mode || 'milk').trim();
+      var updDate = String(data.date || '').trim();
+      var updTime = updMode === 'weight' ? '' : String(data.time || '').trim();
+      var updTitle = String(data.title || '').trim();
+      if (!updId || !updDate || !updTitle) {
+        return jsonResponse_({ ok: false, error: 'Thiếu ID, ngày hoặc tiêu đề cần cập nhật.' });
+      }
+
+      var lastRowUpd = ctx.sheet.getLastRow();
+      var targetRowIdx = -1;
+      var existingCreatedAt = '';
+      if (lastRowUpd > 1) {
+        var rowIds = ctx.sheet.getRange(2, 1, lastRowUpd - 1, 1).getValues();
+        for (var u = 0; u < rowIds.length; u++) {
+          if (String(rowIds[u][0] || '').trim() === updId) {
+            targetRowIdx = u + 2;
+            existingCreatedAt = ctx.sheet.getRange(targetRowIdx, 10).getValue();
+            break;
+          }
+        }
+      }
+      if (targetRowIdx === -1) {
+        return jsonResponse_({ ok: false, error: 'Không tìm thấy mục cần chỉnh sửa trên Google Sheet.' });
+      }
+
+      var updAmount = (data.amount === '' || data.amount === null || data.amount === undefined) ? '' : Number(data.amount);
+      if (isNaN(updAmount)) updAmount = '';
+      var updUnit = String(data.unit || '').trim();
+      var updCategory = String(data.category || '').trim();
+      var updNotes = String(data.notes || '').trim();
+      var updCreatedAt = (existingCreatedAt instanceof Date)
+        ? existingCreatedAt.toISOString()
+        : (String(existingCreatedAt || '').trim() || String(data.createdAt || new Date().toISOString()));
+
+      ctx.sheet.getRange(targetRowIdx, 3, 1, 2).setNumberFormat('@');
+      ctx.sheet.getRange(targetRowIdx, 1, 1, HEADERS.length).setValues([[
+        updId, updMode, updDate, updTime, updAmount, updUnit, updCategory, updTitle, updNotes, updCreatedAt
+      ]]);
+      SpreadsheetApp.flush();
+
+      var afterUpd = readAllEntries_(ctx.sheet, tz);
+      setCachedSnapshot_({
+        items: afterUpd.items,
+        latestWeightKg: afterUpd.latestWeightKg,
+        sheetName: ctx.ss.getName(),
+        sheetUrl: ctx.ss.getUrl(),
+        tz: tz
+      });
+      return jsonResponse_({
+        ok: true,
+        updated: true,
+        supportsUpdate: true,
+        item: {
+          id: updId,
+          mode: updMode,
+          date: updDate,
+          time: updTime,
+          amount: updAmount,
+          unit: updUnit,
+          category: updCategory,
+          title: updTitle,
+          notes: updNotes,
+          createdAt: updCreatedAt
+        },
+        items: afterUpd.items,
+        latestWeightKg: afterUpd.latestWeightKg,
         sheetUrl: ctx.ss.getUrl()
       });
     }
@@ -315,6 +390,7 @@ function doPost(e) {
     });
     return jsonResponse_({
       ok: true,
+      supportsUpdate: true,
       item: {
         id: id,
         mode: mode,

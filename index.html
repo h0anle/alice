@@ -446,6 +446,114 @@
         </div>
     </div>
 
+    <!-- Modal chỉnh sửa ghi chép -->
+    <div id="editModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="editModalTitle" class="text-base font-extrabold text-slate-900 truncate">Chỉnh sửa ghi chép</h3>
+                <button type="button" id="closeEditBtn" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center active:scale-95 transition">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="min-w-0">
+                    <label for="editDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ngày</label>
+                    <input type="date" id="editDate" autocomplete="off" data-lpignore="true" data-1p-ignore="true"
+                        class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div id="editTimeWrap" class="min-w-0">
+                    <label for="editTime" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Giờ</label>
+                    <input type="time" id="editTime" autocomplete="off" data-lpignore="true" data-1p-ignore="true"
+                        class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+            </div>
+
+            <!-- Sữa -->
+            <div id="editMilkField" class="hidden space-y-2">
+                <label for="editMilkVolume" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Lượng sữa (ml)</label>
+                <div class="relative flex items-center">
+                    <input type="number" id="editMilkVolume" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="120" min="5" max="1000" step="5"
+                        class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-12 py-2 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <span class="absolute right-3.5 text-sm font-extrabold text-amber-600 select-none">ml</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5">
+                    <button type="button" data-edit-vol="60" class="edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition">60</button>
+                    <button type="button" data-edit-vol="90" class="edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition">90</button>
+                    <button type="button" data-edit-vol="120" class="edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition">120</button>
+                    <button type="button" data-edit-vol="150" class="edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition">150</button>
+                    <button type="button" data-edit-vol="180" class="edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition">180</button>
+                </div>
+            </div>
+
+            <!-- Ăn dặm -->
+            <div id="editSolidsField" class="hidden space-y-2.5">
+                <div>
+                    <label for="editSolidsType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Loại món ăn dặm</label>
+                    <select id="editSolidsType"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <option value="Bột / Cháo">🥣 Bột / Cháo</option>
+                        <option value="Rau củ / Quả">🥦 Rau củ / Quả</option>
+                        <option value="Đạm / Thịt cá">🍗 Đạm / Thịt cá</option>
+                        <option value="Bánh / Phụ">🍪 Bánh / Phụ</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label for="editSolidsAmount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Khẩu phần</label>
+                        <input type="number" id="editSolidsAmount" inputmode="decimal" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="50" min="1" max="1000" step="5"
+                            class="w-full bg-emerald-50/70 border-2 border-emerald-300 rounded-xl px-3 py-2 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    </div>
+                    <div>
+                        <label for="editSolidsUnit" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Đơn vị</label>
+                        <select id="editSolidsUnit"
+                            class="w-full h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            <option value="g">g</option>
+                            <option value="ml">ml</option>
+                            <option value="muỗng">muỗng</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cân nặng -->
+            <div id="editWeightField" class="hidden space-y-1">
+                <label for="editBabyWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Cân nặng (kg)</label>
+                <div class="relative flex items-center">
+                    <input type="number" id="editBabyWeight" inputmode="decimal" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
+                        class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                    <span class="absolute right-3.5 text-sm font-extrabold text-pink-600 select-none">kg</span>
+                </div>
+            </div>
+
+            <!-- Đi ngoài -->
+            <div id="editPoopField" class="hidden space-y-1">
+                <label for="editPoopStatus" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Tình trạng</label>
+                <select id="editPoopStatus"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <option value="Bình thường">👍 Bình thường</option>
+                    <option value="Hơi lỏng">💧 Hơi lỏng</option>
+                    <option value="Táo bón / Đặc">🧱 Táo bón / Đặc</option>
+                    <option value="Nhiều">💥 Rất nhiều</option>
+                </select>
+            </div>
+
+            <!-- Ghi chú -->
+            <div>
+                <label for="editNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ghi chú thêm</label>
+                <input type="text" id="editNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="cancelEditBtn" class="py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm active:scale-95 transition">
+                    Hủy
+                </button>
+                <button type="button" id="confirmEditBtn" class="py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">
+                    Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal cài đặt -->
     <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -693,6 +801,27 @@
         const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
         const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
+        const editModal = document.getElementById('editModal');
+        const editModalTitle = document.getElementById('editModalTitle');
+        const closeEditBtn = document.getElementById('closeEditBtn');
+        const editDate = document.getElementById('editDate');
+        const editTimeWrap = document.getElementById('editTimeWrap');
+        const editTime = document.getElementById('editTime');
+        const editMilkField = document.getElementById('editMilkField');
+        const editMilkVolume = document.getElementById('editMilkVolume');
+        const editVolButtons = document.querySelectorAll('.edit-vol-btn');
+        const editSolidsField = document.getElementById('editSolidsField');
+        const editSolidsType = document.getElementById('editSolidsType');
+        const editSolidsAmount = document.getElementById('editSolidsAmount');
+        const editSolidsUnit = document.getElementById('editSolidsUnit');
+        const editWeightField = document.getElementById('editWeightField');
+        const editBabyWeight = document.getElementById('editBabyWeight');
+        const editPoopField = document.getElementById('editPoopField');
+        const editPoopStatus = document.getElementById('editPoopStatus');
+        const editNotes = document.getElementById('editNotes');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const confirmEditBtn = document.getElementById('confirmEditBtn');
+
         const settingsModal = document.getElementById('settingsModal');
         const settingsBtn = document.getElementById('settingsBtn');
         const autoSyncDot = document.getElementById('autoSyncDot');
@@ -723,6 +852,8 @@
         const WRITE_TIMEOUT_MS = 20000;
         let toastTimer = null;
         let pendingDeleteId = null;
+        let pendingEditItem = null;
+        let serverSupportsUpdate = false;
         let dashRange = '30';
         let dashHoverIdx = -1;
         let allEntries = [];
@@ -1205,11 +1336,15 @@
                                     ${timePart}${notesHtml}
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cfg.badgeBg}">
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full ${cfg.badgeBg}">
                                     ${cfg.badgeLabel}
                                 </span>
-                                <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="Xóa mục này"
+                                <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="Chỉnh sửa mục này" title="Chỉnh sửa"
+                                    class="edit-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-700 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
+                                    ✏️
+                                </button>
+                                <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="Xóa mục này" title="Xóa"
                                     class="delete-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
                                     🗑️
                                 </button>
@@ -1283,6 +1418,7 @@
                 if (!data || !data.ok) {
                     throw new Error((data && data.error) || 'Không tải được dữ liệu từ Google Sheet.');
                 }
+                if (data.supportsUpdate) serverSupportsUpdate = true;
                 if (reqVersion !== syncVersion) {
                     return;
                 }
@@ -1343,10 +1479,281 @@
             deleteModal.classList.remove('flex');
         }
 
+        function sortEntriesDesc(list) {
+            return list.slice().sort((a, b) => {
+                if ((a.date || '') !== (b.date || '')) return (a.date || '') < (b.date || '') ? 1 : -1;
+                const ta = a.time || '00:00';
+                const tb = b.time || '00:00';
+                if (ta !== tb) return ta < tb ? 1 : -1;
+                if ((a.createdAt || '') !== (b.createdAt || '')) return (a.createdAt || '') < (b.createdAt || '') ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function highlightEditVolButton(val) {
+            editVolButtons.forEach(btn => {
+                btn.className = btn.dataset.editVol === String(val)
+                    ? 'edit-vol-btn py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs border border-amber-500 active:scale-95 transition'
+                    : 'edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition';
+            });
+        }
+
+        function inferPoopStatus(item) {
+            if (item && item.category) return item.category;
+            const title = String((item && item.title) || '');
+            const m = title.match(/\(([^)]+)\)/);
+            return m ? m[1].trim() : 'Bình thường';
+        }
+
+        function openEditModal(id) {
+            const target = allEntries.find(e => e.id === id);
+            if (!target) return;
+            pendingEditItem = { ...target };
+            const mode = target.mode || 'milk';
+            const cfg = TAB_CONFIG[mode] || TAB_CONFIG.milk;
+
+            editModalTitle.textContent = `Chỉnh sửa • ${cfg.icon} ${cfg.badgeLabel}`;
+            editDate.value = target.date || todayStr();
+            editTime.value = target.time || '';
+            editNotes.value = target.notes || '';
+
+            editTimeWrap.classList.toggle('hidden', mode === 'weight');
+            editMilkField.classList.toggle('hidden', mode !== 'milk');
+            editSolidsField.classList.toggle('hidden', mode !== 'solids');
+            editWeightField.classList.toggle('hidden', mode !== 'weight');
+            editPoopField.classList.toggle('hidden', mode !== 'poop');
+
+            if (mode === 'milk') {
+                const ml = parseMilkMl(target) || 120;
+                editMilkVolume.value = String(ml);
+                highlightEditVolButton(ml);
+            } else if (mode === 'solids') {
+                const solidType = target.category || 'Bột / Cháo';
+                const hasOpt = Array.from(editSolidsType.options).some(o => o.value === solidType);
+                editSolidsType.value = hasOpt ? solidType : 'Bột / Cháo';
+                editSolidsAmount.value = target.amount !== '' && target.amount !== undefined ? String(target.amount) : '';
+                const u = target.unit || 'g';
+                const hasUnit = Array.from(editSolidsUnit.options).some(o => o.value === u);
+                editSolidsUnit.value = hasUnit ? u : 'g';
+            } else if (mode === 'weight') {
+                const kg = parseWeightKg(target);
+                editBabyWeight.value = kg !== null ? String(kg) : '';
+            } else if (mode === 'poop') {
+                const st = inferPoopStatus(target);
+                const hasSt = Array.from(editPoopStatus.options).some(o => o.value === st);
+                editPoopStatus.value = hasSt ? st : 'Bình thường';
+            }
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            pendingEditItem = null;
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
+        editVolButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = btn.dataset.editVol;
+                editMilkVolume.value = v;
+                highlightEditVolButton(v);
+            });
+        });
+
+        editMilkVolume.addEventListener('input', () => highlightEditVolButton(editMilkVolume.value));
+        closeEditBtn.addEventListener('click', closeEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        confirmEditBtn.addEventListener('click', async () => {
+            if (!pendingEditItem) return;
+            const origItem = pendingEditItem;
+            const mode = origItem.mode || 'milk';
+            const dateVal = editDate.value;
+            const timeVal = mode === 'weight' ? '' : editTime.value;
+            const notesVal = editNotes.value.trim();
+
+            if (!dateVal || (mode !== 'weight' && !timeVal)) {
+                showToast('Vui lòng nhập đầy đủ ngày và giờ.');
+                return;
+            }
+
+            let amount = '';
+            let unit = '';
+            let category = '';
+            let title = '';
+
+            if (mode === 'milk') {
+                amount = parseInt(editMilkVolume.value, 10);
+                if (!amount || amount <= 0) {
+                    showToast('Vui lòng nhập lượng sữa (ml) lớn hơn 0.');
+                    editMilkVolume.focus();
+                    return;
+                }
+                unit = 'ml';
+                title = `🍼 Sữa: ${amount} ml`;
+            } else if (mode === 'solids') {
+                amount = parseFloat(editSolidsAmount.value);
+                if (!amount || amount <= 0) {
+                    showToast('Vui lòng nhập khẩu phần ăn hợp lệ.');
+                    editSolidsAmount.focus();
+                    return;
+                }
+                unit = editSolidsUnit.value || 'g';
+                category = editSolidsType.value || 'Bột / Cháo';
+                title = `🥣 ${category}: ${amount} ${unit}`;
+            } else if (mode === 'weight') {
+                amount = parseFloat(editBabyWeight.value);
+                if (!amount || amount <= 0) {
+                    showToast('Vui lòng nhập cân nặng (kg) hợp lệ.');
+                    editBabyWeight.focus();
+                    return;
+                }
+                unit = 'kg';
+                title = `⚖️ Cân nặng: ${amount} kg`;
+            } else if (mode === 'poop') {
+                category = editPoopStatus.value || 'Bình thường';
+                title = category !== 'Bình thường' ? `💩 Đi ngoài (${category})` : '💩 Đi ngoài';
+            }
+
+            const updatedEntry = {
+                id: origItem.id,
+                mode,
+                date: dateVal,
+                time: timeVal,
+                amount,
+                unit,
+                category,
+                title,
+                notes: notesVal,
+                createdAt: origItem.createdAt || new Date().toISOString()
+            };
+
+            if (!isSheetConnected()) {
+                const nextList = sortEntriesDesc(allEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
+                saveCachedEntries(nextList);
+                const latestKg = computeLatestWeightFromEntries(nextList);
+                if (latestKg !== null) setLatestWeightKg(latestKg);
+                syncModeUI();
+                closeEditModal();
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                showToast('Đã cập nhật ghi chép.', 'success');
+                return;
+            }
+
+            const prevEntries = allEntries.slice();
+            syncVersion++;
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+
+            const optimisticList = sortEntriesDesc(prevEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
+            saveCachedEntries(optimisticList);
+            renderHistory();
+
+            confirmEditBtn.disabled = true;
+            confirmEditBtn.textContent = 'Đang lưu...';
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
+
+            try {
+                let res;
+                if (serverSupportsUpdate) {
+                    const resp = await fetch(getGasUrl(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            action: 'update',
+                            pin: getGasPin(),
+                            ...updatedEntry
+                        })
+                    });
+                    res = await resp.json();
+                    if (!res || !res.ok) {
+                        throw new Error((res && res.error) || 'Không cập nhật được trên Google Sheet.');
+                    }
+                } else {
+                    const replacement = {
+                        ...updatedEntry,
+                        id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+                    };
+                    const addResp = await fetch(getGasUrl(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            action: 'add',
+                            pin: getGasPin(),
+                            ...replacement
+                        })
+                    });
+                    const addRes = await addResp.json();
+                    if (!addRes || !addRes.ok) {
+                        throw new Error((addRes && addRes.error) || 'Không cập nhật được bản ghi mới trên Google Sheet.');
+                    }
+
+                    const delResp = await fetch(getGasUrl(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            action: 'delete',
+                            id: origItem.id,
+                            pin: getGasPin()
+                        })
+                    });
+                    const delRes = await delResp.json();
+                    if (!delRes || !delRes.ok) {
+                        throw new Error((delRes && delRes.error) || 'Đã tạo bản ghi mới nhưng chưa xóa được bản ghi cũ.');
+                    }
+                    res = delRes;
+                }
+
+                syncVersion++;
+                const finalItems = Array.isArray(res.items) ? res.items : optimisticList;
+                saveCachedEntries(finalItems);
+                if (res.latestWeightKg) {
+                    setLatestWeightKg(res.latestWeightKg);
+                } else {
+                    const latestKg = computeLatestWeightFromEntries(finalItems);
+                    if (latestKg !== null) setLatestWeightKg(latestKg);
+                }
+                syncModeUI();
+                closeEditModal();
+                renderHistory();
+                if (currentTab === 'dashboard') renderDashboard();
+                showToast('Đã cập nhật và đồng bộ với Google Sheet!', 'success');
+            } catch (err) {
+                saveCachedEntries(prevEntries);
+                renderHistory();
+                if (err && err.name === 'AbortError') {
+                    showToast('Lưu thay đổi quá lâu (quá 20s), vui lòng thử lại.');
+                } else {
+                    showToast(`Lỗi chỉnh sửa: ${err.message || err}`);
+                }
+            } finally {
+                clearTimeout(timeoutId);
+                confirmEditBtn.disabled = false;
+                confirmEditBtn.textContent = 'Lưu thay đổi';
+            }
+        });
+
         historyList.addEventListener('click', (e) => {
-            const btn = e.target.closest('.delete-entry-btn');
-            if (!btn) return;
-            openDeleteModal(btn.dataset.deleteId);
+            const editBtn = e.target.closest('.edit-entry-btn');
+            if (editBtn) {
+                openEditModal(editBtn.dataset.editId);
+                return;
+            }
+            const delBtn = e.target.closest('.delete-entry-btn');
+            if (delBtn) {
+                openDeleteModal(delBtn.dataset.deleteId);
+            }
         });
 
         cancelDeleteBtn.addEventListener('click', closeDeleteModal);
@@ -2311,6 +2718,7 @@
                     showSettingsStatus((data && data.error) || 'Không kết nối được. Kiểm tra URL hoặc mã PIN.', false);
                     return;
                 }
+                if (data.supportsUpdate) serverSupportsUpdate = true;
                 localStorage.setItem(GAS_URL_KEY, url);
                 localStorage.setItem(GAS_PIN_KEY, pin);
                 if (data.sheetUrl) localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
