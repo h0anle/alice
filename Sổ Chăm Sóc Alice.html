@@ -139,7 +139,7 @@
                             Ngày ghi nhận
                         </label>
                     </div>
-                    <input type="date" id="entryDate"
+                    <input type="date" id="entryDate" autocomplete="off"
                         class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div id="timeFieldWrapper" class="min-w-0">
@@ -152,7 +152,7 @@
                             ↻ Bây giờ
                         </button>
                     </div>
-                    <input type="time" id="entryTime"
+                    <input type="time" id="entryTime" autocomplete="off"
                         class="w-full min-w-0 max-w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
             </div>
@@ -164,7 +164,7 @@
                         Lượng sữa (ml)
                     </label>
                     <div class="relative flex items-center">
-                        <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" placeholder="120" min="5" max="1000" step="5"
+                        <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="120" min="5" max="1000" step="5"
                             class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                         <span class="absolute right-3.5 text-base font-extrabold text-amber-600 select-none">ml</span>
                     </div>
@@ -213,7 +213,7 @@
                         </div>
                     </div>
                     <div class="relative flex items-center">
-                        <input type="number" id="solidsAmount" inputmode="decimal" placeholder="50" min="1" max="1000" step="5"
+                        <input type="number" id="solidsAmount" inputmode="decimal" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="50" min="1" max="1000" step="5"
                             class="w-full bg-emerald-50/70 border-2 border-emerald-300 rounded-xl pl-3.5 pr-16 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition">
                         <span id="solidsUnitLabel" class="absolute right-3.5 text-base font-extrabold text-emerald-700 select-none">g</span>
                     </div>
@@ -234,7 +234,7 @@
                         Cân nặng hiện tại (kg)
                     </label>
                     <div class="relative flex items-center">
-                        <input type="number" id="babyWeight" inputmode="decimal" step="0.01" placeholder="5.65" min="1" max="30"
+                        <input type="number" id="babyWeight" inputmode="decimal" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
                             class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
                         <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
                     </div>
@@ -272,7 +272,7 @@
                 <label for="entryNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Ghi chú thêm (tùy chọn)
                 </label>
-                <input type="text" id="entryNotes" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
+                <input type="text" id="entryNotes" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="VD: Vitamin D, bú ngủ, trớ ít..."
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 transition">
             </div>
 
@@ -476,14 +476,14 @@
                     <label for="gasUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Link Web App (Apps Script)
                     </label>
-                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                    <input type="url" id="gasUrlInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="https://script.google.com/macros/s/.../exec"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
                 <div>
                     <label for="familyPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Mã PIN gia đình
                     </label>
-                    <input type="password" id="familyPinInput" inputmode="numeric" placeholder="VD: 2026"
+                    <input type="text" id="familyPinInput" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security: disc;" placeholder="VD: 2026"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                 </div>
             </div>
@@ -2273,16 +2273,19 @@
             settingsModal.classList.add('flex');
         }
 
-        settingsBtn.addEventListener('click', openSettingsModal);
-        bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
-        closeSettingsBtn.addEventListener('click', () => {
+        function closeSettingsModal() {
             settingsModal.classList.add('hidden');
             settingsModal.classList.remove('flex');
-        });
+            gasUrlInput.value = '';
+            familyPinInput.value = '';
+        }
+
+        settingsBtn.addEventListener('click', openSettingsModal);
+        bannerOpenSettingsBtn.addEventListener('click', openSettingsModal);
+        closeSettingsBtn.addEventListener('click', closeSettingsModal);
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) {
-                settingsModal.classList.add('hidden');
-                settingsModal.classList.remove('flex');
+                closeSettingsModal();
             }
         });
 
