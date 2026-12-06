@@ -69,7 +69,7 @@ function getRecentEvents_(cal, limit) {
 
 function getLatestWeightKg_(cal) {
   var now = new Date();
-  var from = new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000);
+  var from = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
   var to = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   var events = cal.getEvents(from, to);
   var bestMs = -1;

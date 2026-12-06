@@ -1092,6 +1092,9 @@
                 }
                 localStorage.setItem(GAS_URL_KEY, url);
                 localStorage.setItem(GAS_PIN_KEY, pin);
+                if (data.latestWeightKg) {
+                    setLatestWeightKg(data.latestWeightKg);
+                }
                 syncModeUI();
                 showSettingsStatus(`✅ Kết nối thành công với lịch "${data.calendar || 'Alice'}"!`, true);
                 fetchRemoteRecent();
