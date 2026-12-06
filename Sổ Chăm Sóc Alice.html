@@ -68,14 +68,21 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice 🌸</h1>
-                    <p class="text-[11px] font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
+                    <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500">Ghi nhanh vào lịch Alice</p>
                 </div>
             </div>
-            <!-- Nút hướng dẫn cài ra màn hình chính -->
-            <button type="button" id="helpBtn" aria-label="Hướng dẫn cài đặt"
-                class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-sm flex items-center justify-center active:scale-95 transition">
-                ?
-            </button>
+            <!-- Nút cài đặt tự động & hướng dẫn -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="settingsBtn" aria-label="Cài đặt tự động lưu lịch"
+                    class="relative w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-base shadow-sm flex items-center justify-center active:scale-95 transition">
+                    <span>⚙️</span>
+                    <span id="autoSyncDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                </button>
+                <button type="button" id="helpBtn" aria-label="Hướng dẫn cài đặt"
+                    class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 font-bold text-base shadow-sm flex items-center justify-center active:scale-95 transition">
+                    ?
+                </button>
+            </div>
         </header>
 
         <!-- Thanh chuyển đổi 3 chế độ (Tab) với màu sắc quy định -->
@@ -99,7 +106,7 @@
 
         <!-- Hộp thông báo lỗi / trạng thái (thay thế alert) -->
         <div id="toastBox" class="hidden mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all">
-            <span>⚠️</span>
+            <span id="toastIcon">⚠️</span>
             <span id="toastMessage">Vui lòng nhập đầy đủ thông tin!</span>
         </div>
 
@@ -223,15 +230,20 @@
             </div>
         </main>
 
-        <!-- Lịch sử 5 lần nhập gần nhất -->
+        <!-- Lịch sử nhập gần nhất -->
         <section class="mt-4">
             <div class="flex items-center justify-between mb-2 px-1">
-                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <h2 id="historyTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Vừa ghi gần đây (trên máy này)
                 </h2>
-                <button type="button" id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 hidden">
-                    Xóa lịch sử
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="refreshHistoryBtn" class="text-xs font-bold text-slate-500 hover:text-slate-800 hidden">
+                        ↻ Làm mới
+                    </button>
+                    <button type="button" id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 hidden">
+                        Xóa lịch sử
+                    </button>
+                </div>
             </div>
             <div id="historyList" class="space-y-2">
                 <div class="bg-white/70 border border-slate-200/70 rounded-xl p-3.5 text-center text-xs text-slate-400">
@@ -240,6 +252,47 @@
             </div>
         </section>
 
+    </div>
+
+    <!-- Modal cài đặt tự động ghi lịch Alice -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-3.5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Tự động lưu & tô màu ⚙️</h3>
+                <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Kết nối Google Apps Script để bấm <strong>OK</strong> là lưu thẳng vào lịch <strong>Alice</strong> và tự gắn màu (Vàng / Hồng / Graphite), không cần mở app lịch.
+            </p>
+            <div class="space-y-2.5">
+                <div>
+                    <label for="gasUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Link Web App (Apps Script)
+                    </label>
+                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div>
+                    <label for="familyPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Mã PIN gia đình
+                    </label>
+                    <input type="password" id="familyPinInput" inputmode="numeric" placeholder="VD: 2026"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+            </div>
+            <div id="settingsStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></div>
+            <div class="space-y-2 pt-1">
+                <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
+                    Kiểm tra & Lưu cấu hình
+                </button>
+                <button type="button" id="copyShareLinkBtn" class="w-full py-2.5 rounded-2xl bg-amber-100 text-amber-950 font-bold text-xs border border-amber-200 active:scale-95 transition hidden">
+                    🔗 Sao chép link cài nhanh cho vợ/chồng
+                </button>
+                <button type="button" id="clearSettingsBtn" class="w-full py-2 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-xs active:scale-95 transition hidden">
+                    Tắt đồng bộ tự động (mở app như cũ)
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Modal hướng dẫn thêm vào màn hình chính -->
@@ -268,6 +321,8 @@
         // ID lịch Google Calendar của Alice
         const ALICE_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
         const STORAGE_KEY = 'alice_care_history_v2';
+        const GAS_URL_KEY = 'alice_gas_url_v1';
+        const GAS_PIN_KEY = 'alice_family_pin_v1';
 
         // Cấu hình giao diện cho từng chế độ
         const TAB_CONFIG = {
@@ -282,7 +337,8 @@
                 notePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
                 durationText: '(30 phút)',
                 badgeLabel: 'Uống sữa',
-                badgeBg: 'bg-amber-100 text-amber-900'
+                badgeBg: 'bg-amber-100 text-amber-900',
+                colorName: 'màu Vàng'
             },
             weight: {
                 icon: '⚖️',
@@ -295,7 +351,8 @@
                 notePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
                 durationText: '(Cả ngày)',
                 badgeLabel: 'Cân nặng',
-                badgeBg: 'bg-pink-100 text-pink-900'
+                badgeBg: 'bg-pink-100 text-pink-900',
+                colorName: 'màu Hồng'
             },
             poop: {
                 icon: '💩',
@@ -308,7 +365,8 @@
                 notePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
                 durationText: '(15 phút)',
                 badgeLabel: 'Đi ngoài',
-                badgeBg: 'bg-amber-900/15 text-amber-950'
+                badgeBg: 'bg-amber-900/15 text-amber-950',
+                colorName: 'màu Graphite'
             }
         };
 
@@ -337,15 +395,31 @@
         const entryNotesInput = document.getElementById('entryNotes');
 
         const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
         const previewTitle = document.getElementById('previewTitle');
         const previewDuration = document.getElementById('previewDuration');
+        const headerSubtitle = document.getElementById('headerSubtitle');
 
         const toastBox = document.getElementById('toastBox');
+        const toastIcon = document.getElementById('toastIcon');
         const toastMessage = document.getElementById('toastMessage');
+        const historyTitle = document.getElementById('historyTitle');
         const historyList = document.getElementById('historyList');
+        const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
         const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
-        // Modal hướng dẫn
+        // Modal cài đặt & hướng dẫn
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const autoSyncDot = document.getElementById('autoSyncDot');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const gasUrlInput = document.getElementById('gasUrlInput');
+        const familyPinInput = document.getElementById('familyPinInput');
+        const settingsStatus = document.getElementById('settingsStatus');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+        const clearSettingsBtn = document.getElementById('clearSettingsBtn');
+
         const helpModal = document.getElementById('helpModal');
         const helpBtn = document.getElementById('helpBtn');
         const closeHelpBtn = document.getElementById('closeHelpBtn');
@@ -356,6 +430,29 @@
         let selectedPoopStatus = 'Bình thường';
         let hasManuallyEditedDateTime = false;
         let lastSubmitAt = 0;
+        let isSubmitting = false;
+        let toastTimer = null;
+
+        function getGasUrl() {
+            return (localStorage.getItem(GAS_URL_KEY) || '').trim();
+        }
+
+        function getGasPin() {
+            return (localStorage.getItem(GAS_PIN_KEY) || '').trim();
+        }
+
+        function isAutoSyncEnabled() {
+            return Boolean(getGasUrl());
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function padZero(num) {
             return String(num).padStart(2, '0');
@@ -382,12 +479,38 @@
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
-        function showToast(msg) {
+        function showToast(msg, type = 'error') {
+            if (toastTimer) clearTimeout(toastTimer);
             toastMessage.textContent = msg;
-            toastBox.classList.remove('hidden');
-            setTimeout(() => {
+            if (type === 'success') {
+                toastIcon.textContent = '✅';
+                toastBox.className = 'mb-3 p-3 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
+            } else {
+                toastIcon.textContent = '⚠️';
+                toastBox.className = 'mb-3 p-3 rounded-2xl bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all';
+            }
+            toastTimer = setTimeout(() => {
                 toastBox.classList.add('hidden');
-            }, 3500);
+            }, 4000);
+        }
+
+        function syncModeUI() {
+            const enabled = isAutoSyncEnabled();
+            autoSyncDot.classList.toggle('hidden', !enabled);
+            headerSubtitle.textContent = enabled
+                ? 'Tự động lưu vào lịch Alice & tô màu'
+                : 'Ghi nhanh vào lịch Alice';
+            historyTitle.textContent = enabled
+                ? 'Vừa ghi gần đây (trên lịch Alice)'
+                : 'Vừa ghi gần đây (trên máy này)';
+            refreshHistoryBtn.classList.toggle('hidden', !enabled);
+            copyShareLinkBtn.classList.toggle('hidden', !enabled);
+            clearSettingsBtn.classList.toggle('hidden', !enabled);
+            if (!isSubmitting) {
+                submitBtnText.textContent = enabled
+                    ? 'OK - Lưu ngay vào Lịch Alice'
+                    : 'OK - Thêm vào Lịch Alice';
+            }
         }
 
         /**
@@ -584,9 +707,11 @@
             }
         }
 
-        function renderHistory() {
+        function renderHistory(overrideItems = null) {
             try {
-                const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                const items = Array.isArray(overrideItems)
+                    ? overrideItems
+                    : JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
                 if (items.length === 0) {
                     clearHistoryBtn.classList.add('hidden');
                     historyList.innerHTML = `
@@ -596,22 +721,23 @@
                     return;
                 }
 
-                clearHistoryBtn.classList.remove('hidden');
+                clearHistoryBtn.classList.toggle('hidden', isAutoSyncEnabled());
                 historyList.innerHTML = items.map(item => {
-                    const parts = item.date.split('-');
-                    const shortDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : item.date;
+                    const parts = String(item.date || '').split('-');
+                    const shortDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : escapeHtml(item.date);
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
-                    const timePart = item.mode === 'weight' ? 'Cả ngày' : `🕒 ${item.time}`;
+                    const timePart = (item.mode === 'weight' || !item.time) ? 'Cả ngày' : `🕒 ${escapeHtml(item.time)}`;
+                    const notesHtml = item.notes ? `• 📝 ${escapeHtml(item.notes)}` : '';
 
                     return `
-                        <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between shadow-sm">
-                            <div>
-                                <div class="font-bold text-sm text-slate-800">${item.title}</div>
-                                <div class="text-xs text-slate-500 mt-0.5">
-                                    ${timePart} • 📅 ${shortDate} ${item.notes ? `• 📝 ${item.notes}` : ''}
+                        <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between gap-2 shadow-sm">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.title)}</div>
+                                <div class="text-xs text-slate-500 mt-0.5 truncate">
+                                    ${timePart} • 📅 ${shortDate} ${notesHtml}
                                 </div>
                             </div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badgeBg}">
+                            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${cfg.badgeBg}">
                                 ${cfg.badgeLabel}
                             </span>
                         </div>
@@ -619,6 +745,40 @@
                 }).join('');
             } catch (e) {
                 console.error('Lỗi đọc lịch sử:', e);
+            }
+        }
+
+        async function fetchRemoteRecent() {
+            const url = getGasUrl();
+            if (!url) return;
+            try {
+                const q = new URLSearchParams({ action: 'recent', limit: '8', pin: getGasPin() });
+                const resp = await fetch(`${url}?${q.toString()}`);
+                const data = await resp.json();
+                if (data && data.ok && Array.isArray(data.items)) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data.items));
+                    renderHistory(data.items);
+                }
+            } catch (e) {
+                console.warn('Không tải được lịch sử từ Google Calendar:', e);
+            }
+        }
+
+        function applyHashConfigIfPresent() {
+            const rawHash = window.location.hash || '';
+            if (!rawHash.includes('gas=')) return;
+            try {
+                const params = new URLSearchParams(rawHash.slice(1));
+                const gas = (params.get('gas') || '').trim();
+                const pin = (params.get('pin') || '').trim();
+                if (gas && gas.startsWith('https://script.google.com/')) {
+                    localStorage.setItem(GAS_URL_KEY, gas);
+                    localStorage.setItem(GAS_PIN_KEY, pin);
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                    showToast('Đã cài xong đồng bộ tự động vào lịch Alice!', 'success');
+                }
+            } catch (e) {
+                console.error('Lỗi đọc cấu hình từ link:', e);
             }
         }
 
@@ -680,8 +840,8 @@
         submitBtn.addEventListener('pointerdown', updateSubmitLink);
         submitBtn.addEventListener('touchstart', updateSubmitLink, { passive: true });
 
-        // Xử lý bấm OK - Mở ứng dụng Google Calendar qua thẻ <a>
-        submitBtn.addEventListener('click', (e) => {
+        // Xử lý bấm OK - Tự động ghi qua Apps Script nếu đã cấu hình, ngược lại mở app Google Calendar
+        submitBtn.addEventListener('click', async (e) => {
             const dateVal = entryDateInput.value;
             const timeVal = entryTimeInput.value;
             const notesVal = entryNotesInput.value.trim();
@@ -712,31 +872,189 @@
                 }
             }
 
-            updateSubmitLink();
-            lastSubmitAt = Date.now();
-            hasManuallyEditedDateTime = false;
+            if (!isAutoSyncEnabled()) {
+                updateSubmitLink();
+                lastSubmitAt = Date.now();
+                hasManuallyEditedDateTime = false;
+                saveToHistory({
+                    mode: currentTab,
+                    title: getFormattedTitle(),
+                    date: dateVal,
+                    time: timeVal,
+                    notes: notesVal
+                });
+                return; // Không gọi e.preventDefault() để mở app Google Calendar
+            }
 
-            saveToHistory({
+            // Chế độ tự động lưu qua Google Apps Script
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+            submitBtnText.textContent = '⏳ Đang lưu vào Lịch Alice...';
+            submitBtn.classList.add('opacity-80', 'pointer-events-none');
+
+            const titleText = getFormattedTitle();
+            const durationMins = currentTab === 'poop' ? 15 : 30;
+            const payload = {
+                pin: getGasPin(),
                 mode: currentTab,
-                title: getFormattedTitle(),
+                title: titleText,
                 date: dateVal,
                 time: timeVal,
+                allDay: currentTab === 'weight',
                 notes: notesVal
-            });
-            // Không gọi e.preventDefault() để iOS Universal Link / Android Intent mở thẳng app Google Calendar
+            };
+
+            if (currentTab !== 'weight') {
+                const [year, month, day] = dateVal.split('-').map(Number);
+                const [hour, minute] = timeVal.split(':').map(Number);
+                const startDate = new Date(year, month - 1, day, hour, minute, 0);
+                const endDate = new Date(startDate.getTime() + durationMins * 60000);
+                payload.startIso = startDate.toISOString();
+                payload.endIso = endDate.toISOString();
+            }
+
+            try {
+                const resp = await fetch(getGasUrl(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const res = await resp.json();
+                if (!res || !res.ok) {
+                    throw new Error((res && res.error) || 'Không lưu được vào Google Calendar.');
+                }
+
+                lastSubmitAt = Date.now();
+                hasManuallyEditedDateTime = false;
+                entryNotesInput.value = '';
+
+                if (Array.isArray(res.items)) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(res.items));
+                    renderHistory(res.items);
+                } else {
+                    saveToHistory({
+                        mode: currentTab,
+                        title: titleText,
+                        date: dateVal,
+                        time: timeVal,
+                        notes: notesVal
+                    });
+                }
+
+                const colorNote = (TAB_CONFIG[currentTab] && TAB_CONFIG[currentTab].colorName) || '';
+                showToast(`Đã lưu "${titleText}" vào lịch Alice (${colorNote})!`, 'success');
+            } catch (err) {
+                showToast(`Lỗi tự động lưu: ${err.message || err}. Kiểm tra mạng hoặc ⚙️ Cài đặt.`);
+            } finally {
+                isSubmitting = false;
+                submitBtn.classList.remove('opacity-80', 'pointer-events-none');
+                syncModeUI();
+            }
         });
 
         // Khi mở lại ứng dụng từ màn hình chính sau > 1 phút, tự cập nhật lại giờ mặc định
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && !hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
-                setDefaultDateTimeForTab(currentTab);
-                updatePreview();
+            if (document.visibilityState === 'visible') {
+                if (!hasManuallyEditedDateTime && Date.now() - lastSubmitAt > 60000) {
+                    setDefaultDateTimeForTab(currentTab);
+                    updatePreview();
+                }
+                if (isAutoSyncEnabled()) {
+                    fetchRemoteRecent();
+                }
             }
         });
+
+        refreshHistoryBtn.addEventListener('click', fetchRemoteRecent);
 
         clearHistoryBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEY);
             renderHistory();
+        });
+
+        // Modal cài đặt tự động
+        function showSettingsStatus(msg, isOk) {
+            settingsStatus.textContent = msg;
+            settingsStatus.className = isOk
+                ? 'text-xs font-semibold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'text-xs font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-800 border border-rose-200';
+            settingsStatus.classList.remove('hidden');
+        }
+
+        settingsBtn.addEventListener('click', () => {
+            gasUrlInput.value = getGasUrl();
+            familyPinInput.value = getGasPin();
+            settingsStatus.classList.add('hidden');
+            syncModeUI();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                settingsModal.classList.add('hidden');
+                settingsModal.classList.remove('flex');
+            }
+        });
+
+        saveSettingsBtn.addEventListener('click', async () => {
+            const url = gasUrlInput.value.trim();
+            const pin = familyPinInput.value.trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showSettingsStatus('Vui lòng dán đúng link Web App bắt đầu bằng https://script.google.com/...', false);
+                return;
+            }
+            saveSettingsBtn.disabled = true;
+            saveSettingsBtn.textContent = 'Đang kiểm tra kết nối...';
+            try {
+                const q = new URLSearchParams({ action: 'ping', pin });
+                const resp = await fetch(`${url}?${q.toString()}`);
+                const data = await resp.json();
+                if (!data || !data.ok) {
+                    showSettingsStatus((data && data.error) || 'Không kết nối được. Kiểm tra lại URL hoặc mã PIN.', false);
+                    return;
+                }
+                localStorage.setItem(GAS_URL_KEY, url);
+                localStorage.setItem(GAS_PIN_KEY, pin);
+                syncModeUI();
+                showSettingsStatus(`✅ Kết nối thành công với lịch "${data.calendar || 'Alice'}"!`, true);
+                fetchRemoteRecent();
+            } catch (err) {
+                showSettingsStatus('Không gọi được Web App. Hãy chắc chắn đã Deploy với quyền "Anyone".', false);
+            } finally {
+                saveSettingsBtn.disabled = false;
+                saveSettingsBtn.textContent = 'Kiểm tra & Lưu cấu hình';
+            }
+        });
+
+        copyShareLinkBtn.addEventListener('click', async () => {
+            const url = getGasUrl();
+            const pin = getGasPin();
+            if (!url) return;
+            const shareParams = new URLSearchParams({ gas: url, pin });
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${shareParams.toString()}`;
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showSettingsStatus('✅ Đã chép link! Gửi link này để vợ/chồng mở 1 lần là tự cài xong.', true);
+            } catch {
+                prompt('Copy link này gửi cho vợ/chồng:', shareUrl);
+            }
+        });
+
+        clearSettingsBtn.addEventListener('click', () => {
+            localStorage.removeItem(GAS_URL_KEY);
+            localStorage.removeItem(GAS_PIN_KEY);
+            gasUrlInput.value = '';
+            familyPinInput.value = '';
+            syncModeUI();
+            renderHistory();
+            showSettingsStatus('Đã tắt đồng bộ tự động.', true);
         });
 
         // Modal hướng dẫn
@@ -759,10 +1077,15 @@
 
         // Khởi tạo mặc định
         window.addEventListener('DOMContentLoaded', () => {
+            applyHashConfigIfPresent();
             milkVolumeInput.value = '120';
             highlightVolumeButton('120');
             switchTab('milk');
+            syncModeUI();
             renderHistory();
+            if (isAutoSyncEnabled()) {
+                fetchRemoteRecent();
+            }
         });
     </script>
 </body>
