@@ -1,0 +1,66 @@
+# Cấu trúc Frontend (`index.html` & `Sổ Chăm Sóc Alice.html`)
+
+Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% nội dung. File gồm 2 phần chính: giao diện HTML/Tailwind CSS và toàn bộ logic ứng dụng trong thẻ `<script>`.
+
+## 1. Cấu trúc giao diện HTML
+
+- **Header (`<header>`):**
+  - Icon động theo tab (`#headerIcon`), tiêu đề ứng dụng và `#headerSubtitle` hiển thị tuổi chính xác của Alice + cân nặng mới nhất (định dạng `X,XXX kg`).
+  - Menu chọn ngôn ngữ (`#langMenuWrap`: `vi`, `en`, `fr`) và nút Cài đặt (`#settingsBtn`, có `#autoSyncDot` báo trạng thái đã nối Google Sheet).
+- **Thanh điều hướng Tab (`#mainNav`):**
+  - 4 hoặc 5 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`):
+    - `milk` (`🍼 Uống sữa`)
+    - `solids` (`🥣 Ăn dặm`, ẩn mặc định nếu chưa bật trong Cài đặt)
+    - `weight` (`⚖️ Cân nặng`)
+    - `poop` (`💩 Đi ngoài`)
+    - `dashboard` (`📊 Tổng quan`)
+- **Layout nhập liệu & Lịch sử (`#loggingLayout`, grid 12 cột trên desktop):**
+  - `#mainCard` (`lg:col-span-5`, sticky trên desktop):
+    - `#localModeBanner` (nhắc kết nối Google Sheet khi dùng cục bộ)
+    - `#lastEntryBanner` (thời gian từ lần ăn/cân/đi ngoài gần nhất)
+    - Chọn ngày (`#entryDate`), giờ (`#entryTime`), nút `Bây giờ` (`#nowBtn`)
+    - Panel riêng theo tab: `#panelMilk`, `#panelSolids`, `#panelWeight`, `#panelPoop`
+    - Ghi chú (`#entryNotes`) và nút lưu (`#submitBtn`)
+  - `#historySection` (`lg:col-span-7`):
+    - Bộ lọc số ngày (`#historyDaysSelect`: `2`, `7`, `14`, `30`, mặc định `2`)
+    - Nút làm mới (`#refreshHistoryBtn`)
+    - Danh sách nhóm theo ngày (`#historyList`), mỗi dòng có nút Sửa (`✏️`) và Xóa (`🗑️`).
+- **Tab Tổng quan (`#panelDashboard`):**
+  - Thanh lọc thời gian chính (`#dashRangeGroup`: `7 ngày`, `14 ngày`, `30 ngày`, `90 ngày`, `Tất cả`) — **mặc định `7 ngày`**, điều khiển các KPI sữa & Biểu đồ 1.
+  - 4 KPI cards: TB sữa/ngày (`#dashKpiMl`), TB số cữ/ngày (`#dashKpiFeeds`), Cân nặng mới nhất (`#dashKpiWeight`), Chuẩn WHO bé gái (`#dashKpiWho`).
+  - Lưới biểu đồ (`grid-cols-1 lg:grid-cols-2`):
+    1. `#dashMainChart`: Lượng sữa (ml) & Số lần ăn mỗi ngày + đường TB 7 ngày (`ma7Map`) + chạm/di chuột xem chi tiết (`#dashHoverReadout`). Dùng `#dashRangeGroup` (mặc định `7 ngày`).
+    2. `#dashWeightChart`: Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng) & `ml/kg/ngày`. Có bộ lọc riêng `[data-chart-range-group="weight"]` — **mặc định `Tất cả` (`all`)**.
+    3. `#dashVelocityChart`: Tốc độ tăng cân (g/ngày) & Mức ăn (`ml/kg/ngày`) + hệ số tương quan Pearson (`#dashCorrBadge`). Có bộ lọc riêng `[data-chart-range-group="velocity"]` — **mặc định `Tất cả` (`all`)**.
+    4. `#dashWeeklyChart`: Diễn biến theo tuần (TB ml/ngày & TB ml/cữ). Có bộ lọc riêng `[data-chart-range-group="weekly"]` — **mặc định `Tất cả` (`all`)**.
+- **Các Modal:**
+  - `#deleteModal`: Xác nhận xóa bản ghi.
+  - `#editModal`: Chỉnh sửa ngày, giờ, giá trị, ghi chú của bản ghi đã lưu.
+  - `#settingsModal`: Bật/tắt Ăn dặm, cấu hình URL Web App & PIN, mở Google Sheet, sao chép link cài nhanh (`#gas=...&pin=...`), ngắt kết nối.
+
+## 2. Hằng số, Dữ liệu chuẩn & `localStorage`
+
+- `ALICE_BIRTH_DATE = '2026-09-04'`, `DEFAULT_LATEST_WEIGHT_KG = 5.52`.
+- `I18N`: Từ điển đa ngôn ngữ `vi`, `en`, `fr`, truy cập qua hàm `t(key, params)`.
+- `WHO_GIRLS_WEIGHT`: Bảng chuẩn tăng trưởng bé gái 0–24 tháng (`[ageMonths, -2SD, -1SD, median, +1SD, +2SD]`), nội suy tuyến tính qua `interpolateWho(ageMonths)`.
+- `TAB_CONFIG`: Cấu hình màu sắc, icon, theme theo từng tab (`milk`, `solids`, `weight`, `poop`, `dashboard`).
+- Các key `localStorage`:
+  - `alice_sheet_entries_cache_v1` (`STORAGE_ENTRIES_KEY`): Cache mảng bản ghi.
+  - `alice_gas_url_v1` (`GAS_URL_KEY`): URL Web App Apps Script.
+  - `alice_family_pin_v1` (`GAS_PIN_KEY`): Mã PIN gia đình.
+  - `alice_sheet_url_v1` (`SHEET_URL_KEY`): Link Google Sheet trả về từ backend.
+  - `alice_enable_solids_v1` (`SOLIDS_ENABLED_KEY`): `'true'` / `'false'`.
+  - `alice_latest_weight_kg_v1` (`LATEST_WEIGHT_KEY`): Cân nặng mới nhất (kg).
+  - `alice_history_days_v1` (`HISTORY_DAYS_KEY`): Số ngày hiển thị lịch sử.
+  - `alice_lang_v1` (`LANG_KEY`): `'vi' | 'en' | 'fr'`.
+
+## 3. Các nhóm hàm chính trong `<script>`
+
+- **State chính:** `currentLang`, `currentTab`, `dashRange` (`'7'`), `chartRanges` (`{ weight: 'all', velocity: 'all', weekly: 'all' }`), `allEntries`, `syncVersion`, `isSubmitting`, `isRefreshing`.
+- **Định dạng & Thời gian:** `todayStr`, `dateDaysAgoStr`, `shortDateLabel`, `formatAliceAge`, `formatWeightNumber`, `formatWeightKgG`, `getEffectiveEntryTime`, `buildCreatedAtIso`.
+- **Đồng bộ & CRUD:** `fetchEntries`, `submitBtn` click handler (`add`), `confirmEditBtn` click handler (`update` hoặc fallback `add` + `delete` nếu backend cũ), `confirmDeleteBtn` click handler (`delete`), `sortEntriesDesc`, `applyHashConfigIfPresent`, `triggerResumeSync`.
+- **Dashboard & Canvas:**
+  - `buildDailySeries()`, `buildWeightSeries()`, `filterByDateRange(items, rangeKey, getDate)`
+  - `renderDashboard()` gọi `drawDashMainChart()`, `drawDashWeightChart()`, `drawDashVelocityChart()`, `drawDashWeeklyChart()`
+  - `handleDashPointer()` xử lý hover/touch trên biểu đồ chính.
+- **Đa ngôn ngữ:** `applyLanguage(lang, persist)` cập nhật toàn bộ `[data-i18n]`, `[data-i18n-html]`, `[data-i18n-placeholder]` và render lại lịch sử/dashboard.

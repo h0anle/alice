@@ -355,9 +355,9 @@
             <!-- Thanh chọn khoảng thời gian -->
             <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dashRangeGroup">
-                    <button type="button" data-range="7" data-i18n="range7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="7" data-i18n="range7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">7 ngày</button>
                     <button type="button" data-range="14" data-i18n="range14" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
-                    <button type="button" data-range="30" data-i18n="range30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">30 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
                     <button type="button" data-range="90" data-i18n="range90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
                     <button type="button" data-range="all" data-i18n="rangeAll" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
                 </div>
@@ -425,6 +425,13 @@
                         <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-emerald-600 inline-block"></span> <span data-i18n="legendMlKgDay">ml/kg/ngày</span></span>
                     </div>
                 </div>
+                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" data-chart-range-group="weight">
+                    <button type="button" data-range="7" data-i18n="range7" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="14" data-i18n="range14" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
+                    <button type="button" data-range="90" data-i18n="range90" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" data-i18n="rangeAll" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition">Tất cả</button>
+                </div>
                 <div class="w-full">
                     <canvas id="dashWeightChart" class="w-full block" style="height: 230px;"></canvas>
                 </div>
@@ -439,6 +446,13 @@
                     </div>
                     <span id="dashCorrBadge" class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">—</span>
                 </div>
+                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" data-chart-range-group="velocity">
+                    <button type="button" data-range="7" data-i18n="range7" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="14" data-i18n="range14" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
+                    <button type="button" data-range="90" data-i18n="range90" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" data-i18n="rangeAll" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition">Tất cả</button>
+                </div>
                 <div class="w-full">
                     <canvas id="dashVelocityChart" class="w-full block" style="height: 215px;"></canvas>
                 </div>
@@ -452,6 +466,13 @@
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> <span data-i18n="legendAvgMlDay">TB ml/ngày</span></span>
                         <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> <span data-i18n="legendAvgPerFeedRight">TB ml/cữ (trục phải)</span></span>
                     </div>
+                </div>
+                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" data-chart-range-group="weekly">
+                    <button type="button" data-range="7" data-i18n="range7" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">7 ngày</button>
+                    <button type="button" data-range="14" data-i18n="range14" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
+                    <button type="button" data-range="90" data-i18n="range90" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" data-i18n="rangeAll" class="chart-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition">Tất cả</button>
                 </div>
                 <div class="w-full">
                     <canvas id="dashWeeklyChart" class="w-full block" style="height: 210px;"></canvas>
@@ -1486,7 +1507,12 @@
         let pendingDeleteId = null;
         let pendingEditItem = null;
         let serverSupportsUpdate = false;
-        let dashRange = '30';
+        let dashRange = '7';
+        const chartRanges = {
+            weight: 'all',
+            velocity: 'all',
+            weekly: 'all'
+        };
         let dashHoverIdx = -1;
         let allEntries = [];
 
@@ -2686,12 +2712,16 @@
             return { ctx, w: rect.width, h: rect.height };
         }
 
-        function getDashboardFilteredDays(daily) {
-            const feedingDays = daily.filter(r => r.feeds > 0);
-            if (dashRange === 'all') return feedingDays;
-            const n = parseInt(dashRange, 10) || 30;
+        function filterByDateRange(items, rangeKey, getDate = (item) => item.date) {
+            if (rangeKey === 'all') return items;
+            const n = parseInt(rangeKey, 10);
+            if (!Number.isFinite(n) || n <= 0) return items;
             const cutoff = dateDaysAgoStr(n - 1);
-            return feedingDays.filter(r => r.date >= cutoff);
+            return items.filter(item => getDate(item) >= cutoff);
+        }
+
+        function getDashboardFilteredDays(daily) {
+            return filterByDateRange(daily.filter(r => r.feeds > 0), dashRange);
         }
 
         function pearsonCorr(xs, ys) {
@@ -2902,7 +2932,8 @@
             const { ctx, w, h } = setupCanvas(canvas);
             ctx.clearRect(0, 0, w, h);
 
-            if (!weightPts.length) {
+            const visiblePts = filterByDateRange(weightPts, chartRanges.weight);
+            if (!visiblePts.length) {
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
@@ -2911,7 +2942,7 @@
             }
 
             const byDate = Object.fromEntries(dailyAll.map(r => [r.date, r]));
-            const enriched = weightPts.map(pt => {
+            const enriched = visiblePts.map(pt => {
                 const ageMo = ageInMonthsAt(pt.date);
                 const who = interpolateWho(ageMo);
                 // 3-day average ml ending at weight date
@@ -3072,13 +3103,15 @@
                 if (!feedRows.length) continue;
                 const avgMl = feedRows.reduce((s, v) => s + v, 0) / feedRows.length;
                 intervals.push({
+                    endDate: b.date,
                     label: shortDateLabel(b.date),
                     gPerDay,
                     mlKg: avgMl / midKg
                 });
             }
 
-            if (intervals.length < 2) {
+            const visibleIntervals = filterByDateRange(intervals, chartRanges.velocity, it => it.endDate);
+            if (visibleIntervals.length < 2) {
                 dashCorrBadge.textContent = t('chart3NeedIntervals');
                 ctx.fillStyle = '#94A3B8';
                 ctx.font = '12px sans-serif';
@@ -3087,14 +3120,14 @@
                 return;
             }
 
-            const r = pearsonCorr(intervals.map(x => x.mlKg), intervals.map(x => x.gPerDay));
+            const r = pearsonCorr(visibleIntervals.map(x => x.mlKg), visibleIntervals.map(x => x.gPerDay));
             dashCorrBadge.textContent = r !== null ? `r = ${r.toFixed(2)}` : '—';
 
             const pad = { l: 34, r: 30, t: 16, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
-            const maxG = Math.max(80, Math.ceil(Math.max(...intervals.map(x => x.gPerDay)) / 10) * 10);
-            const maxMk = Math.max(240, Math.ceil(Math.max(...intervals.map(x => x.mlKg)) / 20) * 20);
+            const maxG = Math.max(80, Math.ceil(Math.max(...visibleIntervals.map(x => x.gPerDay)) / 10) * 10);
+            const maxMk = Math.max(240, Math.ceil(Math.max(...visibleIntervals.map(x => x.mlKg)) / 20) * 20);
             const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
             ctx.font = tickFont;
@@ -3115,13 +3148,13 @@
                 ctx.fillText(String(Math.round((i / 4) * maxMk)), pad.l + cw + 5, y);
             }
 
-            const stepX = cw / intervals.length;
+            const stepX = cw / visibleIntervals.length;
             const bw = Math.max(6, Math.min(24, stepX * 0.6));
             let lastVelLabelX = -Infinity;
-            const lastVelIdx = intervals.length - 1;
+            const lastVelIdx = visibleIntervals.length - 1;
             const lastVelX = pad.l + (lastVelIdx + 0.5) * stepX;
 
-            intervals.forEach((it, i) => {
+            visibleIntervals.forEach((it, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const bh = Math.max(0, (it.gPerDay / maxG) * ch);
                 ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
@@ -3144,13 +3177,13 @@
             ctx.strokeStyle = '#10B981';
             ctx.lineWidth = 2.2;
             ctx.beginPath();
-            intervals.forEach((it, i) => {
+            visibleIntervals.forEach((it, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const y = pad.t + ch - (it.mlKg / maxMk) * ch;
                 if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
             });
             ctx.stroke();
-            intervals.forEach((it, i) => {
+            visibleIntervals.forEach((it, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const y = pad.t + ch - (it.mlKg / maxMk) * ch;
                 ctx.fillStyle = '#10B981';
@@ -3180,9 +3213,19 @@
                 const sumFeeds = chunk.reduce((s, r) => s + r.feeds, 0);
                 weeks.push({
                     label: `${t('weekPrefix')}${String(i / 7 + 1).padStart(2, '0')}`,
+                    endDate: chunk[chunk.length - 1].date,
                     avgMl: sumMl / chunk.length,
                     avgPerFeed: sumFeeds ? sumMl / sumFeeds : 0
                 });
+            }
+
+            const visibleWeeks = filterByDateRange(weeks, chartRanges.weekly, wk => wk.endDate);
+            if (!visibleWeeks.length) {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(t('chart4Empty'), w / 2, h / 2);
+                return;
             }
 
             const pad = { l: 34, r: 30, t: 16, b: 24 };
@@ -3209,16 +3252,16 @@
                 ctx.fillText(String(Math.round((i / 4) * maxPerFeed)), pad.l + cw + 5, y);
             }
 
-            const stepX = cw / weeks.length;
+            const stepX = cw / visibleWeeks.length;
             const bw = Math.max(6, Math.min(24, stepX * 0.58));
             const wkStep = stepX < 26 ? 2 : 1;
-            weeks.forEach((wk, i) => {
+            visibleWeeks.forEach((wk, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const bh = (wk.avgMl / maxMl) * ch;
                 ctx.fillStyle = 'rgba(245, 158, 11, 0.82)';
                 ctx.fillRect(cx - bw / 2, pad.t + ch - bh, bw, bh);
 
-                if (i % wkStep === 0 || i === weeks.length - 1) {
+                if (i % wkStep === 0 || i === visibleWeeks.length - 1) {
                     ctx.fillStyle = '#64748B';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'top';
@@ -3229,14 +3272,14 @@
             ctx.strokeStyle = '#2563EB';
             ctx.lineWidth = 2.2;
             ctx.beginPath();
-            weeks.forEach((wk, i) => {
+            visibleWeeks.forEach((wk, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
                 if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
             });
             ctx.stroke();
 
-            weeks.forEach((wk, i) => {
+            visibleWeeks.forEach((wk, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
                 ctx.fillStyle = '#2563EB';
@@ -3463,16 +3506,36 @@
         refreshHistoryBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
         dashRefreshBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
 
+        function updateRangeButtonsUI(buttons, activeRange, activeCls, inactiveCls) {
+            buttons.forEach(b => {
+                b.className = b.dataset.range === activeRange ? activeCls : inactiveCls;
+            });
+        }
+
+        const DASH_RANGE_ACTIVE_CLS = 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition';
+        const DASH_RANGE_INACTIVE_CLS = 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition';
+        const CHART_RANGE_ACTIVE_CLS = 'chart-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition';
+        const CHART_RANGE_INACTIVE_CLS = 'chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition';
+
         dashRangeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 dashRange = btn.dataset.range;
                 dashHoverIdx = -1;
-                dashRangeButtons.forEach(b => {
-                    b.className = b.dataset.range === dashRange
-                        ? 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition'
-                        : 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition';
-                });
+                dashHoverReadout.textContent = t('hoverHint');
+                updateRangeButtonsUI(dashRangeButtons, dashRange, DASH_RANGE_ACTIVE_CLS, DASH_RANGE_INACTIVE_CLS);
                 renderDashboard();
+            });
+        });
+
+        document.querySelectorAll('[data-chart-range-group]').forEach(group => {
+            const chartKey = group.dataset.chartRangeGroup;
+            const buttons = group.querySelectorAll('.chart-range-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    chartRanges[chartKey] = btn.dataset.range;
+                    updateRangeButtonsUI(buttons, chartRanges[chartKey], CHART_RANGE_ACTIVE_CLS, CHART_RANGE_INACTIVE_CLS);
+                    renderDashboard();
+                });
             });
         });
 
