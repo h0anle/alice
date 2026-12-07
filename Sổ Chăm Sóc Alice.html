@@ -58,7 +58,7 @@
 <body id="appBody" class="bg-amber-50/80 text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300">
 
     <!-- Container chính -->
-    <div id="appContainer" class="w-full max-w-md mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200">
+    <div id="appContainer" class="w-full max-w-2xl lg:max-w-5xl mx-auto px-3.5 sm:px-6 py-3 sm:py-5 pb-10 flex-grow">
 
         <!-- Header ứng dụng -->
         <header class="flex items-center justify-between gap-2 mb-3">
@@ -111,27 +111,27 @@
         <!-- Thanh chuyển đổi Tab -->
         <nav id="mainNav" class="grid grid-cols-4 gap-1 p-1 bg-white/90 rounded-2xl shadow-sm border border-slate-200/80 mb-3" aria-label="Tabs">
             <button type="button" data-tab="milk" id="tabMilk"
-                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
+                class="tab-btn py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 bg-amber-400 text-slate-950 shadow-sm transition active:scale-95">
                 <span class="text-base leading-none">🍼</span>
                 <span data-i18n="tabMilk">Uống sữa</span>
             </button>
             <button type="button" data-tab="solids" id="tabSolids"
-                class="tab-btn hidden py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-emerald-50 transition active:scale-95">
+                class="tab-btn hidden py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-emerald-50 transition active:scale-95">
                 <span class="text-base leading-none">🥣</span>
                 <span data-i18n="tabSolids">Ăn dặm</span>
             </button>
             <button type="button" data-tab="weight" id="tabWeight"
-                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
+                class="tab-btn py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-pink-50 transition active:scale-95">
                 <span class="text-base leading-none">⚖️</span>
                 <span data-i18n="tabWeight">Cân nặng</span>
             </button>
             <button type="button" data-tab="poop" id="tabPoop"
-                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
+                class="tab-btn py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-stone-100 transition active:scale-95">
                 <span class="text-base leading-none">💩</span>
                 <span data-i18n="tabPoop">Đi ngoài</span>
             </button>
             <button type="button" data-tab="dashboard" id="tabDashboard"
-                class="tab-btn py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-indigo-50 transition active:scale-95">
+                class="tab-btn py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-indigo-50 transition active:scale-95">
                 <span class="text-base leading-none">📊</span>
                 <span data-i18n="tabDashboard">Tổng quan</span>
             </button>
@@ -149,8 +149,11 @@
             <button type="button" id="bannerOpenSettingsBtn" data-i18n="bannerSettingsBtn" class="shrink-0 font-extrabold text-amber-700 underline">Cài đặt ⚙️</button>
         </div>
 
+        <!-- Bố cục 2 cột trên màn hình rộng (nhập liệu + lịch sử) -->
+        <div id="loggingLayout" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+
         <!-- Card nhập liệu chính -->
-        <main id="mainCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
+        <main id="mainCard" class="lg:col-span-5 lg:sticky lg:top-4 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-amber-200 space-y-3.5 transition-colors duration-300">
 
             <!-- Thời gian kể từ lần cuối nhập thông tin -->
             <div id="lastEntryBanner" data-i18n="bannerNoData"
@@ -316,7 +319,7 @@
         </main>
 
         <!-- Lịch sử vừa ghi gần đây (nhóm theo ngày, mặc định 2 ngày, có nút sửa & xóa xác nhận) -->
-        <section id="historySection" class="mt-4">
+        <section id="historySection" class="lg:col-span-7 mt-0 min-w-0">
             <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
                 <h2 id="historyTitle" data-i18n="historyHeading" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Vừa ghi gần đây
@@ -345,6 +348,7 @@
                 </div>
             </div>
         </section>
+        </div>
 
         <!-- ================= TAB TỔNG QUAN / DASHBOARD ================= -->
         <section id="panelDashboard" class="hidden space-y-3.5">
@@ -367,7 +371,7 @@
             </div>
 
             <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
                     <div data-i18n="kpiAvgMilk" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">TB sữa / ngày</div>
                     <div id="dashKpiMl" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">—</div>
@@ -390,6 +394,8 @@
                 </div>
             </div>
 
+            <!-- Charts Grid (1 cột mobile/tablet, 2x2 desktop) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
             <!-- Chart 1: Lượng sữa hàng ngày & số lần ăn -->
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2 min-w-0">
                 <div>
@@ -450,6 +456,7 @@
                 <div class="w-full">
                     <canvas id="dashWeeklyChart" class="w-full block" style="height: 210px;"></canvas>
                 </div>
+            </div>
             </div>
         </section>
 
@@ -1351,6 +1358,7 @@
         const langMenu = document.getElementById('langMenu');
         const langOptionButtons = document.querySelectorAll('.lang-option-btn');
         const mainNav = document.getElementById('mainNav');
+        const loggingLayout = document.getElementById('loggingLayout');
         const mainCard = document.getElementById('mainCard');
         const lastEntryBanner = document.getElementById('lastEntryBanner');
         const tabButtons = document.querySelectorAll('.tab-btn');
@@ -1956,24 +1964,20 @@
 
             metaThemeColor.setAttribute('content', cfg.metaColor);
             appBody.className = `${cfg.bodyBg} text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300`;
-            appContainer.className = isDash
-                ? 'w-full max-w-2xl mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200'
-                : 'w-full max-w-md mx-auto px-3.5 py-3 pb-10 flex-grow transition-all duration-200';
 
             headerIcon.textContent = cfg.icon;
             headerIcon.className = `w-10 h-10 shrink-0 rounded-xl ${cfg.headerBg} flex items-center justify-center text-xl shadow-sm border transition-colors duration-300`;
-            mainCard.className = `bg-white rounded-2xl p-4 shadow-sm border-2 ${cfg.cardBorder} space-y-3.5 transition-colors duration-300`;
+            mainCard.className = `lg:col-span-5 lg:sticky lg:top-4 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 ${cfg.cardBorder} space-y-3.5 transition-colors duration-300`;
             nowBtn.className = `text-[11px] font-extrabold ${cfg.nowBtnColor} whitespace-nowrap shrink-0 active:scale-95 transition`;
 
             tabButtons.forEach(btn => {
                 const isTarget = btn.dataset.tab === tabKey;
                 const hiddenCls = (btn.id === 'tabSolids' && !isSolidsEnabled()) ? 'hidden ' : '';
-                btn.className = `tab-btn ${hiddenCls}py-2 px-1 rounded-xl text-[11px] sm:text-xs flex flex-col items-center justify-center gap-0.5 transition active:scale-95 `;
+                btn.className = `tab-btn ${hiddenCls}py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs flex flex-col items-center justify-center gap-0.5 transition active:scale-95 `;
                 btn.className += isTarget ? cfg.activeTabClass : 'font-bold text-slate-600 hover:bg-slate-100';
             });
 
-            mainCard.classList.toggle('hidden', isDash);
-            historySection.classList.toggle('hidden', isDash);
+            loggingLayout.classList.toggle('hidden', isDash);
             panelDashboard.classList.toggle('hidden', !isDash);
             localModeBanner.classList.toggle('hidden', isSheetConnected() || isDash);
 
