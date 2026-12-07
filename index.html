@@ -68,7 +68,7 @@
                 </div>
                 <div class="min-w-0">
                     <h1 data-i18n="appTitle" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Sổ Chăm Sóc Alice 🌸</h1>
-                    <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5kg520g</p>
+                    <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5,520 kg</p>
                 </div>
             </div>
             <!-- Menu ngôn ngữ & Cài đặt -->
@@ -261,7 +261,7 @@
                         Cân nặng hiện tại (kg)
                     </label>
                     <div class="relative flex items-center">
-                        <input type="number" id="babyWeight" inputmode="decimal" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
+                        <input type="number" id="babyWeight" inputmode="decimal" step="0.001" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
                             class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
                         <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
                     </div>
@@ -545,7 +545,7 @@
             <div id="editWeightField" class="hidden space-y-1">
                 <label for="editBabyWeight" data-i18n="editWeightLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Cân nặng (kg)</label>
                 <div class="relative flex items-center">
-                    <input type="number" id="editBabyWeight" inputmode="decimal" step="0.01" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
+                    <input type="number" id="editBabyWeight" inputmode="decimal" step="0.001" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
                         class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-400">
                     <span class="absolute right-3.5 text-sm font-extrabold text-pink-600 select-none">kg</span>
                 </div>
@@ -1516,8 +1516,13 @@
 
         function formatEntryTitleForDisplay(item) {
             if (!item) return '';
-            if (currentLang === 'vi') return String(item.title || '');
             const mode = item.mode || 'milk';
+            if (mode === 'weight') {
+                const kg = parseWeightKg(item);
+                if (kg !== null) return t('titleWeight', { amount: formatWeightNumber(kg) });
+                return String(item.title || '');
+            }
+            if (currentLang === 'vi') return String(item.title || '');
             if (mode === 'milk') {
                 const ml = parseMilkMl(item);
                 if (ml > 0) return t('titleMilk', { amount: ml });
@@ -1531,11 +1536,6 @@
                 const unitLabel = localizeUnit(item.unit || 'g');
                 const amt = item.amount !== '' && item.amount !== undefined ? item.amount : '';
                 return amt !== '' ? `🥣 ${typeLabel}: ${amt} ${unitLabel}` : `🥣 ${typeLabel}`;
-            }
-            if (mode === 'weight') {
-                const kg = parseWeightKg(item);
-                if (kg !== null) return t('titleWeight', { amount: kg });
-                return String(item.title || '');
             }
             if (mode === 'poop') {
                 const st = inferPoopStatus(item);
@@ -1687,14 +1687,15 @@
             return parts.join(' ');
         }
 
-        function formatWeightKgG(kg) {
+        function formatWeightNumber(kg) {
             const num = parseFloat(kg);
             if (!Number.isFinite(num) || num <= 0) return '';
-            const totalGrams = Math.round(num * 1000);
-            const wholeKg = Math.floor(totalGrams / 1000);
-            const grams = totalGrams % 1000;
-            if (grams === 0) return `${wholeKg}kg`;
-            return `${wholeKg}kg${String(grams).padStart(3, '0')}g`;
+            return num.toFixed(3).replace('.', ',');
+        }
+
+        function formatWeightKgG(kg) {
+            const formatted = formatWeightNumber(kg);
+            return formatted ? `${formatted} kg` : '';
         }
 
         function updateHeaderSubtitle() {
@@ -1926,7 +1927,7 @@
             } else if (currentTab === 'weight') {
                 amount = parseFloat(babyWeightInput.value);
                 unit = 'kg';
-                title = `⚖️ Cân nặng: ${amount} kg`;
+                title = `⚖️ Cân nặng: ${formatWeightNumber(amount)} kg`;
             } else if (currentTab === 'poop') {
                 category = selectedPoopStatus;
                 title = selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
@@ -2367,7 +2368,7 @@
                     return;
                 }
                 unit = 'kg';
-                title = `⚖️ Cân nặng: ${amount} kg`;
+                title = `⚖️ Cân nặng: ${formatWeightNumber(amount)} kg`;
             } else if (mode === 'poop') {
                 category = editPoopStatus.value || 'Bình thường';
                 title = category !== 'Bình thường' ? `💩 Đi ngoài (${category})` : '💩 Đi ngoài';
