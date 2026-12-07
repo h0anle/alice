@@ -71,8 +71,16 @@
                     <p id="headerSubtitle" class="text-[11px] font-medium text-slate-500 truncate">3 months 2 days - 5,520 kg</p>
                 </div>
             </div>
-            <!-- Menu ngôn ngữ & Cài đặt -->
+            <!-- Làm mới, Ngôn ngữ & Cài đặt -->
             <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="globalRefreshBtn" aria-label="Làm mới" title="Làm mới"
+                    class="h-9 w-9 sm:w-auto sm:px-3 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
+                    <svg id="globalRefreshIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                        <polyline points="21 3 21 9 15 9" />
+                    </svg>
+                    <span data-i18n="refreshBtnLabel" class="hidden sm:inline">Làm mới</span>
+                </button>
                 <div class="relative" id="langMenuWrap">
                     <button type="button" id="langMenuBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false"
                         class="h-9 px-2.5 shrink-0 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm flex items-center gap-1 active:scale-95 transition hover:bg-slate-50">
@@ -332,14 +340,6 @@
                         <option value="14" data-i18n="days14">14 ngày</option>
                         <option value="30" data-i18n="days30">30 ngày</option>
                     </select>
-                    <button type="button" id="refreshHistoryBtn" aria-label="Refresh" title="Refresh"
-                        class="h-9 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
-                        <svg id="refreshHistoryIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                            <polyline points="21 3 21 9 15 9" />
-                        </svg>
-                        <span data-i18n="refreshBtnLabel">Làm mới</span>
-                    </button>
                 </div>
             </div>
             <div id="historyList" class="space-y-3">
@@ -352,18 +352,6 @@
 
         <!-- ================= TAB TỔNG QUAN / DASHBOARD ================= -->
         <section id="panelDashboard" class="hidden space-y-3.5">
-            <!-- Thanh làm mới dữ liệu -->
-            <div class="flex items-center justify-end">
-                <button type="button" id="dashRefreshBtn" aria-label="Refresh overview" title="Refresh"
-                    class="h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
-                    <svg id="dashRefreshIcon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                        <polyline points="21 3 21 9 15 9" />
-                    </svg>
-                    <span data-i18n="refreshBtnLabel">Làm mới</span>
-                </button>
-            </div>
-
             <!-- 4 KPI Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm min-w-0">
@@ -1426,16 +1414,15 @@
         const toastIcon = document.getElementById('toastIcon');
         const toastMessage = document.getElementById('toastMessage');
 
+        const globalRefreshBtn = document.getElementById('globalRefreshBtn');
+        const globalRefreshIcon = document.getElementById('globalRefreshIcon');
+
         const historySection = document.getElementById('historySection');
         const historyDaysSelect = document.getElementById('historyDaysSelect');
-        const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
-        const refreshHistoryIcon = document.getElementById('refreshHistoryIcon');
         const historyList = document.getElementById('historyList');
 
         // Dashboard DOM
         const dashRangeButtons = document.querySelectorAll('.dash-range-btn');
-        const dashRefreshBtn = document.getElementById('dashRefreshBtn');
-        const dashRefreshIcon = document.getElementById('dashRefreshIcon');
         const dashKpiMl = document.getElementById('dashKpiMl');
         const dashKpiMlSub = document.getElementById('dashKpiMlSub');
         const dashKpiFeeds = document.getElementById('dashKpiFeeds');
@@ -1627,10 +1614,8 @@
             if (activeCfg.notePlaceholderKey) {
                 entryNotesInput.placeholder = t(activeCfg.notePlaceholderKey);
             }
-            refreshHistoryBtn.setAttribute('aria-label', t('refreshBtnLabel'));
-            refreshHistoryBtn.title = t('refreshBtnLabel');
-            dashRefreshBtn.setAttribute('aria-label', t('refreshBtnLabel'));
-            dashRefreshBtn.title = t('refreshBtnLabel');
+            globalRefreshBtn.setAttribute('aria-label', t('refreshBtnLabel'));
+            globalRefreshBtn.title = t('refreshBtnLabel');
 
             if (!confirmEditBtn.disabled) confirmEditBtn.textContent = t('saveChangesBtn');
             if (!confirmDeleteBtn.disabled) confirmDeleteBtn.textContent = t('deleteBtn');
@@ -2214,10 +2199,8 @@
 
             isRefreshing = true;
             if (!silent) {
-                refreshHistoryIcon.classList.add('animate-spin');
-                dashRefreshIcon.classList.add('animate-spin');
-                refreshHistoryBtn.classList.add('opacity-75');
-                dashRefreshBtn.classList.add('opacity-75');
+                globalRefreshIcon.classList.add('animate-spin');
+                globalRefreshBtn.classList.add('opacity-75');
             }
 
             try {
@@ -2271,10 +2254,8 @@
                 if (activeFetchController === controller) {
                     activeFetchController = null;
                     isRefreshing = false;
-                    refreshHistoryIcon.classList.remove('animate-spin');
-                    dashRefreshIcon.classList.remove('animate-spin');
-                    refreshHistoryBtn.classList.remove('opacity-75');
-                    dashRefreshBtn.classList.remove('opacity-75');
+                    globalRefreshIcon.classList.remove('animate-spin');
+                    globalRefreshBtn.classList.remove('opacity-75');
                 }
             }
         }
@@ -3504,8 +3485,11 @@
             renderHistory();
         });
 
-        refreshHistoryBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
-        dashRefreshBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
+        globalRefreshBtn.addEventListener('click', () => {
+            updateHeaderSubtitle();
+            updateLastEntryBanner();
+            fetchEntries(true, { force: true, silent: false });
+        });
 
         function updateRangeButtonsUI(buttons, activeRange, baseCls) {
             buttons.forEach(b => {

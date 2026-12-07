@@ -6,7 +6,7 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
 
 - **Header (`<header>`):**
   - Icon động theo tab (`#headerIcon`), tiêu đề ứng dụng và `#headerSubtitle` hiển thị tuổi chính xác của Alice + cân nặng mới nhất (định dạng `X,XXX kg`).
-  - Menu chọn ngôn ngữ (`#langMenuWrap`: `vi`, `en`, `fr`) và nút Cài đặt (`#settingsBtn`, có `#autoSyncDot` báo trạng thái đã nối Google Sheet).
+  - Nút làm mới dùng chung (`#globalRefreshBtn`), menu chọn ngôn ngữ (`#langMenuWrap`: `vi`, `en`, `fr`) và nút Cài đặt (`#settingsBtn`, có `#autoSyncDot` báo trạng thái đã nối Google Sheet).
 - **Thanh điều hướng Tab (`#mainNav`):**
   - 4 hoặc 5 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`):
     - `milk` (`🍼 Uống sữa`)
@@ -23,10 +23,8 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
     - Ghi chú (`#entryNotes`) và nút lưu (`#submitBtn`)
   - `#historySection` (`lg:col-span-7`):
     - Bộ lọc số ngày (`#historyDaysSelect`: `2`, `7`, `14`, `30`, mặc định `2`)
-    - Nút làm mới (`#refreshHistoryBtn`)
     - Danh sách nhóm theo ngày (`#historyList`), mỗi dòng có nút Sửa (`✏️`) và Xóa (`🗑️`).
 - **Tab Tổng quan (`#panelDashboard`):**
-  - Nút làm mới dữ liệu (`#dashRefreshBtn`) ở góc trên bên phải.
   - 4 KPI cards: TB sữa/ngày (`#dashKpiMl`), TB số cữ/ngày (`#dashKpiFeeds`), Cân nặng mới nhất (`#dashKpiWeight`), Chuẩn WHO bé gái (`#dashKpiWho`).
   - Lưới biểu đồ (`grid-cols-1 lg:grid-cols-2`), mỗi biểu đồ có thanh lọc thời gian riêng (`7 ngày`, `14 ngày`, `30 ngày`, `90 ngày`, `Tất cả`) đặt ngay bên trong card:
     1. `#dashMainChart`: Lượng sữa (ml) & Số lần ăn mỗi ngày + đường TB 7 ngày (`ma7Map`) + chạm/di chuột xem chi tiết (`#dashHoverReadout`). Dùng `#dashRangeGroup` đặt trong card — **mặc định `7 ngày`** (đồng thời cập nhật 2 KPI sữa).
