@@ -8,7 +8,8 @@
  * 2. Trong Google Sheet đó, mở menu: Tiện ích mở rộng (Extensions) -> Apps Script.
  * 3. Xóa code mặc định, dán toàn bộ code này vào -> đổi FAMILY_PIN bên dưới -> bấm Lưu.
  * 4. (Tùy chọn - chuyển dữ liệu cũ từ Google Calendar): Chọn hàm "migrateFromCalendar" ở thanh trên -> bấm Run 1 lần.
- * 5. Bấm Deploy -> New deployment -> Web app:
+ * 5. (Nếu nâng cấp từ bản cũ): Chọn hàm "rebuildSummaryAndSort" -> bấm Run 1 lần để sắp xếp dữ liệu mới nhất lên đầu & tạo tab "Summary" cho trợ lý Gemini.
+ * 6. Bấm Deploy -> New deployment -> Web app:
  *    - Execute as: Me
  *    - Who has access: Anyone
  *    -> Copy URL Web app (https://script.google.com/macros/s/.../exec) dán vào mục ⚙️ trên web.
@@ -16,6 +17,7 @@
 
 const SPREADSHEET_ID = ''; // Để trống nếu tạo script từ trong Google Sheet (Extensions -> Apps Script)
 const SHEET_NAME = 'Entries';
+const SUMMARY_SHEET_NAME = 'Summary';
 const FAMILY_PIN = '2026'; // <-- Đổi thành mã PIN bí mật của gia đình bạn
 const LEGACY_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713f082cc70c686@group.calendar.google.com';
 
@@ -122,6 +124,204 @@ function parseWeightKgFromRow_(rowObj) {
   var mDec = title.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
   if (mDec) return parseFloat(mDec[1].replace(',', '.'));
   return null;
+}
+
+function parseMilkMlRow_(rowObj) {
+  if (!rowObj || rowObj.mode !== 'milk') return 0;
+  if (rowObj.amount !== '' && rowObj.amount !== null && !isNaN(Number(rowObj.amount))) {
+    var n = Number(rowObj.amount);
+    if (n > 0) return n;
+  }
+  var m = String(rowObj.title || '').match(/(\d+)\s*ml/i);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function formatWeightComma_(kg) {
+  var num = Number(kg);
+  if (!isFinite(num) || num <= 0) return '';
+  return num.toFixed(3).replace('.', ',') + ' kg';
+}
+
+function padRow8_(arr) {
+  var out = arr.slice(0, 8);
+  while (out.length < 8) out.push('');
+  return out;
+}
+
+function getOrCreateSummarySheet_(ss) {
+  var sheet = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SUMMARY_SHEET_NAME, 0);
+  }
+  if (sheet.getIndex() !== 1) {
+    ss.setActiveSheet(sheet);
+    ss.moveActiveSheet(1);
+  }
+  return sheet;
+}
+
+function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedAtOverride) {
+  var now = new Date();
+  var todayStr = todayOverride || Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  var yesterdayStr = yesterdayOverride || Utilities.formatDate(new Date(now.getTime() - 86400000), tz, 'yyyy-MM-dd');
+  var updatedAtStr = updatedAtOverride || (Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm') + ' (' + tz + ')');
+
+  var dayMap = {};
+  var weights = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    if (!it.date) continue;
+    if (!dayMap[it.date]) {
+      dayMap[it.date] = { date: it.date, milkMl: 0, feeds: 0, lastFeedTime: '', poops: 0, solidsG: 0, weightKg: '', notesList: [] };
+    }
+    var d = dayMap[it.date];
+    if (it.mode === 'milk') {
+      d.feeds += 1;
+      d.milkMl += parseMilkMlRow_(it);
+      if (!d.lastFeedTime && it.time) d.lastFeedTime = it.time;
+    } else if (it.mode === 'poop') {
+      d.poops += 1;
+    } else if (it.mode === 'solids' && it.unit === 'g' && Number(it.amount)) {
+      d.solidsG += Number(it.amount);
+    } else if (it.mode === 'weight') {
+      var wKg = parseWeightKgFromRow_(it);
+      if (wKg !== null) {
+        if (!d.weightKg) d.weightKg = wKg;
+        weights.push({ date: it.date, time: it.time || '', kg: wKg, notes: it.notes || '' });
+      }
+    }
+    if (it.notes) d.notesList.push(it.notes);
+  }
+
+  var allDates = Object.keys(dayMap).sort(function (a, b) { return a < b ? 1 : -1; });
+  var fullFeedingDays = [];
+  for (var j = 0; j < allDates.length; j++) {
+    var dtKey = allDates[j];
+    var dayObj = dayMap[dtKey];
+    if (dayObj.feeds > 0 && dtKey !== todayStr && dtKey !== '2026-09-05') {
+      fullFeedingDays.push(dayObj);
+    }
+  }
+
+  function avgWindowLabel_(maxDays) {
+    var subset = maxDays ? fullFeedingDays.slice(0, maxDays) : fullFeedingDays;
+    if (!subset.length) return 'No data';
+    var sumMl = 0;
+    var sumFeeds = 0;
+    for (var k = 0; k < subset.length; k++) {
+      sumMl += subset[k].milkMl;
+      sumFeeds += subset[k].feeds;
+    }
+    var avgMl = Math.round(sumMl / subset.length);
+    var avgFeeds = (sumFeeds / subset.length).toFixed(1);
+    var avgPerFeed = sumFeeds ? Math.round(sumMl / sumFeeds) : 0;
+    return avgMl + ' ml/day | ' + avgFeeds + ' feeds/day | ' + avgPerFeed + ' ml/feed (' + subset.length + ' full days)';
+  }
+
+  function dayLine_(dayRec) {
+    if (!dayRec) return 'No entries yet';
+    var lastPart = dayRec.lastFeedTime ? (' | Last feed: ' + dayRec.lastFeedTime) : '';
+    var solidsPart = dayRec.solidsG > 0 ? (' | Solids: ' + dayRec.solidsG + ' g') : '';
+    return 'Milk: ' + dayRec.milkMl + ' ml (' + dayRec.feeds + ' feeds)' + lastPart + ' | Poops: ' + dayRec.poops + solidsPart;
+  }
+
+  var latestWeightLabel = weights.length
+    ? (formatWeightComma_(weights[0].kg) + ' (' + weights[0].date + (weights[0].time ? (' ' + weights[0].time) : '') + ')')
+    : 'N/A';
+
+  var rows = [];
+  var boldRows = [];
+
+  rows.push(padRow8_(['ALICE CARE SUMMARY (AUTO-UPDATED)', 'Value / Details']));
+  boldRows.push(rows.length);
+  rows.push(padRow8_(['Updated At', updatedAtStr]));
+  rows.push(padRow8_(['Baby', 'Alice (Girl) | Birthdate: 2026-09-04']));
+  rows.push(padRow8_(['Latest Weight', latestWeightLabel]));
+  rows.push(padRow8_(['Today (' + todayStr + ')', dayLine_(dayMap[todayStr])]));
+  rows.push(padRow8_(['Yesterday (' + yesterdayStr + ')', dayLine_(dayMap[yesterdayStr])]));
+  rows.push(padRow8_(['7-Day Avg (full days)', avgWindowLabel_(7)]));
+  rows.push(padRow8_(['14-Day Avg (full days)', avgWindowLabel_(14)]));
+  rows.push(padRow8_(['30-Day Avg (full days)', avgWindowLabel_(30)]));
+  rows.push(padRow8_(['All-Time Avg (full days)', avgWindowLabel_(0)]));
+
+  rows.push(padRow8_([]));
+  rows.push(padRow8_(['LAST 14 DAYS DAILY TOTALS']));
+  boldRows.push(rows.length);
+  rows.push(padRow8_(['date', 'milk_ml', 'feeds', 'avg_ml_per_feed', 'poops', 'solids_g', 'weight_kg', 'notes']));
+  boldRows.push(rows.length);
+
+  var recent14 = allDates.slice(0, 14);
+  for (var m = 0; m < recent14.length; m++) {
+    var rec = dayMap[recent14[m]];
+    var avgPf = rec.feeds ? Math.round(rec.milkMl / rec.feeds) : 0;
+    rows.push(padRow8_([
+      rec.date,
+      rec.milkMl,
+      rec.feeds,
+      avgPf,
+      rec.poops,
+      rec.solidsG || '',
+      rec.weightKg !== '' ? rec.weightKg : '',
+      rec.notesList.join('; ')
+    ]));
+  }
+
+  rows.push(padRow8_([]));
+  rows.push(padRow8_(['ALL WEIGHT MILESTONES (NEWEST FIRST)']));
+  boldRows.push(rows.length);
+  rows.push(padRow8_(['date', 'time', 'weight_kg', 'formatted', 'notes']));
+  boldRows.push(rows.length);
+
+  for (var w = 0; w < weights.length; w++) {
+    rows.push(padRow8_([
+      weights[w].date,
+      weights[w].time,
+      weights[w].kg,
+      formatWeightComma_(weights[w].kg),
+      weights[w].notes
+    ]));
+  }
+
+  rows.push(padRow8_([]));
+  rows.push(padRow8_(['LATEST 60 ENTRIES (NEWEST FIRST)']));
+  boldRows.push(rows.length);
+  rows.push(padRow8_(['date', 'time', 'mode', 'amount', 'unit', 'category', 'title', 'notes']));
+  boldRows.push(rows.length);
+
+  var latest60 = items.slice(0, 60);
+  for (var e = 0; e < latest60.length; e++) {
+    var ent = latest60[e];
+    rows.push(padRow8_([
+      ent.date,
+      ent.time,
+      ent.mode,
+      ent.amount,
+      ent.unit,
+      ent.category,
+      ent.title,
+      ent.notes
+    ]));
+  }
+
+  return { rows: rows, boldRows: boldRows };
+}
+
+function updateSummarySheet_(ss, items, tz) {
+  try {
+    var sheet = getOrCreateSummarySheet_(ss);
+    var built = buildSummaryRows_(items || [], tz);
+    sheet.clearContents();
+    if (built.rows.length > 0) {
+      var range = sheet.getRange(1, 1, built.rows.length, 8);
+      range.setNumberFormat('@');
+      range.setValues(built.rows);
+      for (var b = 0; b < built.boldRows.length; b++) {
+        sheet.getRange(built.boldRows[b], 1, 1, 8).setFontWeight('bold');
+      }
+    }
+  } catch (err) {
+    Logger.log('Summary update skipped: ' + err);
+  }
 }
 
 function readAllEntries_(sheet, tz) {
@@ -267,6 +467,7 @@ function doPost(e) {
         }
       }
       var afterDel = readAllEntries_(ctx.sheet, tz);
+      updateSummarySheet_(ctx.ss, afterDel.items, tz);
       setCachedSnapshot_({
         items: afterDel.items,
         latestWeightKg: afterDel.latestWeightKg,
@@ -330,6 +531,7 @@ function doPost(e) {
       SpreadsheetApp.flush();
 
       var afterUpd = readAllEntries_(ctx.sheet, tz);
+      updateSummarySheet_(ctx.ss, afterUpd.items, tz);
       setCachedSnapshot_({
         items: afterUpd.items,
         latestWeightKg: afterUpd.latestWeightKg,
@@ -376,13 +578,16 @@ function doPost(e) {
     var notes = String(data.notes || '').trim();
     var createdAt = String(data.createdAt || new Date().toISOString());
 
-    var nextRow = ctx.sheet.getLastRow() + 1;
-    var rowRange = ctx.sheet.getRange(nextRow, 1, 1, HEADERS.length);
-    ctx.sheet.getRange(nextRow, 3, 1, 2).setNumberFormat('@');
+    if (ctx.sheet.getLastRow() > 1) {
+      ctx.sheet.insertRowBefore(2);
+    }
+    var rowRange = ctx.sheet.getRange(2, 1, 1, HEADERS.length);
+    ctx.sheet.getRange(2, 3, 1, 2).setNumberFormat('@');
     rowRange.setValues([[id, mode, dateStr, timeStr, amount, unit, category, title, notes, createdAt]]);
     SpreadsheetApp.flush();
 
     var afterAdd = readAllEntries_(ctx.sheet, tz);
+    updateSummarySheet_(ctx.ss, afterAdd.items, tz);
     setCachedSnapshot_({
       items: afterAdd.items,
       latestWeightKg: afterAdd.latestWeightKg,
@@ -495,4 +700,31 @@ function migrateFromCalendar() {
   clearCachedSnapshot_();
   Logger.log('Đã đồng bộ ' + newRows.length + ' sự kiện từ Calendar sang Sheet: ' + ctx.ss.getUrl());
   return { imported: newRows.length, sheetUrl: ctx.ss.getUrl() };
+}
+
+/**
+ * Chạy thủ công 1 lần từ trình soạn thảo Apps Script để:
+ * 1. Sắp xếp lại toàn bộ tab "Entries" theo thứ tự mới nhất lên trên (Hàng 2 trở xuống).
+ * 2. Tạo/cập nhật tab "Summary" ở vị trí đầu tiên (Tab #1) để Gemini đọc ngay số liệu mới nhất.
+ */
+function rebuildSummaryAndSort() {
+  var ctx = getEntriesSheet_();
+  var tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+  var parsed = readAllEntries_(ctx.sheet, tz);
+  var lastRow = ctx.sheet.getLastRow();
+  if (lastRow > 1) {
+    ctx.sheet.getRange(2, 1, lastRow - 1, HEADERS.length).clearContent();
+  }
+  if (parsed.items.length > 0) {
+    var rowsToWrite = parsed.items.map(function (it) {
+      return [it.id, it.mode, it.date, it.time, it.amount, it.unit, it.category, it.title, it.notes, it.createdAt];
+    });
+    ctx.sheet.getRange(2, 3, rowsToWrite.length, 2).setNumberFormat('@');
+    ctx.sheet.getRange(2, 1, rowsToWrite.length, HEADERS.length).setValues(rowsToWrite);
+  }
+  updateSummarySheet_(ctx.ss, parsed.items, tz);
+  SpreadsheetApp.flush();
+  clearCachedSnapshot_();
+  Logger.log('Đã sắp xếp ' + parsed.items.length + ' bản ghi mới nhất lên đầu & cập nhật tab ' + SUMMARY_SHEET_NAME);
+  return { sortedEntries: parsed.items.length, summarySheet: SUMMARY_SHEET_NAME };
 }
