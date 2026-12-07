@@ -289,7 +289,7 @@ function doPost(e) {
       var updId = String(data.id || '').trim();
       var updMode = String(data.mode || 'milk').trim();
       var updDate = String(data.date || '').trim();
-      var updTime = updMode === 'weight' ? '' : String(data.time || '').trim();
+      var updTime = String(data.time || '').trim();
       var updTitle = String(data.title || '').trim();
       if (!updId || !updDate || !updTitle) {
         return jsonResponse_({ ok: false, error: 'Thiếu ID, ngày hoặc tiêu đề cần cập nhật.' });
@@ -317,9 +317,11 @@ function doPost(e) {
       var updUnit = String(data.unit || '').trim();
       var updCategory = String(data.category || '').trim();
       var updNotes = String(data.notes || '').trim();
-      var updCreatedAt = (existingCreatedAt instanceof Date)
-        ? existingCreatedAt.toISOString()
-        : (String(existingCreatedAt || '').trim() || String(data.createdAt || new Date().toISOString()));
+      var updCreatedAt = (updMode === 'weight' && data.createdAt)
+        ? String(data.createdAt).trim()
+        : ((existingCreatedAt instanceof Date)
+            ? existingCreatedAt.toISOString()
+            : (String(existingCreatedAt || '').trim() || String(data.createdAt || new Date().toISOString())));
 
       ctx.sheet.getRange(targetRowIdx, 3, 1, 2).setNumberFormat('@');
       ctx.sheet.getRange(targetRowIdx, 1, 1, HEADERS.length).setValues([[
@@ -360,7 +362,7 @@ function doPost(e) {
     // action === 'add'
     var mode = String(data.mode || 'milk').trim();
     var dateStr = String(data.date || '').trim();
-    var timeStr = mode === 'weight' ? '' : String(data.time || '').trim();
+    var timeStr = String(data.time || '').trim();
     var title = String(data.title || '').trim();
     if (!dateStr || !title) {
       return jsonResponse_({ ok: false, error: 'Thiếu ngày hoặc tiêu đề sự kiện.' });

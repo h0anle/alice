@@ -174,7 +174,7 @@
                 </div>
                 <div id="timeFieldWrapper" class="min-w-0">
                     <div class="flex items-center justify-between gap-1 min-h-[20px] mb-1">
-                        <label for="entryTime" data-i18n="timeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                        <label for="entryTime" id="entryTimeLabel" data-i18n="timeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
                             Giờ bắt đầu
                         </label>
                         <button type="button" id="nowBtn" data-i18n="nowBtn"
@@ -679,6 +679,7 @@
                 bannerNoData: 'Chưa có dữ liệu lần trước',
                 dateLabel: 'Ngày ghi nhận',
                 timeLabel: 'Giờ bắt đầu',
+                timeRecordedLabel: 'Giờ ghi nhận',
                 nowBtn: '↻ Bây giờ',
                 milkAmountLabel: 'Lượng sữa (ml)',
                 solidsTypeLabel: 'Loại món ăn dặm',
@@ -872,6 +873,7 @@
                 bannerNoData: 'No previous entries yet',
                 dateLabel: 'Date',
                 timeLabel: 'Start time',
+                timeRecordedLabel: 'Recorded time',
                 nowBtn: '↻ Now',
                 milkAmountLabel: 'Milk volume (ml)',
                 solidsTypeLabel: 'Solid food type',
@@ -1065,6 +1067,7 @@
                 bannerNoData: 'Aucune donnée précédente',
                 dateLabel: 'Date',
                 timeLabel: 'Heure de début',
+                timeRecordedLabel: 'Heure de mesure',
                 nowBtn: '↻ Maintenant',
                 milkAmountLabel: 'Quantité de lait (ml)',
                 solidsTypeLabel: "Type d'aliment",
@@ -1370,6 +1373,7 @@
         const timeFieldWrapper = document.getElementById('timeFieldWrapper');
         const entryDateInput = document.getElementById('entryDate');
         const entryTimeInput = document.getElementById('entryTime');
+        const entryTimeLabel = document.getElementById('entryTimeLabel');
         const nowBtn = document.getElementById('nowBtn');
 
         const panelMilk = document.getElementById('panelMilk');
@@ -1771,11 +1775,40 @@
             return null;
         }
 
+        function getEffectiveEntryTime(item) {
+            if (item && item.time && String(item.time).trim()) {
+                return String(item.time).trim();
+            }
+            if (item && item.mode === 'weight' && item.createdAt) {
+                const d = new Date(item.createdAt);
+                if (!Number.isNaN(d.getTime())) {
+                    const localDate = `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
+                    const hh = d.getHours();
+                    const mm = d.getMinutes();
+                    if (localDate === item.date && !(hh === 0 && mm === 0)) {
+                        return `${padZero(hh)}:${padZero(mm)}`;
+                    }
+                }
+            }
+            return '';
+        }
+
+        function buildCreatedAtIso(dateVal, timeVal, fallbackIso) {
+            if (dateVal && timeVal) {
+                const [y, m, d] = String(dateVal).split('-').map(Number);
+                const [hh, mm] = String(timeVal).split(':').map(Number);
+                if (y && m && d && !Number.isNaN(hh) && !Number.isNaN(mm)) {
+                    return new Date(y, m - 1, d, hh, mm, 0).toISOString();
+                }
+            }
+            return fallbackIso || new Date().toISOString();
+        }
+
         function sortEntriesNewest(list) {
             return [...list].sort((a, b) => {
                 if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-                const ta = a.time || '00:00';
-                const tb = b.time || '00:00';
+                const ta = getEffectiveEntryTime(a) || '00:00';
+                const tb = getEffectiveEntryTime(b) || '00:00';
                 if (ta !== tb) return ta < tb ? 1 : -1;
                 const ca = a.createdAt || '';
                 const cb = b.createdAt || '';
@@ -1915,7 +1948,7 @@
 
         function getCurrentEntryPayload() {
             const dateVal = entryDateInput.value;
-            const timeVal = currentTab === 'weight' ? '' : entryTimeInput.value;
+            const timeVal = entryTimeInput.value;
             const notesVal = entryNotesInput.value.trim();
 
             let title = '';
@@ -1953,7 +1986,7 @@
                 category,
                 title,
                 notes: notesVal,
-                createdAt: new Date().toISOString()
+                createdAt: currentTab === 'weight' ? buildCreatedAtIso(dateVal, timeVal) : new Date().toISOString()
             };
         }
 
@@ -1987,20 +2020,20 @@
                 panelWeight.classList.toggle('hidden', tabKey !== 'weight');
                 panelPoop.classList.toggle('hidden', tabKey !== 'poop');
 
-                if (tabKey === 'weight') {
-                    timeFieldWrapper.classList.add('hidden');
-                    dateTimeGrid.classList.remove('grid-cols-[1.25fr_1fr]');
-                    dateTimeGrid.classList.add('grid-cols-1');
-                } else {
-                    timeFieldWrapper.classList.remove('hidden');
-                    dateTimeGrid.classList.remove('grid-cols-1');
-                    dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
-                }
+                timeFieldWrapper.classList.remove('hidden');
+                dateTimeGrid.classList.remove('grid-cols-1');
+                dateTimeGrid.classList.add('grid-cols-[1.25fr_1fr]');
+                const timeLblKey = tabKey === 'weight' ? 'timeRecordedLabel' : 'timeLabel';
+                entryTimeLabel.dataset.i18n = timeLblKey;
+                entryTimeLabel.textContent = t(timeLblKey);
 
                 submitBtn.className = `w-full py-3.5 px-4 rounded-2xl ${cfg.btnClass} font-extrabold text-base shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-300 cursor-pointer select-none`;
                 entryNotesInput.placeholder = t(cfg.notePlaceholderKey || 'milkNotePlaceholder');
 
-                if (!hasManuallyEditedDateTime) {
+                if (tabKey === 'weight') {
+                    hasManuallyEditedDateTime = false;
+                    setDefaultDateTimeForTab('weight');
+                } else if (!hasManuallyEditedDateTime) {
                     setDefaultDateTimeForTab(tabKey);
                 }
                 updateLastEntryBanner();
@@ -2075,7 +2108,8 @@
 
                 const cardsHtml = items.map(item => {
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
-                    const timePart = (item.mode === 'weight' || !item.time) ? escapeHtml(t('allDay')) : `🕒 ${escapeHtml(item.time)}`;
+                    const effTime = getEffectiveEntryTime(item);
+                    const timePart = !effTime ? escapeHtml(t('allDay')) : `🕒 ${escapeHtml(effTime)}`;
                     const notesHtml = item.notes ? ` • 📝 ${escapeHtml(item.notes)}` : '';
                     const displayTitle = formatEntryTitleForDisplay(item);
                     const badgeLabel = t(cfg.badgeKey || 'tabMilk');
@@ -2219,7 +2253,8 @@
             const target = allEntries.find(e => e.id === id);
             if (!target) return;
             pendingDeleteId = id;
-            const timeTxt = target.time ? `${target.time} • ` : '';
+            const effTime = getEffectiveEntryTime(target);
+            const timeTxt = effTime ? `${effTime} • ` : '';
             deleteConfirmText.textContent = t('deleteConfirmMsg', {
                 title: formatEntryTitleForDisplay(target),
                 meta: `${timeTxt}${shortDateLabel(target.date)}`
@@ -2237,8 +2272,8 @@
         function sortEntriesDesc(list) {
             return list.slice().sort((a, b) => {
                 if ((a.date || '') !== (b.date || '')) return (a.date || '') < (b.date || '') ? 1 : -1;
-                const ta = a.time || '00:00';
-                const tb = b.time || '00:00';
+                const ta = getEffectiveEntryTime(a) || '00:00';
+                const tb = getEffectiveEntryTime(b) || '00:00';
                 if (ta !== tb) return ta < tb ? 1 : -1;
                 if ((a.createdAt || '') !== (b.createdAt || '')) return (a.createdAt || '') < (b.createdAt || '') ? 1 : -1;
                 return 0;
@@ -2271,11 +2306,13 @@
                 icon: cfg.icon,
                 label: t(cfg.badgeKey || 'tabMilk')
             });
+            const nowD = new Date();
+            const fallbackHHmm = `${padZero(nowD.getHours())}:${padZero(nowD.getMinutes())}`;
             editDate.value = target.date || todayStr();
-            editTime.value = target.time || '';
+            editTime.value = getEffectiveEntryTime(target) || fallbackHHmm;
             editNotes.value = target.notes || '';
 
-            editTimeWrap.classList.toggle('hidden', mode === 'weight');
+            editTimeWrap.classList.remove('hidden');
             editMilkField.classList.toggle('hidden', mode !== 'milk');
             editSolidsField.classList.toggle('hidden', mode !== 'solids');
             editWeightField.classList.toggle('hidden', mode !== 'weight');
@@ -2332,10 +2369,10 @@
             const origItem = pendingEditItem;
             const mode = origItem.mode || 'milk';
             const dateVal = editDate.value;
-            const timeVal = mode === 'weight' ? '' : editTime.value;
+            const timeVal = editTime.value;
             const notesVal = editNotes.value.trim();
 
-            if (!dateVal || (mode !== 'weight' && !timeVal)) {
+            if (!dateVal || !timeVal) {
                 showToast(t('editErrDateTime'));
                 return;
             }
@@ -2388,7 +2425,7 @@
                 category,
                 title,
                 notes: notesVal,
-                createdAt: origItem.createdAt || new Date().toISOString()
+                createdAt: mode === 'weight' ? buildCreatedAtIso(dateVal, timeVal, origItem.createdAt) : (origItem.createdAt || new Date().toISOString())
             };
 
             if (!isSheetConnected()) {
@@ -2628,7 +2665,9 @@
                 const kg = parseWeightKg(e);
                 if (kg === null) return;
                 const clothed = /quần áo/i.test(e.title || '') || /quần áo/i.test(e.notes || '');
-                byDate.set(e.date, { date: e.date, kg, clothed, title: e.title });
+                if (!byDate.has(e.date)) {
+                    byDate.set(e.date, { date: e.date, kg, clothed, title: e.title });
+                }
             });
             return [...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1);
         }
@@ -3312,7 +3351,7 @@
         submitBtn.addEventListener('click', async () => {
             const dateVal = entryDateInput.value;
             const timeVal = entryTimeInput.value;
-            if (!dateVal || (currentTab !== 'weight' && !timeVal)) {
+            if (!dateVal || !timeVal) {
                 showToast(t('editErrDateTime'));
                 return;
             }
