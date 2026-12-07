@@ -352,21 +352,15 @@
 
         <!-- ================= TAB TỔNG QUAN / DASHBOARD ================= -->
         <section id="panelDashboard" class="hidden space-y-3.5">
-            <!-- Thanh chọn khoảng thời gian -->
-            <div class="bg-white rounded-2xl p-3 border border-indigo-100 shadow-sm flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dashRangeGroup">
-                    <button type="button" data-range="7" data-i18n="range7" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition">7 ngày</button>
-                    <button type="button" data-range="14" data-i18n="range14" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
-                    <button type="button" data-range="30" data-i18n="range30" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
-                    <button type="button" data-range="90" data-i18n="range90" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
-                    <button type="button" data-range="all" data-i18n="rangeAll" class="dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
-                </div>
+            <!-- Thanh làm mới dữ liệu -->
+            <div class="flex items-center justify-end">
                 <button type="button" id="dashRefreshBtn" aria-label="Refresh overview" title="Refresh"
-                    class="shrink-0 h-9 w-10 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-center active:scale-95 transition">
-                    <svg id="dashRefreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    class="h-8 px-3 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-slate-50">
+                    <svg id="dashRefreshIcon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                         <polyline points="21 3 21 9 15 9" />
                     </svg>
+                    <span data-i18n="refreshBtnLabel">Làm mới</span>
                 </button>
             </div>
 
@@ -405,6 +399,13 @@
                         <span class="inline-flex items-center gap-1"><span class="w-3.5 h-0.5 bg-blue-600 inline-block"></span> <span data-i18n="legendMa7">TB 7 ngày</span></span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span> <span data-i18n="legendFeedsRight">Số cữ (trục phải)</span></span>
                     </div>
+                </div>
+                <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="dashRangeGroup">
+                    <button type="button" data-range="7" data-i18n="range7" class="dash-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition">7 ngày</button>
+                    <button type="button" data-range="14" data-i18n="range14" class="dash-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">14 ngày</button>
+                    <button type="button" data-range="30" data-i18n="range30" class="dash-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">30 ngày</button>
+                    <button type="button" data-range="90" data-i18n="range90" class="dash-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">90 ngày</button>
+                    <button type="button" data-range="all" data-i18n="rangeAll" class="dash-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition">Tất cả</button>
                 </div>
                 <div id="dashHoverReadout" data-i18n="hoverHint" class="rounded-xl bg-slate-50 border border-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
                     Chạm lên biểu đồ để xem chi tiết từng ngày.
@@ -3506,23 +3507,21 @@
         refreshHistoryBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
         dashRefreshBtn.addEventListener('click', () => fetchEntries(true, { force: true, silent: false }));
 
-        function updateRangeButtonsUI(buttons, activeRange, activeCls, inactiveCls) {
+        function updateRangeButtonsUI(buttons, activeRange, baseCls) {
             buttons.forEach(b => {
-                b.className = b.dataset.range === activeRange ? activeCls : inactiveCls;
+                const stateCls = b.dataset.range === activeRange
+                    ? 'font-extrabold text-white bg-indigo-600 shadow-sm'
+                    : 'font-bold text-slate-600 bg-slate-100';
+                b.className = `${baseCls} px-2 py-1 rounded-lg text-[11px] ${stateCls} transition`;
             });
         }
-
-        const DASH_RANGE_ACTIVE_CLS = 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 shadow-sm transition';
-        const DASH_RANGE_INACTIVE_CLS = 'dash-range-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 transition';
-        const CHART_RANGE_ACTIVE_CLS = 'chart-range-btn px-2 py-1 rounded-lg text-[11px] font-extrabold text-white bg-indigo-600 shadow-sm transition';
-        const CHART_RANGE_INACTIVE_CLS = 'chart-range-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 bg-slate-100 transition';
 
         dashRangeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 dashRange = btn.dataset.range;
                 dashHoverIdx = -1;
                 dashHoverReadout.textContent = t('hoverHint');
-                updateRangeButtonsUI(dashRangeButtons, dashRange, DASH_RANGE_ACTIVE_CLS, DASH_RANGE_INACTIVE_CLS);
+                updateRangeButtonsUI(dashRangeButtons, dashRange, 'dash-range-btn');
                 renderDashboard();
             });
         });
@@ -3533,7 +3532,7 @@
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     chartRanges[chartKey] = btn.dataset.range;
-                    updateRangeButtonsUI(buttons, chartRanges[chartKey], CHART_RANGE_ACTIVE_CLS, CHART_RANGE_INACTIVE_CLS);
+                    updateRangeButtonsUI(buttons, chartRanges[chartKey], 'chart-range-btn');
                     renderDashboard();
                 });
             });

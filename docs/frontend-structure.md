@@ -26,10 +26,10 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
     - Nút làm mới (`#refreshHistoryBtn`)
     - Danh sách nhóm theo ngày (`#historyList`), mỗi dòng có nút Sửa (`✏️`) và Xóa (`🗑️`).
 - **Tab Tổng quan (`#panelDashboard`):**
-  - Thanh lọc thời gian chính (`#dashRangeGroup`: `7 ngày`, `14 ngày`, `30 ngày`, `90 ngày`, `Tất cả`) — **mặc định `7 ngày`**, điều khiển các KPI sữa & Biểu đồ 1.
+  - Nút làm mới dữ liệu (`#dashRefreshBtn`) ở góc trên bên phải.
   - 4 KPI cards: TB sữa/ngày (`#dashKpiMl`), TB số cữ/ngày (`#dashKpiFeeds`), Cân nặng mới nhất (`#dashKpiWeight`), Chuẩn WHO bé gái (`#dashKpiWho`).
-  - Lưới biểu đồ (`grid-cols-1 lg:grid-cols-2`):
-    1. `#dashMainChart`: Lượng sữa (ml) & Số lần ăn mỗi ngày + đường TB 7 ngày (`ma7Map`) + chạm/di chuột xem chi tiết (`#dashHoverReadout`). Dùng `#dashRangeGroup` (mặc định `7 ngày`).
+  - Lưới biểu đồ (`grid-cols-1 lg:grid-cols-2`), mỗi biểu đồ có thanh lọc thời gian riêng (`7 ngày`, `14 ngày`, `30 ngày`, `90 ngày`, `Tất cả`) đặt ngay bên trong card:
+    1. `#dashMainChart`: Lượng sữa (ml) & Số lần ăn mỗi ngày + đường TB 7 ngày (`ma7Map`) + chạm/di chuột xem chi tiết (`#dashHoverReadout`). Dùng `#dashRangeGroup` đặt trong card — **mặc định `7 ngày`** (đồng thời cập nhật 2 KPI sữa).
     2. `#dashWeightChart`: Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng) & `ml/kg/ngày`. Có bộ lọc riêng `[data-chart-range-group="weight"]` — **mặc định `Tất cả` (`all`)**.
     3. `#dashVelocityChart`: Tốc độ tăng cân (g/ngày) & Mức ăn (`ml/kg/ngày`) + hệ số tương quan Pearson (`#dashCorrBadge`). Có bộ lọc riêng `[data-chart-range-group="velocity"]` — **mặc định `Tất cả` (`all`)**.
     4. `#dashWeeklyChart`: Diễn biến theo tuần (TB ml/ngày & TB ml/cữ). Có bộ lọc riêng `[data-chart-range-group="weekly"]` — **mặc định `Tất cả` (`all`)**.
