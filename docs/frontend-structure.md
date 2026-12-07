@@ -25,7 +25,7 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
     - Bộ lọc số ngày (`#historyDaysSelect`: `2`, `7`, `14`, `30`, mặc định `2`)
     - Danh sách nhóm theo ngày (`#historyList`), mỗi dòng có nút Sửa (`✏️`) và Xóa (`🗑️`).
 - **Tab Tổng quan (`#panelDashboard`):**
-  - 4 KPI cards: TB sữa/ngày (`#dashKpiMl`), TB số cữ/ngày (`#dashKpiFeeds`), Cân nặng mới nhất (`#dashKpiWeight`), Chuẩn WHO bé gái (`#dashKpiWho`).
+  - 3 KPI cards xếp 1 hàng: TB sữa/ngày (`#dashKpiMl`), TB số cữ/ngày (`#dashKpiFeeds`), Cân nặng mới nhất (`#dashKpiWeight`).
   - Lưới biểu đồ (`grid-cols-1 lg:grid-cols-2`), mỗi biểu đồ có thanh lọc thời gian riêng (`7 ngày`, `14 ngày`, `30 ngày`, `90 ngày`, `Tất cả`) đặt ngay bên trong card:
     1. `#dashMainChart`: Lượng sữa (ml) & Số lần ăn mỗi ngày + đường TB 7 ngày (`ma7Map`) + chạm/di chuột xem chi tiết (`#dashHoverReadout`). Dùng `#dashRangeGroup` đặt trong card — **mặc định `7 ngày`** (đồng thời cập nhật 2 KPI sữa).
     2. `#dashWeightChart`: Cân nặng Alice vs Chuẩn WHO bé gái (0–24 tháng) & `ml/kg/ngày`. Có bộ lọc riêng `[data-chart-range-group="weight"]` — **mặc định `Tất cả` (`all`)**.
