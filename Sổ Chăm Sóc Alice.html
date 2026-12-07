@@ -2109,21 +2109,24 @@
                 const cardsHtml = items.map(item => {
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
                     const effTime = getEffectiveEntryTime(item);
-                    const timePart = !effTime ? escapeHtml(t('allDay')) : `🕒 ${escapeHtml(effTime)}`;
-                    const notesHtml = item.notes ? ` • 📝 ${escapeHtml(item.notes)}` : '';
+                    const timeBadgeHtml = effTime
+                        ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/90 text-base sm:text-lg font-extrabold text-slate-900 tabular-nums tracking-tight leading-none">${escapeHtml(effTime)}</span>`
+                        : `<span class="inline-flex items-center justify-center px-2 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-xs font-bold text-slate-500 whitespace-nowrap">${escapeHtml(t('allDay'))}</span>`;
+                    const notesLineHtml = item.notes ? `<div class="text-xs text-slate-500 mt-0.5 truncate">📝 ${escapeHtml(item.notes)}</div>` : '';
                     const displayTitle = formatEntryTitleForDisplay(item);
                     const badgeLabel = t(cfg.badgeKey || 'tabMilk');
 
                     return `
-                        <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between gap-2 shadow-sm">
-                            <div class="min-w-0 flex-1">
-                                <div class="font-bold text-sm text-slate-800 truncate">${escapeHtml(displayTitle)}</div>
-                                <div class="text-xs text-slate-500 mt-0.5 truncate">
-                                    ${timePart}${notesHtml}
-                                </div>
+                        <div class="bg-white rounded-xl px-3 sm:px-3.5 py-2.5 border border-slate-200/80 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3 shadow-sm">
+                            <div class="min-w-0">
+                                <div class="font-bold text-[13px] sm:text-sm text-slate-900 leading-snug break-words">${escapeHtml(displayTitle)}</div>
+                                ${notesLineHtml}
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full ${cfg.badgeBg}">
+                            <div class="flex items-center justify-center shrink-0">
+                                ${timeBadgeHtml}
+                            </div>
+                            <div class="flex items-center justify-end gap-1 shrink-0">
+                                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full min-w-[54px] sm:min-w-[66px] text-center ${cfg.badgeBg}">
                                     ${escapeHtml(badgeLabel)}
                                 </span>
                                 <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('editEntryBtnLabel'))}" title="${escapeHtml(t('editEntryBtnTitle'))}"
