@@ -1290,7 +1290,8 @@
                 activeTabClass: 'font-extrabold bg-amber-400 text-slate-950 shadow-sm',
                 notePlaceholderKey: 'milkNotePlaceholder',
                 badgeKey: 'tabMilk',
-                badgeBg: 'bg-amber-100 text-amber-900'
+                badgeBg: 'bg-amber-100 text-amber-900',
+                rowBg: 'bg-amber-100/75 border-amber-300/80'
             },
             solids: {
                 icon: '🥣',
@@ -1304,7 +1305,8 @@
                 activeTabClass: 'font-extrabold bg-emerald-500 text-white shadow-sm',
                 notePlaceholderKey: 'solidsNotePlaceholder',
                 badgeKey: 'tabSolids',
-                badgeBg: 'bg-emerald-100 text-emerald-900'
+                badgeBg: 'bg-emerald-100 text-emerald-900',
+                rowBg: 'bg-emerald-100/75 border-emerald-300/80'
             },
             weight: {
                 icon: '⚖️',
@@ -1318,7 +1320,8 @@
                 activeTabClass: 'font-extrabold bg-pink-500 text-white shadow-sm',
                 notePlaceholderKey: 'weightNotePlaceholder',
                 badgeKey: 'tabWeight',
-                badgeBg: 'bg-pink-100 text-pink-900'
+                badgeBg: 'bg-pink-100 text-pink-900',
+                rowBg: 'bg-pink-100/75 border-pink-300/80'
             },
             poop: {
                 icon: '💩',
@@ -1332,7 +1335,8 @@
                 activeTabClass: 'font-extrabold bg-amber-900 text-white shadow-sm',
                 notePlaceholderKey: 'poopNotePlaceholder',
                 badgeKey: 'tabPoop',
-                badgeBg: 'bg-amber-900/15 text-amber-950'
+                badgeBg: 'bg-amber-900/15 text-amber-950',
+                rowBg: 'bg-amber-900/[0.11] border-amber-900/25'
             },
             dashboard: {
                 icon: '📊',
@@ -2110,14 +2114,14 @@
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
                     const effTime = getEffectiveEntryTime(item);
                     const timeBadgeHtml = effTime
-                        ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/90 text-base sm:text-lg font-extrabold text-slate-900 tabular-nums tracking-tight leading-none">${escapeHtml(effTime)}</span>`
-                        : `<span class="inline-flex items-center justify-center px-2 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-xs font-bold text-slate-500 whitespace-nowrap">${escapeHtml(t('allDay'))}</span>`;
-                    const notesLineHtml = item.notes ? `<div class="text-xs text-slate-500 mt-0.5 truncate">📝 ${escapeHtml(item.notes)}</div>` : '';
+                        ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/90 text-sm sm:text-[15px] font-extrabold text-slate-900 tabular-nums tracking-tight leading-none">${escapeHtml(effTime)}</span>`
+                        : `<span class="inline-flex items-center justify-center px-2 py-1 rounded-lg bg-white/80 border border-slate-200/80 text-xs font-bold text-slate-500 whitespace-nowrap">${escapeHtml(t('allDay'))}</span>`;
+                    const notesLineHtml = item.notes ? `<div class="text-xs text-slate-600 mt-0.5 truncate">📝 ${escapeHtml(item.notes)}</div>` : '';
                     const displayTitle = formatEntryTitleForDisplay(item);
-                    const badgeLabel = t(cfg.badgeKey || 'tabMilk');
+                    const rowTheme = cfg.rowBg || 'bg-white border-slate-200/80';
 
                     return `
-                        <div class="bg-white rounded-xl px-3 sm:px-3.5 py-2.5 border border-slate-200/80 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3 shadow-sm">
+                        <div class="${rowTheme} rounded-xl px-3 sm:px-3.5 py-2.5 border grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3 shadow-sm">
                             <div class="min-w-0">
                                 <div class="font-bold text-[13px] sm:text-sm text-slate-900 leading-snug break-words">${escapeHtml(displayTitle)}</div>
                                 ${notesLineHtml}
@@ -2126,15 +2130,12 @@
                                 ${timeBadgeHtml}
                             </div>
                             <div class="flex items-center justify-end gap-1 shrink-0">
-                                <span class="text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full min-w-[54px] sm:min-w-[66px] text-center ${cfg.badgeBg}">
-                                    ${escapeHtml(badgeLabel)}
-                                </span>
                                 <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('editEntryBtnLabel'))}" title="${escapeHtml(t('editEntryBtnTitle'))}"
-                                    class="edit-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-700 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
+                                    class="edit-entry-btn w-8 h-8 rounded-lg bg-white/85 hover:bg-white text-slate-600 hover:text-amber-700 border border-slate-200/90 flex items-center justify-center text-sm active:scale-95 transition">
                                     ✏️
                                 </button>
                                 <button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('deleteEntryBtnLabel'))}" title="${escapeHtml(t('deleteEntryBtnTitle'))}"
-                                    class="delete-entry-btn w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center text-sm active:scale-95 transition">
+                                    class="delete-entry-btn w-8 h-8 rounded-lg bg-white/85 hover:bg-white text-slate-500 hover:text-rose-600 border border-slate-200/90 flex items-center justify-center text-sm active:scale-95 transition">
                                     🗑️
                                 </button>
                             </div>
