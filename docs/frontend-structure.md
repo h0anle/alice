@@ -8,18 +8,19 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
   - Icon động theo tab (`#headerIcon`), tiêu đề ứng dụng và `#headerSubtitle` hiển thị tuổi chính xác của Alice + cân nặng mới nhất (định dạng `X,XXX kg`).
   - Nút làm mới dùng chung (`#globalRefreshBtn`), menu chọn ngôn ngữ (`#langMenuWrap`: `vi`, `en`, `fr`) và nút Cài đặt (`#settingsBtn`, có `#autoSyncDot` báo trạng thái đã nối Google Sheet).
 - **Thanh điều hướng Tab (`#mainNav`):**
-  - 4 hoặc 5 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`):
+  - 4, 5 hoặc 6 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`) và Uống thuốc (`MEDS_ENABLED_KEY`):
     - `milk` (`🍼 Uống sữa`)
     - `solids` (`🥣 Ăn dặm`, ẩn mặc định nếu chưa bật trong Cài đặt)
     - `weight` (`⚖️ Cân nặng`)
     - `poop` (`💩 Đi ngoài`)
+    - `meds` (`💊 Uống thuốc`, ẩn mặc định nếu chưa bật trong Cài đặt)
     - `dashboard` (`📊 Tổng quan`)
 - **Layout nhập liệu & Lịch sử (`#loggingLayout`, grid 12 cột trên desktop):**
   - `#mainCard` (`lg:col-span-5`, sticky trên desktop):
     - `#localModeBanner` (nhắc kết nối Google Sheet khi dùng cục bộ)
-    - `#lastEntryBanner` (thời gian từ lần ăn/cân/đi ngoài gần nhất)
+    - `#lastEntryBanner` (thời gian từ lần ăn/cân/đi ngoài/uống thuốc gần nhất)
     - Chọn ngày (`#entryDate`), giờ (`#entryTime`), nút `Bây giờ` (`#nowBtn`)
-    - Panel riêng theo tab: `#panelMilk`, `#panelSolids`, `#panelWeight`, `#panelPoop`
+    - Panel riêng theo tab: `#panelMilk`, `#panelSolids`, `#panelWeight`, `#panelPoop`, `#panelMeds`
     - Ghi chú (`#entryNotes`) và nút lưu (`#submitBtn`)
   - `#historySection` (`lg:col-span-7`):
     - Bộ lọc số ngày (`#historyDaysSelect`: `2`, `7`, `14`, `30`, mặc định `2`)
@@ -34,20 +35,21 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
 - **Các Modal:**
   - `#deleteModal`: Xác nhận xóa bản ghi.
   - `#editModal`: Chỉnh sửa ngày, giờ, giá trị, ghi chú của bản ghi đã lưu.
-  - `#settingsModal`: Bật/tắt Ăn dặm, cấu hình URL Web App & PIN, mở Google Sheet, sao chép link cài nhanh (`#gas=...&pin=...`), ngắt kết nối.
+  - `#settingsModal`: Bật/tắt Ăn dặm và Uống thuốc, cấu hình URL Web App & PIN, mở Google Sheet, sao chép link cài nhanh (`#gas=...&pin=...`), ngắt kết nối.
 
 ## 2. Hằng số, Dữ liệu chuẩn & `localStorage`
 
 - `ALICE_BIRTH_DATE = '2026-09-04'`, `DEFAULT_LATEST_WEIGHT_KG = 5.52`.
 - `I18N`: Từ điển đa ngôn ngữ `vi`, `en`, `fr`, truy cập qua hàm `t(key, params)`.
 - `WHO_GIRLS_WEIGHT`: Bảng chuẩn tăng trưởng bé gái 0–24 tháng (`[ageMonths, -2SD, -1SD, median, +1SD, +2SD]`), nội suy tuyến tính qua `interpolateWho(ageMonths)`.
-- `TAB_CONFIG`: Cấu hình màu sắc, icon, theme theo từng tab (`milk`, `solids`, `weight`, `poop`, `dashboard`).
+- `TAB_CONFIG`: Cấu hình màu sắc, icon, theme theo từng tab (`milk`, `solids`, `weight`, `poop`, `meds`, `dashboard`).
 - Các key `localStorage`:
   - `alice_sheet_entries_cache_v1` (`STORAGE_ENTRIES_KEY`): Cache mảng bản ghi.
   - `alice_gas_url_v1` (`GAS_URL_KEY`): URL Web App Apps Script.
   - `alice_family_pin_v1` (`GAS_PIN_KEY`): Mã PIN gia đình.
   - `alice_sheet_url_v1` (`SHEET_URL_KEY`): Link Google Sheet trả về từ backend.
   - `alice_enable_solids_v1` (`SOLIDS_ENABLED_KEY`): `'true'` / `'false'`.
+  - `alice_enable_meds_v1` (`MEDS_ENABLED_KEY`): `'true'` / `'false'`.
   - `alice_latest_weight_kg_v1` (`LATEST_WEIGHT_KEY`): Cân nặng mới nhất (kg).
   - `alice_history_days_v1` (`HISTORY_DAYS_KEY`): Số ngày hiển thị lịch sử.
   - `alice_lang_v1` (`LANG_KEY`): `'vi' | 'en' | 'fr'`.

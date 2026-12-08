@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống — Sổ Chăm Sóc Alice
 
-Ứng dụng web theo dõi chăm sóc bé Alice (uống sữa, ăn dặm, cân nặng, đi ngoài) với dashboard phân tích tăng trưởng và đồng bộ 2 chiều qua Google Sheets.
+Ứng dụng web theo dõi chăm sóc bé Alice (uống sữa, ăn dặm, cân nặng, đi ngoài, uống thuốc) với dashboard phân tích tăng trưởng và đồng bộ 2 chiều qua Google Sheets.
 
 ## 1. Cấu trúc thư mục & tệp
 

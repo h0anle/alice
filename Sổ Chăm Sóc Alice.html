@@ -138,6 +138,11 @@
                 <span class="text-base leading-none">💩</span>
                 <span data-i18n="tabPoop">Đi ngoài</span>
             </button>
+            <button type="button" data-tab="meds" id="tabMeds"
+                class="tab-btn hidden py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-sky-50 transition active:scale-95">
+                <span class="text-base leading-none">💊</span>
+                <span data-i18n="tabMeds">Uống thuốc</span>
+            </button>
             <button type="button" data-tab="dashboard" id="tabDashboard"
                 class="tab-btn py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-indigo-50 transition active:scale-95">
                 <span class="text-base leading-none">📊</span>
@@ -301,6 +306,71 @@
                         <button type="button" data-poop="Nhiều" data-i18n="poopHeavy" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
                             💥 Rất nhiều
                         </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PANEL 5: UỐNG THUỐC (BẬT TRONG CÀI ĐẶT) ================= -->
+            <div id="panelMeds" class="hidden space-y-2.5">
+                <div>
+                    <span data-i18n="medsTypeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                        Loại thuốc phổ biến
+                    </span>
+                    <div class="grid grid-cols-2 gap-1.5" id="medsTypeGroup">
+                        <button type="button" data-med-type="Doliprane" data-med-unit="ml" data-i18n="medTypeDoliprane" class="med-type-btn py-2 px-2.5 rounded-xl bg-sky-500/15 border-2 border-sky-600 text-sky-950 font-bold text-xs sm:text-sm active:scale-95 transition">
+                            🌡️ Doliprane
+                        </button>
+                        <button type="button" data-med-type="Ibuprofen / Advil" data-med-unit="ml" data-i18n="medTypeIbuprofen" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🟠 Advil / Ibuprofen
+                        </button>
+                        <button type="button" data-med-type="Vitamin D" data-med-unit="giọt" data-i18n="medTypeVitD" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            ☀️ Vitamin D
+                        </button>
+                        <button type="button" data-med-type="Men tiêu hóa" data-med-unit="giọt" data-i18n="medTypeProbiotic" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🦠 Men tiêu hóa
+                        </button>
+                        <button type="button" data-med-type="Siro ho" data-med-unit="ml" data-i18n="medTypeCough" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🍯 Siro ho
+                        </button>
+                        <button type="button" data-med-type="Kháng sinh" data-med-unit="ml" data-i18n="medTypeAntibiotic" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            🧪 Kháng sinh
+                        </button>
+                        <button type="button" data-med-type="Oresol / SRO" data-med-unit="ml" data-i18n="medTypeOrs" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            💧 Oresol / SRO
+                        </button>
+                        <button type="button" data-med-type="Thuốc khác" data-med-unit="ml" data-i18n="medTypeOther" class="med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                            💊 Thuốc khác
+                        </button>
+                    </div>
+                    <div id="medCustomNameWrap" class="hidden mt-2">
+                        <input type="text" id="medCustomName" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-i18n-placeholder="medCustomPlaceholder" placeholder="Nhập tên thuốc (VD: Gaviscon, Smecta...)"
+                            class="w-full bg-sky-50/70 border-2 border-sky-300 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                        <label for="medAmount" data-i18n="medDoseLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Liều lượng
+                        </label>
+                        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold" id="medUnitGroup">
+                            <button type="button" data-unit="ml" class="med-unit-btn px-2 py-0.5 rounded-md bg-sky-600 text-white">ml</button>
+                            <button type="button" data-unit="giọt" data-i18n="unitDrop" class="med-unit-btn px-2 py-0.5 rounded-md text-slate-600">giọt</button>
+                            <button type="button" data-unit="gói" data-i18n="unitSachet" class="med-unit-btn px-2 py-0.5 rounded-md text-slate-600">gói</button>
+                            <button type="button" data-unit="liều" data-i18n="unitDose" class="med-unit-btn px-2 py-0.5 rounded-md text-slate-600">liều</button>
+                        </div>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input type="number" id="medAmount" inputmode="decimal" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="2.5" min="0.1" max="500" step="0.5"
+                            class="w-full bg-sky-50/70 border-2 border-sky-300 rounded-xl pl-3.5 pr-16 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400 transition">
+                        <span id="medUnitLabel" class="absolute right-3.5 text-base font-extrabold text-sky-700 select-none">ml</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 mt-2.5" id="quickMedGroup">
+                        <button type="button" data-med-amt="1" class="med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">1</button>
+                        <button type="button" data-med-amt="2" class="med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">2</button>
+                        <button type="button" data-med-amt="2.5" class="med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">2.5</button>
+                        <button type="button" data-med-amt="4" class="med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">4</button>
+                        <button type="button" data-med-amt="5" class="med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition">5</button>
                     </div>
                 </div>
             </div>
@@ -575,6 +645,46 @@
                 </select>
             </div>
 
+            <!-- Uống thuốc -->
+            <div id="editMedsField" class="hidden space-y-2.5">
+                <div>
+                    <label for="editMedType" data-i18n="medsEditTypeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Loại thuốc</label>
+                    <select id="editMedType"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        <option value="Doliprane" data-i18n="medTypeDoliprane">🌡️ Doliprane</option>
+                        <option value="Ibuprofen / Advil" data-i18n="medTypeIbuprofen">🟠 Advil / Ibuprofen</option>
+                        <option value="Vitamin D" data-i18n="medTypeVitD">☀️ Vitamin D</option>
+                        <option value="Men tiêu hóa" data-i18n="medTypeProbiotic">🦠 Men tiêu hóa</option>
+                        <option value="Siro ho" data-i18n="medTypeCough">🍯 Siro ho</option>
+                        <option value="Kháng sinh" data-i18n="medTypeAntibiotic">🧪 Kháng sinh</option>
+                        <option value="Oresol / SRO" data-i18n="medTypeOrs">💧 Oresol / SRO</option>
+                        <option value="Thuốc khác" data-i18n="medTypeOther">💊 Thuốc khác</option>
+                    </select>
+                </div>
+                <div id="editMedCustomNameWrap" class="hidden">
+                    <label for="editMedCustomName" data-i18n="medCustomNameLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tên thuốc</label>
+                    <input type="text" id="editMedCustomName" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-i18n-placeholder="medCustomPlaceholder" placeholder="Nhập tên thuốc (VD: Gaviscon, Smecta...)"
+                        class="w-full bg-sky-50/70 border-2 border-sky-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label for="editMedAmount" data-i18n="medDoseLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Liều lượng</label>
+                        <input type="number" id="editMedAmount" inputmode="decimal" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="2.5" min="0.1" max="500" step="0.5"
+                            class="w-full bg-sky-50/70 border-2 border-sky-300 rounded-xl px-3 py-2 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    </div>
+                    <div>
+                        <label for="editMedUnit" data-i18n="editSolidsUnitLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Đơn vị</label>
+                        <select id="editMedUnit"
+                            class="w-full h-[46px] bg-slate-50 border border-slate-200 rounded-xl px-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                            <option value="ml">ml</option>
+                            <option value="giọt" data-i18n="unitDrop">giọt</option>
+                            <option value="gói" data-i18n="unitSachet">gói</option>
+                            <option value="liều" data-i18n="unitDose">liều</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
             <!-- Ghi chú -->
             <div>
                 <label for="editNotes" data-i18n="notesExtraLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ghi chú thêm</label>
@@ -601,16 +711,28 @@
                 <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
 
-            <!-- Section 1: Chế độ ăn mở rộng -->
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
-                <div>
-                    <div data-i18n="solidsToggleTitle" class="text-xs font-extrabold text-slate-800">🥣 Bật chế độ Ăn dặm</div>
-                    <div data-i18n="solidsToggleDesc" class="text-[11px] text-slate-500">Hiện thêm tab Ăn dặm khi bé lớn hơn</div>
+            <!-- Section 1: Chế độ ăn & chăm sóc mở rộng -->
+            <div class="space-y-2">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                    <div>
+                        <div data-i18n="solidsToggleTitle" class="text-xs font-extrabold text-slate-800">🥣 Bật chế độ Ăn dặm</div>
+                        <div data-i18n="solidsToggleDesc" class="text-[11px] text-slate-500">Hiện thêm tab Ăn dặm khi bé lớn hơn</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="solidsToggle" class="sr-only peer">
+                        <div class="w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+                    </label>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input type="checkbox" id="solidsToggle" class="sr-only peer">
-                    <div class="w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
-                </label>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                    <div>
+                        <div data-i18n="medsToggleTitle" class="text-xs font-extrabold text-slate-800">💊 Bật chế độ Uống thuốc</div>
+                        <div data-i18n="medsToggleDesc" class="text-[11px] text-slate-500">Hiện thêm tab Uống thuốc (Doliprane, Vitamin D...)</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="medsToggle" class="sr-only peer">
+                        <div class="w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-sky-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+                    </label>
+                </div>
             </div>
 
             <!-- Section 2: Google Drive / Google Sheets -->
@@ -661,6 +783,8 @@
         const GAS_PIN_KEY = 'alice_family_pin_v1';
         const SHEET_URL_KEY = 'alice_sheet_url_v1';
         const SOLIDS_ENABLED_KEY = 'alice_enable_solids_v1';
+        const MEDS_ENABLED_KEY = 'alice_enable_meds_v1';
+        const PRESET_MED_TYPES = ['Doliprane', 'Ibuprofen / Advil', 'Vitamin D', 'Men tiêu hóa', 'Siro ho', 'Kháng sinh', 'Oresol / SRO'];
         const LATEST_WEIGHT_KEY = 'alice_latest_weight_kg_v1';
         const HISTORY_DAYS_KEY = 'alice_history_days_v1';
         const LANG_KEY = 'alice_lang_v1';
@@ -674,6 +798,7 @@
                 tabSolids: 'Ăn dặm',
                 tabWeight: 'Cân nặng',
                 tabPoop: 'Đi ngoài',
+                tabMeds: 'Uống thuốc',
                 tabDashboard: 'Tổng quan',
                 toastFillRequired: 'Vui lòng nhập đầy đủ thông tin!',
                 localBannerText: 'Đang lưu cục bộ trên máy này. Kết nối Google Sheet để đồng bộ 2 vợ chồng.',
@@ -691,6 +816,22 @@
                 solidTypeSnack: '🍪 Bánh / Phụ',
                 solidsPortionLabel: 'Khẩu phần ăn',
                 unitSpoon: 'muỗng',
+                medsTypeLabel: 'Loại thuốc phổ biến',
+                medsEditTypeLabel: 'Loại thuốc',
+                medTypeDoliprane: '🌡️ Doliprane',
+                medTypeIbuprofen: '🟠 Advil / Ibuprofen',
+                medTypeVitD: '☀️ Vitamin D',
+                medTypeProbiotic: '🦠 Men tiêu hóa',
+                medTypeCough: '🍯 Siro ho',
+                medTypeAntibiotic: '🧪 Kháng sinh',
+                medTypeOrs: '💧 Oresol / SRO',
+                medTypeOther: '💊 Thuốc khác',
+                medCustomNameLabel: 'Tên thuốc',
+                medCustomPlaceholder: 'Nhập tên thuốc (VD: Gaviscon, Smecta...)',
+                medDoseLabel: 'Liều lượng (tùy chọn)',
+                unitDrop: 'giọt',
+                unitSachet: 'gói',
+                unitDose: 'liều',
                 weightCurrentLabel: 'Cân nặng hiện tại (kg)',
                 weightHintHtml: 'Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.',
                 poopQuickLabel: 'Tình trạng nhanh',
@@ -703,6 +844,7 @@
                 solidsNotePlaceholder: 'VD: Bí đỏ nghiền, ăn hết, thích thú...',
                 weightNotePlaceholder: 'VD: Cân buổi sáng trước khi ăn...',
                 poopNotePlaceholder: 'VD: Có hạt trắng, rặn nhẹ...',
+                medsNotePlaceholder: 'VD: Sốt 38.5°C, vạch 6kg, uống sau ăn...',
                 saveNow: 'OK - Lưu ngay',
                 saveLocal: 'OK - Lưu tạm trên máy',
                 savingSync: '⏳ Đang đồng bộ...',
@@ -753,6 +895,8 @@
                 settingsTitle: 'Cài đặt ứng dụng ⚙️',
                 solidsToggleTitle: '🥣 Bật chế độ Ăn dặm',
                 solidsToggleDesc: 'Hiện thêm tab Ăn dặm khi bé lớn hơn',
+                medsToggleTitle: '💊 Bật chế độ Uống thuốc',
+                medsToggleDesc: 'Hiện thêm tab Uống thuốc (Doliprane, Vitamin D...)',
                 sheetSyncTitle: '📊 Đồng bộ Google Sheet (Google Drive)',
                 gasUrlLabel: 'Link Web App (Apps Script)',
                 familyPinLabel: 'Mã PIN gia đình',
@@ -779,6 +923,7 @@
                 sinceMilk: 'lần ăn trước',
                 sinceSolids: 'lần ăn dặm trước',
                 sincePoop: 'lần đi ngoài trước',
+                sinceMeds: 'lần uống thuốc trước',
                 sinceDefault: 'lần trước',
                 todayHeading: 'Hôm nay ({date})',
                 yesterdayHeading: 'Hôm qua ({date})',
@@ -787,6 +932,7 @@
                 otherGroup: 'Khác',
                 allDay: 'Cả ngày',
                 feedsUnit: 'cữ',
+                medsUnit: 'lần thuốc',
                 feedAxisShort: 'c',
                 weekPrefix: 'T',
                 titleMilk: '🍼 Sữa: {amount} ml',
@@ -813,6 +959,8 @@
                 editErrMilk: 'Vui lòng nhập lượng sữa (ml) lớn hơn 0.',
                 editErrSolids: 'Vui lòng nhập khẩu phần ăn hợp lệ.',
                 editErrWeight: 'Vui lòng nhập cân nặng (kg) hợp lệ.',
+                editErrMedName: 'Vui lòng nhập tên thuốc.',
+                editErrMedDose: 'Liều lượng phải lớn hơn 0 (hoặc để trống).',
                 updatedLocalToast: 'Đã cập nhật ghi chép.',
                 updatedSyncToast: 'Đã cập nhật và đồng bộ với Google Sheet!',
                 editErrTimeout: 'Lưu thay đổi quá lâu (quá 20s), vui lòng thử lại.',
@@ -836,6 +984,8 @@
                 submitErrMilk: 'Vui lòng nhập lượng sữa (ml) lớn hơn 0.',
                 submitErrSolids: 'Vui lòng nhập khẩu phần ăn hợp lệ.',
                 submitErrWeight: 'Vui lòng nhập cân nặng (kg) hợp lệ.',
+                submitErrMedName: 'Vui lòng nhập tên thuốc.',
+                submitErrMedDose: 'Liều lượng phải lớn hơn 0 (hoặc để trống).',
                 submitSavedLocal: 'Đã lưu tạm "{title}" trên máy này.',
                 submitSavedSync: 'Đã lưu "{title}" lên Google Sheet!',
                 submitErrTimeout: 'Lưu quá lâu (quá 20s), vui lòng bấm Lưu lại.',
@@ -859,6 +1009,7 @@
                 tabSolids: 'Solids',
                 tabWeight: 'Weight',
                 tabPoop: 'Diaper',
+                tabMeds: 'Medicine',
                 tabDashboard: 'Overview',
                 toastFillRequired: 'Please fill in all required fields!',
                 localBannerText: 'Saving locally on this device. Connect Google Sheet to sync between both parents.',
@@ -876,6 +1027,22 @@
                 solidTypeSnack: '🍪 Snack / Other',
                 solidsPortionLabel: 'Portion',
                 unitSpoon: 'spoons',
+                medsTypeLabel: 'Common medicines',
+                medsEditTypeLabel: 'Medicine',
+                medTypeDoliprane: '🌡️ Doliprane',
+                medTypeIbuprofen: '🟠 Advil / Ibuprofen',
+                medTypeVitD: '☀️ Vitamin D',
+                medTypeProbiotic: '🦠 Probiotics',
+                medTypeCough: '🍯 Cough syrup',
+                medTypeAntibiotic: '🧪 Antibiotic',
+                medTypeOrs: '💧 ORS / Rehydration',
+                medTypeOther: '💊 Other medicine',
+                medCustomNameLabel: 'Medicine name',
+                medCustomPlaceholder: 'Enter medicine name (e.g. Gaviscon...)',
+                medDoseLabel: 'Dose (optional)',
+                unitDrop: 'drops',
+                unitSachet: 'sachet',
+                unitDose: 'dose',
                 weightCurrentLabel: 'Current weight (kg)',
                 weightHintHtml: 'Example: Enter <strong class="text-slate-600">5.65</strong> for 5 kg 650 g.',
                 poopQuickLabel: 'Condition',
@@ -888,6 +1055,7 @@
                 solidsNotePlaceholder: 'e.g. Mashed pumpkin, finished all, loved it...',
                 weightNotePlaceholder: 'e.g. Morning weigh-in before feeding...',
                 poopNotePlaceholder: 'e.g. Seediness, slight straining...',
+                medsNotePlaceholder: 'e.g. Fever 38.5°C, 6kg pipette, after feed...',
                 saveNow: 'OK - Save now',
                 saveLocal: 'OK - Save on device',
                 savingSync: '⏳ Syncing...',
@@ -938,6 +1106,8 @@
                 settingsTitle: 'App Settings ⚙️',
                 solidsToggleTitle: '🥣 Enable Solid Foods tab',
                 solidsToggleDesc: 'Show Solids tab as baby grows older',
+                medsToggleTitle: '💊 Enable Medicine tab',
+                medsToggleDesc: 'Show Medicine tab (Doliprane, Vitamin D...)',
                 sheetSyncTitle: '📊 Google Sheet Sync (Google Drive)',
                 gasUrlLabel: 'Apps Script Web App URL',
                 familyPinLabel: 'Family PIN',
@@ -964,6 +1134,7 @@
                 sinceMilk: 'last feed',
                 sinceSolids: 'last solids',
                 sincePoop: 'last diaper',
+                sinceMeds: 'last medicine',
                 sinceDefault: 'last entry',
                 todayHeading: 'Today ({date})',
                 yesterdayHeading: 'Yesterday ({date})',
@@ -972,6 +1143,7 @@
                 otherGroup: 'Other',
                 allDay: 'All day',
                 feedsUnit: 'feeds',
+                medsUnit: 'meds',
                 feedAxisShort: 'f',
                 weekPrefix: 'W',
                 titleMilk: '🍼 Milk: {amount} ml',
@@ -998,6 +1170,8 @@
                 editErrMilk: 'Please enter milk volume (ml) greater than 0.',
                 editErrSolids: 'Please enter a valid food portion.',
                 editErrWeight: 'Please enter a valid weight (kg).',
+                editErrMedName: 'Please enter the medicine name.',
+                editErrMedDose: 'Dose must be greater than 0 (or leave blank).',
                 updatedLocalToast: 'Entry updated.',
                 updatedSyncToast: 'Updated and synced with Google Sheet!',
                 editErrTimeout: 'Update timed out (20s), please try again.',
@@ -1021,6 +1195,8 @@
                 submitErrMilk: 'Please enter milk volume (ml) greater than 0.',
                 submitErrSolids: 'Please enter a valid food portion.',
                 submitErrWeight: 'Please enter a valid weight (kg).',
+                submitErrMedName: 'Please enter the medicine name.',
+                submitErrMedDose: 'Dose must be greater than 0 (or leave blank).',
                 submitSavedLocal: 'Saved "{title}" locally on this device.',
                 submitSavedSync: 'Saved "{title}" to Google Sheet!',
                 submitErrTimeout: 'Save timed out (20s), please tap Save again.',
@@ -1044,6 +1220,7 @@
                 tabSolids: 'Purée / Repas',
                 tabWeight: 'Poids',
                 tabPoop: 'Selles',
+                tabMeds: 'Médicament',
                 tabDashboard: 'Aperçu',
                 toastFillRequired: 'Veuillez remplir tous les champs requis !',
                 localBannerText: 'Sauvegarde locale sur cet appareil. Connectez Google Sheet pour synchroniser à deux.',
@@ -1061,6 +1238,22 @@
                 solidTypeSnack: '🍪 Goûter / Biscuit',
                 solidsPortionLabel: 'Portion',
                 unitSpoon: 'cuillères',
+                medsTypeLabel: 'Médicaments courants',
+                medsEditTypeLabel: 'Médicament',
+                medTypeDoliprane: '🌡️ Doliprane',
+                medTypeIbuprofen: '🟠 Advil / Nurofen',
+                medTypeVitD: '☀️ Vitamine D',
+                medTypeProbiotic: '🦠 Probiotiques',
+                medTypeCough: '🍯 Sirop toux',
+                medTypeAntibiotic: '🧪 Antibiotique',
+                medTypeOrs: '💧 Soluté (SRO)',
+                medTypeOther: '💊 Autre médicament',
+                medCustomNameLabel: 'Nom du médicament',
+                medCustomPlaceholder: 'Nom du médicament (ex. Gaviscon...)',
+                medDoseLabel: 'Dose (optionnel)',
+                unitDrop: 'gouttes',
+                unitSachet: 'sachet',
+                unitDose: 'dose',
                 weightCurrentLabel: 'Poids actuel (kg)',
                 weightHintHtml: 'Exemple : Saisissez <strong class="text-slate-600">5.65</strong> pour 5 kg 650 g.',
                 poopQuickLabel: 'Aspect',
@@ -1073,6 +1266,7 @@
                 solidsNotePlaceholder: 'ex. Purée potiron, tout fini, a adoré...',
                 weightNotePlaceholder: 'ex. Pesée du matin avant le repas...',
                 poopNotePlaceholder: 'ex. Petits grains, léger effort...',
+                medsNotePlaceholder: 'ex. Fièvre 38.5°C, pipette 6 kg, après repas...',
                 saveNow: 'OK - Enregistrer',
                 saveLocal: 'OK - Sauver localement',
                 savingSync: '⏳ Synchronisation...',
@@ -1123,6 +1317,8 @@
                 settingsTitle: "Réglages de l'app ⚙️",
                 solidsToggleTitle: '🥣 Activer la diversification',
                 solidsToggleDesc: 'Afficher l’onglet Purée / Repas en grandissant',
+                medsToggleTitle: '💊 Activer l’onglet Médicament',
+                medsToggleDesc: 'Afficher l’onglet Médicament (Doliprane, Vitamine D...)',
                 sheetSyncTitle: '📊 Synchro Google Sheet (Google Drive)',
                 gasUrlLabel: 'URL Web App (Apps Script)',
                 familyPinLabel: 'Code PIN famille',
@@ -1149,6 +1345,7 @@
                 sinceMilk: 'le dernier biberon',
                 sinceSolids: 'le dernier repas',
                 sincePoop: 'les dernières selles',
+                sinceMeds: 'la dernière prise',
                 sinceDefault: 'le dernier ajout',
                 todayHeading: "Aujourd'hui ({date})",
                 yesterdayHeading: 'Hier ({date})',
@@ -1157,6 +1354,7 @@
                 otherGroup: 'Autre',
                 allDay: 'Toute la journée',
                 feedsUnit: 'bib.',
+                medsUnit: 'prises',
                 feedAxisShort: 'b',
                 weekPrefix: 'S',
                 titleMilk: '🍼 Lait : {amount} ml',
@@ -1183,6 +1381,8 @@
                 editErrMilk: 'Veuillez saisir une quantité de lait (> 0 ml).',
                 editErrSolids: 'Veuillez saisir une portion valide.',
                 editErrWeight: 'Veuillez saisir un poids (kg) valide.',
+                editErrMedName: 'Veuillez saisir le nom du médicament.',
+                editErrMedDose: 'La dose doit être > 0 (ou laissez vide).',
                 updatedLocalToast: 'Entrée mise à jour.',
                 updatedSyncToast: 'Modifié et synchronisé avec Google Sheet !',
                 editErrTimeout: 'Délai dépassé (20 s), veuillez réessayer.',
@@ -1206,6 +1406,8 @@
                 submitErrMilk: 'Veuillez saisir une quantité de lait (> 0 ml).',
                 submitErrSolids: 'Veuillez saisir une portion valide.',
                 submitErrWeight: 'Veuillez saisir un poids (kg) valide.',
+                submitErrMedName: 'Veuillez saisir le nom du médicament.',
+                submitErrMedDose: 'La dose doit être > 0 (ou laissez vide).',
                 submitSavedLocal: '« {title} » sauvegardé localement.',
                 submitSavedSync: '« {title} » enregistré sur Google Sheet !',
                 submitErrTimeout: 'Délai dépassé (20 s), veuillez réessayer.',
@@ -1313,6 +1515,21 @@
                 badgeBg: 'bg-amber-900/15 text-amber-950',
                 rowBg: 'bg-amber-900/[0.11] border-amber-900/25'
             },
+            meds: {
+                icon: '💊',
+                metaColor: '#0EA5E9',
+                bodyBg: 'bg-sky-50/80',
+                headerBg: 'bg-sky-500 border-sky-400',
+                cardBorder: 'border-sky-200',
+                bannerClass: 'bg-sky-50 border-sky-200/80 text-sky-900',
+                nowBtnColor: 'text-sky-600',
+                btnClass: 'bg-sky-500 hover:bg-sky-600 text-white shadow-sky-200/80',
+                activeTabClass: 'font-extrabold bg-sky-500 text-white shadow-sm',
+                notePlaceholderKey: 'medsNotePlaceholder',
+                badgeKey: 'tabMeds',
+                badgeBg: 'bg-sky-100 text-sky-900',
+                rowBg: 'bg-sky-100/75 border-sky-300/80'
+            },
             dashboard: {
                 icon: '📊',
                 metaColor: '#4F46E5',
@@ -1345,6 +1562,7 @@
         const lastEntryBanner = document.getElementById('lastEntryBanner');
         const tabButtons = document.querySelectorAll('.tab-btn');
         const tabSolids = document.getElementById('tabSolids');
+        const tabMeds = document.getElementById('tabMeds');
         const localModeBanner = document.getElementById('localModeBanner');
         const bannerOpenSettingsBtn = document.getElementById('bannerOpenSettingsBtn');
 
@@ -1359,6 +1577,7 @@
         const panelSolids = document.getElementById('panelSolids');
         const panelWeight = document.getElementById('panelWeight');
         const panelPoop = document.getElementById('panelPoop');
+        const panelMeds = document.getElementById('panelMeds');
         const panelDashboard = document.getElementById('panelDashboard');
 
         const milkVolumeInput = document.getElementById('milkVolume');
@@ -1370,6 +1589,13 @@
         const solidsUnitLabel = document.getElementById('solidsUnitLabel');
         const babyWeightInput = document.getElementById('babyWeight');
         const poopButtons = document.querySelectorAll('.poop-btn');
+        const medTypeButtons = document.querySelectorAll('.med-type-btn');
+        const medCustomNameWrap = document.getElementById('medCustomNameWrap');
+        const medCustomNameInput = document.getElementById('medCustomName');
+        const medUnitButtons = document.querySelectorAll('.med-unit-btn');
+        const medAmtButtons = document.querySelectorAll('.med-amt-btn');
+        const medAmountInput = document.getElementById('medAmount');
+        const medUnitLabel = document.getElementById('medUnitLabel');
         const entryNotesInput = document.getElementById('entryNotes');
 
         const submitBtn = document.getElementById('submitBtn');
@@ -1421,6 +1647,12 @@
         const editBabyWeight = document.getElementById('editBabyWeight');
         const editPoopField = document.getElementById('editPoopField');
         const editPoopStatus = document.getElementById('editPoopStatus');
+        const editMedsField = document.getElementById('editMedsField');
+        const editMedType = document.getElementById('editMedType');
+        const editMedCustomNameWrap = document.getElementById('editMedCustomNameWrap');
+        const editMedCustomName = document.getElementById('editMedCustomName');
+        const editMedAmount = document.getElementById('editMedAmount');
+        const editMedUnit = document.getElementById('editMedUnit');
         const editNotes = document.getElementById('editNotes');
         const cancelEditBtn = document.getElementById('cancelEditBtn');
         const confirmEditBtn = document.getElementById('confirmEditBtn');
@@ -1430,6 +1662,7 @@
         const autoSyncDot = document.getElementById('autoSyncDot');
         const closeSettingsBtn = document.getElementById('closeSettingsBtn');
         const solidsToggle = document.getElementById('solidsToggle');
+        const medsToggle = document.getElementById('medsToggle');
         const gasUrlInput = document.getElementById('gasUrlInput');
         const familyPinInput = document.getElementById('familyPinInput');
         const settingsStatus = document.getElementById('settingsStatus');
@@ -1444,6 +1677,8 @@
         let selectedPoopStatus = 'Bình thường';
         let selectedSolidType = 'Bột / Cháo';
         let selectedSolidUnit = 'g';
+        let selectedMedType = 'Doliprane';
+        let selectedMedUnit = 'ml';
         let hasManuallyEditedDateTime = false;
         let lastSubmitAt = 0;
         let isSubmitting = false;
@@ -1488,8 +1723,30 @@
             return k ? t(k) : String(raw || '');
         }
 
+        function localizeMedName(raw) {
+            const map = {
+                'Doliprane': 'medTypeDoliprane',
+                'Ibuprofen / Advil': 'medTypeIbuprofen',
+                'Vitamin D': 'medTypeVitD',
+                'Men tiêu hóa': 'medTypeProbiotic',
+                'Siro ho': 'medTypeCough',
+                'Kháng sinh': 'medTypeAntibiotic',
+                'Oresol / SRO': 'medTypeOrs',
+                'Thuốc khác': 'medTypeOther'
+            };
+            const k = map[raw];
+            return k ? t(k) : String(raw || '');
+        }
+
         function localizeUnit(raw) {
-            return raw === 'muỗng' ? t('unitSpoon') : String(raw || '');
+            const map = {
+                'muỗng': 'unitSpoon',
+                'giọt': 'unitDrop',
+                'gói': 'unitSachet',
+                'liều': 'unitDose'
+            };
+            const k = map[raw];
+            return k ? t(k) : String(raw || '');
         }
 
         function localizePoopStatus(raw) {
@@ -1536,6 +1793,14 @@
                 const localizedSt = stripLeadingEmoji(localizePoopStatus(st));
                 return t('titlePoopWithStatus', { status: localizedSt });
             }
+            if (mode === 'meds') {
+                const medLabel = stripLeadingEmoji(localizeMedName(item.category || 'Doliprane'));
+                const unitLabel = localizeUnit(item.unit || '');
+                const amt = item.amount !== '' && item.amount !== undefined ? item.amount : '';
+                if (amt !== '' && unitLabel) return `💊 ${medLabel}: ${amt} ${unitLabel}`;
+                if (amt !== '') return `💊 ${medLabel}: ${amt}`;
+                return `💊 ${medLabel}`;
+            }
             return String(item.title || '');
         }
 
@@ -1573,6 +1838,7 @@
             });
 
             solidsUnitLabel.textContent = localizeUnit(selectedSolidUnit);
+            medUnitLabel.textContent = localizeUnit(selectedMedUnit);
             const activeCfg = TAB_CONFIG[currentTab] || TAB_CONFIG.milk;
             if (activeCfg.notePlaceholderKey) {
                 entryNotesInput.placeholder = t(activeCfg.notePlaceholderKey);
@@ -1606,6 +1872,9 @@
         }
         function isSolidsEnabled() {
             return localStorage.getItem(SOLIDS_ENABLED_KEY) === 'true';
+        }
+        function isMedsEnabled() {
+            return localStorage.getItem(MEDS_ENABLED_KEY) === 'true';
         }
         function getSheetUrl() {
             return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
@@ -1837,9 +2106,13 @@
             const labelKeys = {
                 milk: 'sinceMilk',
                 solids: 'sinceSolids',
-                poop: 'sincePoop'
+                poop: 'sincePoop',
+                meds: 'sinceMeds'
             };
-            const label = t(labelKeys[currentTab] || 'sinceDefault');
+            const baseLabel = t(labelKeys[currentTab] || 'sinceDefault');
+            const label = (currentTab === 'meds' && latest.category)
+                ? `${baseLabel} (${stripLeadingEmoji(localizeMedName(latest.category))})`
+                : baseLabel;
 
             let lastDate = null;
             if (latest.date && latest.time) {
@@ -1896,6 +2169,7 @@
         function syncModeUI() {
             const connected = isSheetConnected();
             const solidsOn = isSolidsEnabled();
+            const medsOn = isMedsEnabled();
 
             autoSyncDot.classList.toggle('hidden', !connected);
             localModeBanner.classList.toggle('hidden', connected || currentTab === 'dashboard');
@@ -1911,9 +2185,14 @@
             }
 
             tabSolids.classList.toggle('hidden', !solidsOn);
-            mainNav.classList.toggle('grid-cols-5', solidsOn);
-            mainNav.classList.toggle('grid-cols-4', !solidsOn);
+            tabMeds.classList.toggle('hidden', !medsOn);
+            const visibleTabsCount = 4 + (solidsOn ? 1 : 0) + (medsOn ? 1 : 0);
+            mainNav.classList.toggle('grid-cols-4', visibleTabsCount === 4);
+            mainNav.classList.toggle('grid-cols-5', visibleTabsCount === 5);
+            mainNav.classList.toggle('grid-cols-6', visibleTabsCount === 6);
             if (!solidsOn && currentTab === 'solids') {
+                switchTab('milk');
+            } else if (!medsOn && currentTab === 'meds') {
                 switchTab('milk');
             }
 
@@ -1953,6 +2232,15 @@
                 title = selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
                     ? `💩 Đi ngoài (${selectedPoopStatus})`
                     : `💩 Đi ngoài`;
+            } else if (currentTab === 'meds') {
+                const rawAmt = medAmountInput.value.trim();
+                amount = rawAmt !== '' ? parseFloat(rawAmt) : '';
+                const medName = selectedMedType === 'Thuốc khác'
+                    ? medCustomNameInput.value.trim()
+                    : selectedMedType;
+                category = medName;
+                unit = (amount !== '' && Number.isFinite(amount) && amount > 0) ? selectedMedUnit : '';
+                title = unit ? `💊 ${medName}: ${amount} ${unit}` : `💊 ${medName}`;
             }
 
             return {
@@ -1984,8 +2272,9 @@
 
             tabButtons.forEach(btn => {
                 const isTarget = btn.dataset.tab === tabKey;
-                const hiddenCls = (btn.id === 'tabSolids' && !isSolidsEnabled()) ? 'hidden ' : '';
-                btn.className = `tab-btn ${hiddenCls}py-2 sm:py-2.5 px-1 rounded-xl text-[11px] sm:text-xs flex flex-col items-center justify-center gap-0.5 transition active:scale-95 `;
+                const isHiddenTab = (btn.id === 'tabSolids' && !isSolidsEnabled()) || (btn.id === 'tabMeds' && !isMedsEnabled());
+                const hiddenCls = isHiddenTab ? 'hidden ' : '';
+                btn.className = `tab-btn ${hiddenCls}min-w-0 py-2 sm:py-2.5 px-0.5 sm:px-1 rounded-xl text-[10.5px] sm:text-xs leading-tight flex flex-col items-center justify-center gap-0.5 transition active:scale-95 `;
                 btn.className += isTarget ? cfg.activeTabClass : 'font-bold text-slate-600 hover:bg-slate-100';
             });
 
@@ -1998,6 +2287,7 @@
                 panelSolids.classList.toggle('hidden', tabKey !== 'solids');
                 panelWeight.classList.toggle('hidden', tabKey !== 'weight');
                 panelPoop.classList.toggle('hidden', tabKey !== 'poop');
+                panelMeds.classList.toggle('hidden', tabKey !== 'meds');
 
                 timeFieldWrapper.classList.remove('hidden');
                 dateTimeGrid.classList.remove('grid-cols-1');
@@ -2037,6 +2327,24 @@
             });
         }
 
+        function setMedUnit(unit) {
+            selectedMedUnit = unit;
+            medUnitLabel.textContent = localizeUnit(selectedMedUnit);
+            medUnitButtons.forEach(b => {
+                b.className = b.dataset.unit === selectedMedUnit
+                    ? 'med-unit-btn px-2 py-0.5 rounded-md bg-sky-600 text-white'
+                    : 'med-unit-btn px-2 py-0.5 rounded-md text-slate-600';
+            });
+        }
+
+        function highlightMedAmtButton(val) {
+            medAmtButtons.forEach(btn => {
+                btn.className = btn.dataset.medAmt === String(val)
+                    ? 'med-amt-btn py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs sm:text-sm border border-sky-600 active:scale-95 transition'
+                    : 'med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
+            });
+        }
+
         // --- Recent History Rendering (Grouped by Day + Edit/Delete Buttons) ---
         function formatDayHeading(dateStr) {
             const today = todayStr();
@@ -2072,18 +2380,22 @@
                 let dayMilkMl = 0;
                 let dayMilkCount = 0;
                 let daySolidsG = 0;
+                let dayMedsCount = 0;
                 items.forEach(it => {
                     if (it.mode === 'milk') {
                         dayMilkCount += 1;
                         dayMilkMl += parseMilkMl(it);
                     } else if (it.mode === 'solids' && it.unit === 'g' && Number(it.amount)) {
                         daySolidsG += Number(it.amount);
+                    } else if (it.mode === 'meds') {
+                        dayMedsCount += 1;
                     }
                 });
 
                 const summaryParts = [];
                 if (dayMilkCount > 0) summaryParts.push(`🍼 ${dayMilkMl} ml • ${dayMilkCount} ${t('feedsUnit')}`);
                 if (daySolidsG > 0) summaryParts.push(`🥣 ${daySolidsG} g`);
+                if (dayMedsCount > 0) summaryParts.push(`💊 ${dayMedsCount} ${t('medsUnit')}`);
 
                 const cardsHtml = items.map(item => {
                     const cfg = TAB_CONFIG[item.mode] || TAB_CONFIG.milk;
@@ -2292,6 +2604,7 @@
             editSolidsField.classList.toggle('hidden', mode !== 'solids');
             editWeightField.classList.toggle('hidden', mode !== 'weight');
             editPoopField.classList.toggle('hidden', mode !== 'poop');
+            editMedsField.classList.toggle('hidden', mode !== 'meds');
 
             if (mode === 'milk') {
                 const ml = parseMilkMl(target) || 120;
@@ -2312,6 +2625,16 @@
                 const st = inferPoopStatus(target);
                 const hasSt = Array.from(editPoopStatus.options).some(o => o.value === st);
                 editPoopStatus.value = hasSt ? st : 'Bình thường';
+            } else if (mode === 'meds') {
+                const medCat = target.category || 'Doliprane';
+                const isPreset = PRESET_MED_TYPES.includes(medCat);
+                editMedType.value = isPreset ? medCat : 'Thuốc khác';
+                editMedCustomNameWrap.classList.toggle('hidden', isPreset);
+                editMedCustomName.value = isPreset ? '' : medCat;
+                editMedAmount.value = target.amount !== '' && target.amount !== undefined ? String(target.amount) : '';
+                const u = target.unit || 'ml';
+                const hasUnit = Array.from(editMedUnit.options).some(o => o.value === u);
+                editMedUnit.value = hasUnit ? u : 'ml';
             }
 
             editModal.classList.remove('hidden');
@@ -2333,6 +2656,11 @@
         });
 
         editMilkVolume.addEventListener('input', () => highlightEditVolButton(editMilkVolume.value));
+        editMedType.addEventListener('change', () => {
+            const isOther = editMedType.value === 'Thuốc khác';
+            editMedCustomNameWrap.classList.toggle('hidden', !isOther);
+            if (isOther) editMedCustomName.focus();
+        });
         closeEditBtn.addEventListener('click', closeEditModal);
         cancelEditBtn.addEventListener('click', closeEditModal);
         editModal.addEventListener('click', (e) => {
@@ -2388,6 +2716,31 @@
             } else if (mode === 'poop') {
                 category = editPoopStatus.value || 'Bình thường';
                 title = category !== 'Bình thường' ? `💩 Đi ngoài (${category})` : '💩 Đi ngoài';
+            } else if (mode === 'meds') {
+                const medName = editMedType.value === 'Thuốc khác'
+                    ? editMedCustomName.value.trim()
+                    : editMedType.value;
+                if (!medName) {
+                    showToast(t('editErrMedName'));
+                    editMedCustomName.focus();
+                    return;
+                }
+                const rawAmt = editMedAmount.value.trim();
+                if (rawAmt !== '') {
+                    amount = parseFloat(rawAmt);
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                        showToast(t('editErrMedDose'));
+                        editMedAmount.focus();
+                        return;
+                    }
+                    unit = editMedUnit.value || 'ml';
+                    title = `💊 ${medName}: ${amount} ${unit}`;
+                } else {
+                    amount = '';
+                    unit = '';
+                    title = `💊 ${medName}`;
+                }
+                category = medName;
             }
 
             const updatedEntry = {
@@ -3321,6 +3674,37 @@
             });
         });
 
+        medTypeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedMedType = btn.dataset.medType;
+                medTypeButtons.forEach(b => {
+                    b.className = 'med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
+                });
+                btn.className = 'med-type-btn py-2 px-2.5 rounded-xl bg-sky-500/15 border-2 border-sky-600 text-sky-950 font-bold text-xs sm:text-sm active:scale-95 transition';
+                const isOther = selectedMedType === 'Thuốc khác';
+                medCustomNameWrap.classList.toggle('hidden', !isOther);
+                if (isOther) {
+                    medCustomNameInput.focus();
+                }
+                if (btn.dataset.medUnit) {
+                    setMedUnit(btn.dataset.medUnit);
+                }
+            });
+        });
+
+        medUnitButtons.forEach(btn => {
+            btn.addEventListener('click', () => setMedUnit(btn.dataset.unit));
+        });
+
+        medAmtButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.medAmt;
+                medAmountInput.value = val;
+                highlightMedAmtButton(val);
+            });
+        });
+        medAmountInput.addEventListener('input', () => highlightMedAmtButton(medAmountInput.value));
+
         // Submit Entry
         submitBtn.addEventListener('click', async () => {
             const dateVal = entryDateInput.value;
@@ -3350,6 +3734,21 @@
                     babyWeightInput.focus();
                     return;
                 }
+            } else if (currentTab === 'meds') {
+                if (selectedMedType === 'Thuốc khác' && !medCustomNameInput.value.trim()) {
+                    showToast(t('submitErrMedName'));
+                    medCustomNameInput.focus();
+                    return;
+                }
+                const rawMedAmt = medAmountInput.value.trim();
+                if (rawMedAmt !== '') {
+                    const mAmt = parseFloat(rawMedAmt);
+                    if (!Number.isFinite(mAmt) || mAmt <= 0) {
+                        showToast(t('submitErrMedDose'));
+                        medAmountInput.focus();
+                        return;
+                    }
+                }
             }
 
             if (isSubmitting) return;
@@ -3360,6 +3759,11 @@
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
+                if (currentTab === 'meds') {
+                    medAmountInput.value = '';
+                    highlightMedAmtButton('');
+                    medCustomNameInput.value = '';
+                }
                 renderHistory();
                 showToast(t('submitSavedLocal', { title: formatEntryTitleForDisplay(entry) }), 'success');
                 return;
@@ -3400,6 +3804,11 @@
                 lastSubmitAt = Date.now();
                 hasManuallyEditedDateTime = false;
                 entryNotesInput.value = '';
+                if (entry.mode === 'meds') {
+                    medAmountInput.value = '';
+                    highlightMedAmtButton('');
+                    medCustomNameInput.value = '';
+                }
 
                 if (Array.isArray(res.items)) {
                     saveCachedEntries(res.items);
@@ -3480,6 +3889,7 @@
             gasUrlInput.value = getGasUrl();
             familyPinInput.value = getGasPin();
             solidsToggle.checked = isSolidsEnabled();
+            medsToggle.checked = isMedsEnabled();
             settingsStatus.classList.add('hidden');
             syncModeUI();
             settingsModal.classList.remove('hidden');
@@ -3504,6 +3914,11 @@
 
         solidsToggle.addEventListener('change', () => {
             localStorage.setItem(SOLIDS_ENABLED_KEY, solidsToggle.checked ? 'true' : 'false');
+            syncModeUI();
+        });
+
+        medsToggle.addEventListener('change', () => {
+            localStorage.setItem(MEDS_ENABLED_KEY, medsToggle.checked ? 'true' : 'false');
             syncModeUI();
         });
 
@@ -3547,7 +3962,12 @@
             const url = getGasUrl();
             const pin = getGasPin();
             if (!url) return;
-            const shareParams = new URLSearchParams({ gas: url, pin, solids: isSolidsEnabled() ? '1' : '0' });
+            const shareParams = new URLSearchParams({
+                gas: url,
+                pin,
+                solids: isSolidsEnabled() ? '1' : '0',
+                meds: isMedsEnabled() ? '1' : '0'
+            });
             const shareUrl = `${window.location.origin}${window.location.pathname}#${shareParams.toString()}`;
             try {
                 await navigator.clipboard.writeText(shareUrl);
@@ -3603,11 +4023,15 @@
                 const gas = (params.get('gas') || '').trim();
                 const pin = (params.get('pin') || '').trim();
                 const solids = params.get('solids');
+                const meds = params.get('meds');
                 if (gas && gas.startsWith('https://script.google.com/')) {
                     localStorage.setItem(GAS_URL_KEY, gas);
                     localStorage.setItem(GAS_PIN_KEY, pin);
                     if (solids === '1' || solids === '0') {
                         localStorage.setItem(SOLIDS_ENABLED_KEY, solids === '1' ? 'true' : 'false');
+                    }
+                    if (meds === '1' || meds === '0') {
+                        localStorage.setItem(MEDS_ENABLED_KEY, meds === '1' ? 'true' : 'false');
                     }
                     history.replaceState(null, '', window.location.pathname + window.location.search);
                     showToast(t('hashConfigInstalled'), 'success');

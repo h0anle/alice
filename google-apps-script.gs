@@ -172,7 +172,7 @@ function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedA
     var it = items[i];
     if (!it.date) continue;
     if (!dayMap[it.date]) {
-      dayMap[it.date] = { date: it.date, milkMl: 0, feeds: 0, lastFeedTime: '', poops: 0, solidsG: 0, weightKg: '', notesList: [] };
+      dayMap[it.date] = { date: it.date, milkMl: 0, feeds: 0, lastFeedTime: '', poops: 0, solidsG: 0, medsList: [], weightKg: '', notesList: [] };
     }
     var d = dayMap[it.date];
     if (it.mode === 'milk') {
@@ -183,6 +183,13 @@ function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedA
       d.poops += 1;
     } else if (it.mode === 'solids' && it.unit === 'g' && Number(it.amount)) {
       d.solidsG += Number(it.amount);
+    } else if (it.mode === 'meds') {
+      var medLabel = it.category || String(it.title || '').replace(/^💊\s*/, '');
+      var medDose = (it.amount !== '' && it.amount !== null && it.amount !== undefined)
+        ? (' ' + it.amount + (it.unit ? (' ' + it.unit) : ''))
+        : '';
+      var medTime = it.time ? ('@' + it.time) : '';
+      d.medsList.push(medLabel + medDose + (medTime ? (' (' + medTime + ')') : ''));
     } else if (it.mode === 'weight') {
       var wKg = parseWeightKgFromRow_(it);
       if (wKg !== null) {
@@ -222,7 +229,8 @@ function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedA
     if (!dayRec) return 'No entries yet';
     var lastPart = dayRec.lastFeedTime ? (' | Last feed: ' + dayRec.lastFeedTime) : '';
     var solidsPart = dayRec.solidsG > 0 ? (' | Solids: ' + dayRec.solidsG + ' g') : '';
-    return 'Milk: ' + dayRec.milkMl + ' ml (' + dayRec.feeds + ' feeds)' + lastPart + ' | Poops: ' + dayRec.poops + solidsPart;
+    var medsPart = (dayRec.medsList && dayRec.medsList.length) ? (' | Meds: ' + dayRec.medsList.join(', ')) : '';
+    return 'Milk: ' + dayRec.milkMl + ' ml (' + dayRec.feeds + ' feeds)' + lastPart + ' | Poops: ' + dayRec.poops + solidsPart + medsPart;
   }
 
   var latestWeightLabel = weights.length
