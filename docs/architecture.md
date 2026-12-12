@@ -18,6 +18,10 @@ ALICE/
 │   ├── architecture.md          # Tổng quan kiến trúc & luồng dữ liệu
 │   ├── frontend-structure.md    # Chi tiết cấu trúc index.html
 │   └── backend-apps-script.md   # Chi tiết API & cấu trúc google-apps-script.gs
+├── tests/                       # Bộ kiểm thử tự động không phụ thuộc ngoài (node --test)
+│   ├── frontend.test.mjs        # Kiểm thử logic frontend, I18N, đồng bộ HTML & Canvas analytics
+│   └── backend.test.mjs         # Kiểm thử Apps Script (mock Sheet/Cache/Lock)
+├── .gitignore                   # Bỏ qua .DS_Store
 ├── AGENT.MD                     # Quy tắc coding, đồng bộ & commit/push/deploy cho AI Agent
 └── GEMINI.MD                    # Quy tắc tương đương dành riêng cho Gemini / Antigravity
 ```
@@ -55,5 +59,6 @@ ALICE/
 - **Frontend (GitHub Pages):**
   - Remote: `https://github.com/h0anle/alice.git`, nhánh `main`.
   - Mỗi lần push lên `origin main`, GitHub Pages tự động publish `index.html` và tài nguyên tĩnh tại `/alice/`.
+- **Kiểm thử tự động:** Chạy `node --test` để kiểm tra đồng bộ 2 file HTML, cú pháp JS, đối chiếu khóa `I18N` (`vi`/`en`/`fr`), helper thuần túy và mô phỏng endpoint Apps Script.
 - **Backend (Google Apps Script):**
   - Khi chỉnh sửa `google-apps-script.gs`, cần dán code mới vào trình soạn thảo Apps Script trên Google Sheet và chọn **Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy**.

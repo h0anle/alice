@@ -24,6 +24,10 @@ const LEGACY_CALENDAR_ID = 'f46ec61a25ae65819e8affdeee9a683a838ad35803194df0a713
 const HEADERS = ['id', 'mode', 'date', 'time', 'amount', 'unit', 'category', 'title', 'notes', 'createdAt'];
 const CACHE_KEY = 'alice_entries_snapshot_v1';
 const CACHE_TTL_SEC = 15;
+const DEFAULT_TIMEZONE = 'Europe/Paris';
+const ALICE_BIRTH_DATE = '2026-09-04';
+const PARTIAL_START_DATE = '2026-09-05';
+const SUMMARY_COLS = 8;
 
 function getCachedSnapshot_() {
   try {
@@ -136,6 +140,39 @@ function parseMilkMlRow_(rowObj) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+function normalizeAmount_(raw) {
+  if (raw === '' || raw === null || raw === undefined) return '';
+  var num = Number(raw);
+  return isNaN(num) ? '' : num;
+}
+
+function entryToRow_(entry) {
+  return [
+    entry.id,
+    entry.mode,
+    entry.date,
+    entry.time,
+    entry.amount,
+    entry.unit,
+    entry.category,
+    entry.title,
+    entry.notes,
+    entry.createdAt
+  ];
+}
+
+function findRowIndexById_(sheet, targetId) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return -1;
+  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0] || '').trim() === targetId) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
 function formatWeightComma_(kg) {
   var num = Number(kg);
   if (!isFinite(num) || num <= 0) return '';
@@ -143,8 +180,8 @@ function formatWeightComma_(kg) {
 }
 
 function padRow8_(arr) {
-  var out = arr.slice(0, 8);
-  while (out.length < 8) out.push('');
+  var out = arr.slice(0, SUMMARY_COLS);
+  while (out.length < SUMMARY_COLS) out.push('');
   return out;
 }
 
@@ -205,7 +242,7 @@ function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedA
   for (var j = 0; j < allDates.length; j++) {
     var dtKey = allDates[j];
     var dayObj = dayMap[dtKey];
-    if (dayObj.feeds > 0 && dtKey !== todayStr && dtKey !== '2026-09-05') {
+    if (dayObj.feeds > 0 && dtKey !== todayStr && dtKey !== PARTIAL_START_DATE) {
       fullFeedingDays.push(dayObj);
     }
   }
@@ -243,7 +280,7 @@ function buildSummaryRows_(items, tz, todayOverride, yesterdayOverride, updatedA
   rows.push(padRow8_(['ALICE CARE SUMMARY (AUTO-UPDATED)', 'Value / Details']));
   boldRows.push(rows.length);
   rows.push(padRow8_(['Updated At', updatedAtStr]));
-  rows.push(padRow8_(['Baby', 'Alice (Girl) | Birthdate: 2026-09-04']));
+  rows.push(padRow8_(['Baby', 'Alice (Girl) | Birthdate: ' + ALICE_BIRTH_DATE]));
   rows.push(padRow8_(['Latest Weight', latestWeightLabel]));
   rows.push(padRow8_(['Today (' + todayStr + ')', dayLine_(dayMap[todayStr])]));
   rows.push(padRow8_(['Yesterday (' + yesterdayStr + ')', dayLine_(dayMap[yesterdayStr])]));
@@ -320,11 +357,11 @@ function updateSummarySheet_(ss, items, tz) {
     var built = buildSummaryRows_(items || [], tz);
     sheet.clearContents();
     if (built.rows.length > 0) {
-      var range = sheet.getRange(1, 1, built.rows.length, 8);
+      var range = sheet.getRange(1, 1, built.rows.length, SUMMARY_COLS);
       range.setNumberFormat('@');
       range.setValues(built.rows);
       for (var b = 0; b < built.boldRows.length; b++) {
-        sheet.getRange(built.boldRows[b], 1, 1, 8).setFontWeight('bold');
+        sheet.getRange(built.boldRows[b], 1, 1, SUMMARY_COLS).setFontWeight('bold');
       }
     }
   } catch (err) {
@@ -346,8 +383,7 @@ function readAllEntries_(sheet, tz) {
     var dateStr = formatDateCell_(r[2], tz);
     if (!id && !mode && !dateStr) continue;
 
-    var amtRaw = r[4];
-    var amount = (amtRaw === '' || amtRaw === null || isNaN(Number(amtRaw))) ? '' : Number(amtRaw);
+    var amount = normalizeAmount_(r[4]);
     items.push({
       id: id || ('row_' + (i + 2)),
       mode: mode || 'milk',
@@ -392,6 +428,140 @@ function filterByDays_(items, daysParam, tz) {
   return items.filter(function (it) { return it.date >= cutoffStr; });
 }
 
+function refreshSnapshotAndSummary_(ctx, tz) {
+  var parsed = readAllEntries_(ctx.sheet, tz);
+  updateSummarySheet_(ctx.ss, parsed.items, tz);
+  var sheetUrl = ctx.ss.getUrl();
+  setCachedSnapshot_({
+    items: parsed.items,
+    latestWeightKg: parsed.latestWeightKg,
+    sheetName: ctx.ss.getName(),
+    sheetUrl: sheetUrl,
+    tz: tz
+  });
+  return {
+    items: parsed.items,
+    latestWeightKg: parsed.latestWeightKg,
+    sheetUrl: sheetUrl
+  };
+}
+
+function handleDeleteAction_(ctx, tz, data) {
+  var targetId = String(data.id || '').trim();
+  if (!targetId) {
+    return jsonResponse_({ ok: false, error: 'Thiếu ID mục cần xóa.' });
+  }
+  var rowIdx = findRowIndexById_(ctx.sheet, targetId);
+  var deleted = false;
+  if (rowIdx !== -1) {
+    ctx.sheet.deleteRow(rowIdx);
+    SpreadsheetApp.flush();
+    deleted = true;
+  }
+  var synced = refreshSnapshotAndSummary_(ctx, tz);
+  return jsonResponse_({
+    ok: true,
+    supportsUpdate: true,
+    deletedId: targetId,
+    alreadyDeleted: !deleted,
+    items: synced.items,
+    latestWeightKg: synced.latestWeightKg,
+    sheetUrl: synced.sheetUrl
+  });
+}
+
+function handleUpdateAction_(ctx, tz, data) {
+  var updId = String(data.id || '').trim();
+  var updMode = String(data.mode || 'milk').trim();
+  var updDate = String(data.date || '').trim();
+  var updTime = String(data.time || '').trim();
+  var updTitle = String(data.title || '').trim();
+  if (!updId || !updDate || !updTitle) {
+    return jsonResponse_({ ok: false, error: 'Thiếu ID, ngày hoặc tiêu đề cần cập nhật.' });
+  }
+
+  var targetRowIdx = findRowIndexById_(ctx.sheet, updId);
+  if (targetRowIdx === -1) {
+    return jsonResponse_({ ok: false, error: 'Không tìm thấy mục cần chỉnh sửa trên Google Sheet.' });
+  }
+
+  var existingCreatedAt = ctx.sheet.getRange(targetRowIdx, 10).getValue();
+  var updCreatedAt = (updMode === 'weight' && data.createdAt)
+    ? String(data.createdAt).trim()
+    : ((existingCreatedAt instanceof Date)
+        ? existingCreatedAt.toISOString()
+        : (String(existingCreatedAt || '').trim() || String(data.createdAt || new Date().toISOString())));
+
+  var updatedItem = {
+    id: updId,
+    mode: updMode,
+    date: updDate,
+    time: updTime,
+    amount: normalizeAmount_(data.amount),
+    unit: String(data.unit || '').trim(),
+    category: String(data.category || '').trim(),
+    title: updTitle,
+    notes: String(data.notes || '').trim(),
+    createdAt: updCreatedAt
+  };
+
+  ctx.sheet.getRange(targetRowIdx, 3, 1, 2).setNumberFormat('@');
+  ctx.sheet.getRange(targetRowIdx, 1, 1, HEADERS.length).setValues([entryToRow_(updatedItem)]);
+  SpreadsheetApp.flush();
+
+  var synced = refreshSnapshotAndSummary_(ctx, tz);
+  return jsonResponse_({
+    ok: true,
+    updated: true,
+    supportsUpdate: true,
+    item: updatedItem,
+    items: synced.items,
+    latestWeightKg: synced.latestWeightKg,
+    sheetUrl: synced.sheetUrl
+  });
+}
+
+function handleAddAction_(ctx, tz, data) {
+  var mode = String(data.mode || 'milk').trim();
+  var dateStr = String(data.date || '').trim();
+  var timeStr = String(data.time || '').trim();
+  var title = String(data.title || '').trim();
+  if (!dateStr || !title) {
+    return jsonResponse_({ ok: false, error: 'Thiếu ngày hoặc tiêu đề sự kiện.' });
+  }
+
+  var newItem = {
+    id: String(data.id || '').trim() || ('e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+    mode: mode,
+    date: dateStr,
+    time: timeStr,
+    amount: normalizeAmount_(data.amount),
+    unit: String(data.unit || '').trim(),
+    category: String(data.category || '').trim(),
+    title: title,
+    notes: String(data.notes || '').trim(),
+    createdAt: String(data.createdAt || new Date().toISOString())
+  };
+
+  if (ctx.sheet.getLastRow() > 1) {
+    ctx.sheet.insertRowBefore(2);
+  }
+  var rowRange = ctx.sheet.getRange(2, 1, 1, HEADERS.length);
+  ctx.sheet.getRange(2, 3, 1, 2).setNumberFormat('@');
+  rowRange.setValues([entryToRow_(newItem)]);
+  SpreadsheetApp.flush();
+
+  var synced = refreshSnapshotAndSummary_(ctx, tz);
+  return jsonResponse_({
+    ok: true,
+    supportsUpdate: true,
+    item: newItem,
+    items: synced.items,
+    latestWeightKg: synced.latestWeightKg,
+    sheetUrl: synced.sheetUrl
+  });
+}
+
 function doGet(e) {
   try {
     var params = (e && e.parameter) || {};
@@ -402,7 +572,7 @@ function doGet(e) {
     var tz;
     if (!snapshot) {
       var ctx = getEntriesSheet_();
-      tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+      tz = ctx.ss.getSpreadsheetTimeZone() || DEFAULT_TIMEZONE;
       var parsed = readAllEntries_(ctx.sheet, tz);
       snapshot = {
         items: parsed.items,
@@ -413,7 +583,7 @@ function doGet(e) {
       };
       setCachedSnapshot_(snapshot);
     } else {
-      tz = snapshot.tz || 'Europe/Paris';
+      tz = snapshot.tz || DEFAULT_TIMEZONE;
     }
 
     if (params.action === 'ping') {
@@ -453,175 +623,12 @@ function doPost(e) {
     }
 
     var ctx = getEntriesSheet_();
-    var tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+    var tz = ctx.ss.getSpreadsheetTimeZone() || DEFAULT_TIMEZONE;
     var action = data.action || 'add';
 
-    if (action === 'delete') {
-      var targetId = String(data.id || '').trim();
-      if (!targetId) {
-        return jsonResponse_({ ok: false, error: 'Thiếu ID mục cần xóa.' });
-      }
-      var lastRow = ctx.sheet.getLastRow();
-      var deleted = false;
-      if (lastRow > 1) {
-        var ids = ctx.sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-        for (var i = 0; i < ids.length; i++) {
-          if (String(ids[i][0] || '').trim() === targetId) {
-            ctx.sheet.deleteRow(i + 2);
-            SpreadsheetApp.flush();
-            deleted = true;
-            break;
-          }
-        }
-      }
-      var afterDel = readAllEntries_(ctx.sheet, tz);
-      updateSummarySheet_(ctx.ss, afterDel.items, tz);
-      setCachedSnapshot_({
-        items: afterDel.items,
-        latestWeightKg: afterDel.latestWeightKg,
-        sheetName: ctx.ss.getName(),
-        sheetUrl: ctx.ss.getUrl(),
-        tz: tz
-      });
-      return jsonResponse_({
-        ok: true,
-        supportsUpdate: true,
-        deletedId: targetId,
-        alreadyDeleted: !deleted,
-        items: afterDel.items,
-        latestWeightKg: afterDel.latestWeightKg,
-        sheetUrl: ctx.ss.getUrl()
-      });
-    }
-
-    if (action === 'update') {
-      var updId = String(data.id || '').trim();
-      var updMode = String(data.mode || 'milk').trim();
-      var updDate = String(data.date || '').trim();
-      var updTime = String(data.time || '').trim();
-      var updTitle = String(data.title || '').trim();
-      if (!updId || !updDate || !updTitle) {
-        return jsonResponse_({ ok: false, error: 'Thiếu ID, ngày hoặc tiêu đề cần cập nhật.' });
-      }
-
-      var lastRowUpd = ctx.sheet.getLastRow();
-      var targetRowIdx = -1;
-      var existingCreatedAt = '';
-      if (lastRowUpd > 1) {
-        var rowIds = ctx.sheet.getRange(2, 1, lastRowUpd - 1, 1).getValues();
-        for (var u = 0; u < rowIds.length; u++) {
-          if (String(rowIds[u][0] || '').trim() === updId) {
-            targetRowIdx = u + 2;
-            existingCreatedAt = ctx.sheet.getRange(targetRowIdx, 10).getValue();
-            break;
-          }
-        }
-      }
-      if (targetRowIdx === -1) {
-        return jsonResponse_({ ok: false, error: 'Không tìm thấy mục cần chỉnh sửa trên Google Sheet.' });
-      }
-
-      var updAmount = (data.amount === '' || data.amount === null || data.amount === undefined) ? '' : Number(data.amount);
-      if (isNaN(updAmount)) updAmount = '';
-      var updUnit = String(data.unit || '').trim();
-      var updCategory = String(data.category || '').trim();
-      var updNotes = String(data.notes || '').trim();
-      var updCreatedAt = (updMode === 'weight' && data.createdAt)
-        ? String(data.createdAt).trim()
-        : ((existingCreatedAt instanceof Date)
-            ? existingCreatedAt.toISOString()
-            : (String(existingCreatedAt || '').trim() || String(data.createdAt || new Date().toISOString())));
-
-      ctx.sheet.getRange(targetRowIdx, 3, 1, 2).setNumberFormat('@');
-      ctx.sheet.getRange(targetRowIdx, 1, 1, HEADERS.length).setValues([[
-        updId, updMode, updDate, updTime, updAmount, updUnit, updCategory, updTitle, updNotes, updCreatedAt
-      ]]);
-      SpreadsheetApp.flush();
-
-      var afterUpd = readAllEntries_(ctx.sheet, tz);
-      updateSummarySheet_(ctx.ss, afterUpd.items, tz);
-      setCachedSnapshot_({
-        items: afterUpd.items,
-        latestWeightKg: afterUpd.latestWeightKg,
-        sheetName: ctx.ss.getName(),
-        sheetUrl: ctx.ss.getUrl(),
-        tz: tz
-      });
-      return jsonResponse_({
-        ok: true,
-        updated: true,
-        supportsUpdate: true,
-        item: {
-          id: updId,
-          mode: updMode,
-          date: updDate,
-          time: updTime,
-          amount: updAmount,
-          unit: updUnit,
-          category: updCategory,
-          title: updTitle,
-          notes: updNotes,
-          createdAt: updCreatedAt
-        },
-        items: afterUpd.items,
-        latestWeightKg: afterUpd.latestWeightKg,
-        sheetUrl: ctx.ss.getUrl()
-      });
-    }
-
-    // action === 'add'
-    var mode = String(data.mode || 'milk').trim();
-    var dateStr = String(data.date || '').trim();
-    var timeStr = String(data.time || '').trim();
-    var title = String(data.title || '').trim();
-    if (!dateStr || !title) {
-      return jsonResponse_({ ok: false, error: 'Thiếu ngày hoặc tiêu đề sự kiện.' });
-    }
-
-    var id = String(data.id || '').trim() || ('e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
-    var amount = (data.amount === '' || data.amount === null || data.amount === undefined) ? '' : Number(data.amount);
-    if (isNaN(amount)) amount = '';
-    var unit = String(data.unit || '').trim();
-    var category = String(data.category || '').trim();
-    var notes = String(data.notes || '').trim();
-    var createdAt = String(data.createdAt || new Date().toISOString());
-
-    if (ctx.sheet.getLastRow() > 1) {
-      ctx.sheet.insertRowBefore(2);
-    }
-    var rowRange = ctx.sheet.getRange(2, 1, 1, HEADERS.length);
-    ctx.sheet.getRange(2, 3, 1, 2).setNumberFormat('@');
-    rowRange.setValues([[id, mode, dateStr, timeStr, amount, unit, category, title, notes, createdAt]]);
-    SpreadsheetApp.flush();
-
-    var afterAdd = readAllEntries_(ctx.sheet, tz);
-    updateSummarySheet_(ctx.ss, afterAdd.items, tz);
-    setCachedSnapshot_({
-      items: afterAdd.items,
-      latestWeightKg: afterAdd.latestWeightKg,
-      sheetName: ctx.ss.getName(),
-      sheetUrl: ctx.ss.getUrl(),
-      tz: tz
-    });
-    return jsonResponse_({
-      ok: true,
-      supportsUpdate: true,
-      item: {
-        id: id,
-        mode: mode,
-        date: dateStr,
-        time: timeStr,
-        amount: amount,
-        unit: unit,
-        category: category,
-        title: title,
-        notes: notes,
-        createdAt: createdAt
-      },
-      items: afterAdd.items,
-      latestWeightKg: afterAdd.latestWeightKg,
-      sheetUrl: ctx.ss.getUrl()
-    });
+    if (action === 'delete') return handleDeleteAction_(ctx, tz, data);
+    if (action === 'update') return handleUpdateAction_(ctx, tz, data);
+    return handleAddAction_(ctx, tz, data);
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
   } finally {
@@ -640,7 +647,7 @@ function migrateFromCalendar() {
   }
 
   var ctx = getEntriesSheet_();
-  var tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+  var tz = ctx.ss.getSpreadsheetTimeZone() || DEFAULT_TIMEZONE;
   var existing = readAllEntries_(ctx.sheet, tz).items;
   var existingIds = {};
   for (var i = 0; i < existing.length; i++) {
@@ -717,16 +724,14 @@ function migrateFromCalendar() {
  */
 function rebuildSummaryAndSort() {
   var ctx = getEntriesSheet_();
-  var tz = ctx.ss.getSpreadsheetTimeZone() || 'Europe/Paris';
+  var tz = ctx.ss.getSpreadsheetTimeZone() || DEFAULT_TIMEZONE;
   var parsed = readAllEntries_(ctx.sheet, tz);
   var lastRow = ctx.sheet.getLastRow();
   if (lastRow > 1) {
     ctx.sheet.getRange(2, 1, lastRow - 1, HEADERS.length).clearContent();
   }
   if (parsed.items.length > 0) {
-    var rowsToWrite = parsed.items.map(function (it) {
-      return [it.id, it.mode, it.date, it.time, it.amount, it.unit, it.category, it.title, it.notes, it.createdAt];
-    });
+    var rowsToWrite = parsed.items.map(entryToRow_);
     ctx.sheet.getRange(2, 3, rowsToWrite.length, 2).setNumberFormat('@');
     ctx.sheet.getRange(2, 1, rowsToWrite.length, HEADERS.length).setValues(rowsToWrite);
   }

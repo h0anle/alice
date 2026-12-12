@@ -56,11 +56,18 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
 
 ## 3. Các nhóm hàm chính trong `<script>`
 
-- **State chính:** `currentLang`, `currentTab`, `dashRange` (`'7'`), `chartRanges` (`{ weight: 'all', velocity: 'all', weekly: 'all' }`), `allEntries`, `syncVersion`, `isSubmitting`, `isRefreshing`.
-- **Định dạng & Thời gian:** `todayStr`, `dateDaysAgoStr`, `shortDateLabel`, `formatAliceAge`, `formatWeightNumber`, `formatWeightKgG`, `getEffectiveEntryTime`, `buildCreatedAtIso`.
-- **Đồng bộ & CRUD:** `fetchEntries`, `submitBtn` click handler (`add`), `confirmEditBtn` click handler (`update` hoặc fallback `add` + `delete` nếu backend cũ), `confirmDeleteBtn` click handler (`delete`), `sortEntriesDesc`, `applyHashConfigIfPresent`, `triggerResumeSync`.
-- **Dashboard & Canvas:**
-  - `buildDailySeries()`, `buildWeightSeries()`, `filterByDateRange(items, rangeKey, getDate)`
-  - `renderDashboard()` gọi `drawDashMainChart()`, `drawDashWeightChart()`, `drawDashVelocityChart()`, `drawDashWeeklyChart()`
-  - `handleDashPointer()` xử lý hover/touch trên biểu đồ chính.
-- **Đa ngôn ngữ:** `applyLanguage(lang, persist)` cập nhật toàn bộ `[data-i18n]`, `[data-i18n-html]`, `[data-i18n-placeholder]` và render lại lịch sử/dashboard.
+Mã nguồn trong `<script>` được tổ chức thành 10 nhóm rõ ràng:
+1. **Constants, Config & Reference Data:** `ALICE_BIRTH_DATE`, `PARTIAL_START_DATE`, `GAS_URL_PREFIX`, `POOP_DEFAULT_STATUS`, `SOLID_DEFAULT_TYPE`, `MED_OTHER_TYPE`, `I18N`, `WHO_GIRLS_WEIGHT`, `TAB_CONFIG`.
+2. **DOM References & Application State:** `currentLang`, `currentTab`, `dashRange` (`'7'`), `chartRanges` (`{ weight: 'all', velocity: 'all', weekly: 'all' }`), `lastDashState`, `allEntries`, `syncVersion`, `isSubmitting`, `isRefreshing`.
+3. **Pure Utilities:** `escapeHtml`, `padZero`, `formatLocalDate`, `generateEntryId`, `todayStr`, `dateDaysAgoStr`, `shortDateLabel`, `formatAliceAge`, `formatWeightNumber`, `formatWeightKgG`, `parseWeightKg`, `parseMilkMl`, `getEffectiveEntryTime`, `buildCreatedAtIso`, `sortEntriesNewest`, `buildValidatedEntry`.
+4. **Localization:** `t(key, params)`, `localizeSolidType`, `localizeMedName`, `localizeUnit`, `localizePoopStatus`, `formatEntryTitleForDisplay`, `applyLanguage(lang, persist)`.
+5. **Storage & UI State Helpers:** `setActiveButtonGroup`, `switchTab`, `attachStepper`, `stepMilkVolume`, `stepWeightGrams`, `syncModeUI`.
+6. **History Rendering:** `renderHistory` (nhóm theo ngày, tổng kết sữa/ăn dặm/đi ngoài/thuốc trong ngày).
+7. **Network & 2-Way Sync:** `beginOptimisticMutation`, `postGasAction`, `fetchEntries`, `entriesSignature`.
+8. **CRUD Modals & Form Interactions:** `openDeleteModal`, `openEditModal`, `confirmEditBtn` & `submitBtn` (dùng chung `buildValidatedEntry` và `postGasAction`), `resetFormAfterSubmit`, đóng modal bằng phím `Escape`.
+9. **Dashboard & Canvas Charts:**
+   - `buildDailySeries()`, `buildWeightSeries()`, `computeMa7Map()`, `filterByDateRange(items, rangeKey, getDate)`
+   - `setupCanvas()`, `drawEmptyChartMessage()`, `drawDualAxisGrid()`, `drawLineSeries()`
+   - `renderDashboard()` cập nhật `lastDashState` và gọi `drawDashMainChart()`, `drawDashWeightChart()`, `drawDashVelocityChart()`, `drawDashWeeklyChart()`
+   - `handleDashPointer()` tái sử dụng `lastDashState` khi hover/touch trên biểu đồ chính.
+10. **Settings, Deep-Link Config & Lifecycle:** `openSettingsModal`, `applyHashConfigIfPresent`, `triggerResumeSync`, `DOMContentLoaded`.

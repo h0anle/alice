@@ -815,8 +815,14 @@
     </div>
 
     <script>
+        // ==================== 1. Constants, Config & Reference Data ====================
         const ALICE_BIRTH_DATE = '2026-09-04';
+        const PARTIAL_START_DATE = '2026-09-05';
         const DEFAULT_LATEST_WEIGHT_KG = 5.52;
+        const GAS_URL_PREFIX = 'https://script.google.com/';
+        const POOP_DEFAULT_STATUS = 'Bình thường';
+        const SOLID_DEFAULT_TYPE = 'Bột / Cháo';
+        const MED_OTHER_TYPE = 'Thuốc khác';
 
         const STORAGE_ENTRIES_KEY = 'alice_sheet_entries_cache_v1';
         const GAS_URL_KEY = 'alice_gas_url_v1';
@@ -875,7 +881,6 @@
                 weightCurrentLabel: 'Cân nặng hiện tại (kg)',
                 weightLastMeasured: 'Lần đo trước: {kg} kg ({date})',
                 weightNoPrevious: 'Chưa có lần đo trước — hãy nhập cân nặng hiện tại',
-                weightHintHtml: 'Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.',
                 poopQuickLabel: 'Tình trạng nhanh',
                 poopLight: '🌱 Ít',
                 poopNormal: '👍 Bình thường',
@@ -1090,7 +1095,6 @@
                 weightCurrentLabel: 'Current weight (kg)',
                 weightLastMeasured: 'Last weigh-in: {kg} kg ({date})',
                 weightNoPrevious: 'No previous weigh-in yet — enter the current weight',
-                weightHintHtml: 'Example: Enter <strong class="text-slate-600">5.65</strong> for 5 kg 650 g.',
                 poopQuickLabel: 'Condition',
                 poopLight: '🌱 Small',
                 poopNormal: '👍 Normal',
@@ -1305,7 +1309,6 @@
                 weightCurrentLabel: 'Poids actuel (kg)',
                 weightLastMeasured: 'Dernière pesée : {kg} kg ({date})',
                 weightNoPrevious: 'Aucune pesée précédente — saisissez le poids actuel',
-                weightHintHtml: 'Exemple : Saisissez <strong class="text-slate-600">5.65</strong> pour 5 kg 650 g.',
                 poopQuickLabel: 'Aspect',
                 poopLight: '🌱 Peu',
                 poopNormal: '👍 Normal',
@@ -1597,9 +1600,8 @@
             }
         };
 
-        // DOM Elements
+        // ==================== 2. DOM References & Application State ====================
         const appBody = document.getElementById('appBody');
-        const appContainer = document.getElementById('appContainer');
         const metaThemeColor = document.getElementById('metaThemeColor');
         const headerIcon = document.getElementById('headerIcon');
         const headerSubtitle = document.getElementById('headerSubtitle');
@@ -1732,9 +1734,9 @@
         // App State
         let currentLang = 'vi';
         let currentTab = 'milk';
-        let selectedPoopStatus = 'Bình thường';
+        let selectedPoopStatus = POOP_DEFAULT_STATUS;
         let weightInputDirty = false;
-        let selectedSolidType = 'Bột / Cháo';
+        let selectedSolidType = SOLID_DEFAULT_TYPE;
         let selectedSolidUnit = 'g';
         let selectedMedType = 'Doliprane';
         let selectedMedUnit = 'ml';
@@ -1759,9 +1761,10 @@
             weekly: 'all'
         };
         let dashHoverIdx = -1;
+        let lastDashState = { rows: [], ma7Map: {}, today: '' };
         let allEntries = [];
 
-        // --- Localization Helpers ---
+        // ==================== 4. Localization (I18N) ====================
         function t(key, params = {}) {
             const dict = I18N[currentLang] || I18N.vi;
             let str = dict[key] !== undefined ? dict[key] : (I18N.vi[key] !== undefined ? I18N.vi[key] : key);
@@ -1842,14 +1845,14 @@
                 return String(item.title || '');
             }
             if (mode === 'solids') {
-                const typeLabel = stripLeadingEmoji(localizeSolidType(item.category || 'Bột / Cháo'));
+                const typeLabel = stripLeadingEmoji(localizeSolidType(item.category || SOLID_DEFAULT_TYPE));
                 const unitLabel = localizeUnit(item.unit || 'g');
                 const amt = item.amount !== '' && item.amount !== undefined ? item.amount : '';
                 return amt !== '' ? `🥣 ${typeLabel}: ${amt} ${unitLabel}` : `🥣 ${typeLabel}`;
             }
             if (mode === 'poop') {
                 const st = inferPoopStatus(item);
-                if (!st || st === 'Bình thường') return t('titlePoopNormal');
+                if (!st || st === POOP_DEFAULT_STATUS) return t('titlePoopNormal');
                 const localizedSt = stripLeadingEmoji(localizePoopStatus(st));
                 return t('titlePoopWithStatus', { status: localizedSt });
             }
@@ -1921,7 +1924,7 @@
             }
         }
 
-        // --- Storage & Config Helpers ---
+        // ==================== 5. Storage & UI State Helpers ====================
         function getGasUrl() {
             return (localStorage.getItem(GAS_URL_KEY) || '').trim();
         }
@@ -1954,6 +1957,7 @@
             }
         }
 
+        // ==================== 3. Pure Utilities (Date/Time, Formatting, Parsing, Sorting, Validation) ====================
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1967,15 +1971,22 @@
             return String(num).padStart(2, '0');
         }
 
+        function formatLocalDate(dateObj) {
+            return `${dateObj.getFullYear()}-${padZero(dateObj.getMonth() + 1)}-${padZero(dateObj.getDate())}`;
+        }
+
+        function generateEntryId() {
+            return `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
         function todayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
+            return formatLocalDate(new Date());
         }
 
         function dateDaysAgoStr(daysAgo) {
             const d = new Date();
             d.setDate(d.getDate() - daysAgo);
-            return `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
+            return formatLocalDate(d);
         }
 
         function shortDateLabel(dateStr) {
@@ -2042,7 +2053,7 @@
 
         function setDateTimeWithOffset(offsetMinutes = 0) {
             const target = new Date(Date.now() + offsetMinutes * 60000);
-            entryDateInput.value = `${target.getFullYear()}-${padZero(target.getMonth() + 1)}-${padZero(target.getDate())}`;
+            entryDateInput.value = formatLocalDate(target);
             entryTimeInput.value = `${padZero(target.getHours())}:${padZero(target.getMinutes())}`;
         }
 
@@ -2091,7 +2102,7 @@
             if (item && item.mode === 'weight' && item.createdAt) {
                 const d = new Date(item.createdAt);
                 if (!Number.isNaN(d.getTime())) {
-                    const localDate = `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())}`;
+                    const localDate = formatLocalDate(d);
                     const hh = d.getHours();
                     const mm = d.getMinutes();
                     if (localDate === item.date && !(hh === 0 && mm === 0)) {
@@ -2115,7 +2126,9 @@
 
         function sortEntriesNewest(list) {
             return [...list].sort((a, b) => {
-                if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+                const da = a.date || '';
+                const db = b.date || '';
+                if (da !== db) return da < db ? 1 : -1;
                 const ta = getEffectiveEntryTime(a) || '00:00';
                 const tb = getEffectiveEntryTime(b) || '00:00';
                 if (ta !== tb) return ta < tb ? 1 : -1;
@@ -2123,6 +2136,94 @@
                 const cb = b.createdAt || '';
                 return ca < cb ? 1 : (ca > cb ? -1 : 0);
             });
+        }
+
+        function buildValidatedEntry(mode, fields, options = {}) {
+            const {
+                errorPrefix = 'submit',
+                existingItem = null,
+                id = (existingItem && existingItem.id) || generateEntryId()
+            } = options;
+            const dateVal = String(fields.date || '').trim();
+            const timeVal = String(fields.time || '').trim();
+            const notesVal = String(fields.notes || '').trim();
+
+            if (!dateVal || !timeVal) {
+                return { ok: false, errorKey: 'editErrDateTime', focusField: null };
+            }
+
+            let amount = '';
+            let unit = '';
+            let category = '';
+            let title = '';
+
+            if (mode === 'milk') {
+                amount = parseInt(fields.milkVolume, 10);
+                if (!amount || amount <= 0) {
+                    return { ok: false, errorKey: `${errorPrefix}ErrMilk`, focusField: 'milk' };
+                }
+                unit = 'ml';
+                title = `🍼 Sữa: ${amount} ml`;
+            } else if (mode === 'solids') {
+                amount = parseFloat(fields.solidsAmount);
+                if (!amount || amount <= 0) {
+                    return { ok: false, errorKey: `${errorPrefix}ErrSolids`, focusField: 'solids' };
+                }
+                unit = fields.solidsUnit || 'g';
+                category = fields.solidsType || SOLID_DEFAULT_TYPE;
+                title = `🥣 ${category}: ${amount} ${unit}`;
+            } else if (mode === 'weight') {
+                amount = parseFloat(fields.weightKg);
+                if (!amount || amount <= 0) {
+                    return { ok: false, errorKey: `${errorPrefix}ErrWeight`, focusField: 'weight' };
+                }
+                unit = 'kg';
+                title = `⚖️ Cân nặng: ${formatWeightNumber(amount)} kg`;
+            } else if (mode === 'poop') {
+                category = fields.poopStatus || POOP_DEFAULT_STATUS;
+                title = category !== POOP_DEFAULT_STATUS ? `💩 Đi ngoài (${category})` : '💩 Đi ngoài';
+            } else if (mode === 'meds') {
+                const medName = fields.medType === MED_OTHER_TYPE
+                    ? String(fields.medCustomName || '').trim()
+                    : String(fields.medType || '').trim();
+                if (!medName) {
+                    return { ok: false, errorKey: `${errorPrefix}ErrMedName`, focusField: 'medName' };
+                }
+                const rawAmt = String(fields.medAmount ?? '').trim();
+                if (rawAmt !== '') {
+                    amount = parseFloat(rawAmt);
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                        return { ok: false, errorKey: `${errorPrefix}ErrMedDose`, focusField: 'medAmount' };
+                    }
+                    unit = fields.medUnit || 'ml';
+                    title = `💊 ${medName}: ${amount} ${unit}`;
+                } else {
+                    amount = '';
+                    unit = '';
+                    title = `💊 ${medName}`;
+                }
+                category = medName;
+            }
+
+            const createdAt = mode === 'weight'
+                ? buildCreatedAtIso(dateVal, timeVal, existingItem && existingItem.createdAt)
+                : ((existingItem && existingItem.createdAt) || new Date().toISOString());
+
+            return {
+                ok: true,
+                entry: {
+                    id,
+                    mode,
+                    date: dateVal,
+                    time: timeVal,
+                    amount,
+                    unit,
+                    category,
+                    title,
+                    notes: notesVal,
+                    createdAt
+                }
+            };
         }
 
         function loadCachedEntries() {
@@ -2269,57 +2370,10 @@
             }
         }
 
-        function getCurrentEntryPayload() {
-            const dateVal = entryDateInput.value;
-            const timeVal = entryTimeInput.value;
-            const notesVal = entryNotesInput.value.trim();
-
-            let title = '';
-            let amount = '';
-            let unit = '';
-            let category = '';
-
-            if (currentTab === 'milk') {
-                amount = parseInt(milkVolumeInput.value, 10);
-                unit = 'ml';
-                title = `🍼 Sữa: ${amount} ml`;
-            } else if (currentTab === 'solids') {
-                amount = parseFloat(solidsAmountInput.value);
-                unit = selectedSolidUnit;
-                category = selectedSolidType;
-                title = `🥣 ${selectedSolidType}: ${amount} ${unit}`;
-            } else if (currentTab === 'weight') {
-                amount = parseFloat(babyWeightInput.value);
-                unit = 'kg';
-                title = `⚖️ Cân nặng: ${formatWeightNumber(amount)} kg`;
-            } else if (currentTab === 'poop') {
-                category = selectedPoopStatus;
-                title = selectedPoopStatus && selectedPoopStatus !== 'Bình thường'
-                    ? `💩 Đi ngoài (${selectedPoopStatus})`
-                    : `💩 Đi ngoài`;
-            } else if (currentTab === 'meds') {
-                const rawAmt = medAmountInput.value.trim();
-                amount = rawAmt !== '' ? parseFloat(rawAmt) : '';
-                const medName = selectedMedType === 'Thuốc khác'
-                    ? medCustomNameInput.value.trim()
-                    : selectedMedType;
-                category = medName;
-                unit = (amount !== '' && Number.isFinite(amount) && amount > 0) ? selectedMedUnit : '';
-                title = unit ? `💊 ${medName}: ${amount} ${unit}` : `💊 ${medName}`;
-            }
-
-            return {
-                id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                mode: currentTab,
-                date: dateVal,
-                time: timeVal,
-                amount,
-                unit,
-                category,
-                title,
-                notes: notesVal,
-                createdAt: currentTab === 'weight' ? buildCreatedAtIso(dateVal, timeVal) : new Date().toISOString()
-            };
+        function setActiveButtonGroup(buttons, isActive, activeClass, inactiveClass) {
+            buttons.forEach(btn => {
+                btn.className = isActive(btn) ? activeClass : inactiveClass;
+            });
         }
 
         function switchTab(tabKey) {
@@ -2378,11 +2432,12 @@
         }
 
         function highlightVolumeButton(val) {
-            volButtons.forEach(btn => {
-                btn.className = btn.dataset.vol === String(val)
-                    ? 'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition'
-                    : 'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
-            });
+            setActiveButtonGroup(
+                volButtons,
+                btn => btn.dataset.vol === String(val),
+                'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition',
+                'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition'
+            );
         }
 
         // --- Nút + / − (bấm giữ để tăng/giảm liên tục) ---
@@ -2472,32 +2527,35 @@
         }
 
         function highlightSolidAmtButton(val) {
-            solidAmtButtons.forEach(btn => {
-                btn.className = btn.dataset.solidAmt === String(val)
-                    ? 'solid-amt-btn py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-600 active:scale-95 transition'
-                    : 'solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
-            });
+            setActiveButtonGroup(
+                solidAmtButtons,
+                btn => btn.dataset.solidAmt === String(val),
+                'solid-amt-btn py-2 rounded-xl bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-600 active:scale-95 transition',
+                'solid-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition'
+            );
         }
 
         function setMedUnit(unit) {
             selectedMedUnit = unit;
             medUnitLabel.textContent = localizeUnit(selectedMedUnit);
-            medUnitButtons.forEach(b => {
-                b.className = b.dataset.unit === selectedMedUnit
-                    ? 'med-unit-btn px-2 py-0.5 rounded-md bg-sky-600 text-white'
-                    : 'med-unit-btn px-2 py-0.5 rounded-md text-slate-600';
-            });
+            setActiveButtonGroup(
+                medUnitButtons,
+                b => b.dataset.unit === selectedMedUnit,
+                'med-unit-btn px-2 py-0.5 rounded-md bg-sky-600 text-white',
+                'med-unit-btn px-2 py-0.5 rounded-md text-slate-600'
+            );
         }
 
         function highlightMedAmtButton(val) {
-            medAmtButtons.forEach(btn => {
-                btn.className = btn.dataset.medAmt === String(val)
-                    ? 'med-amt-btn py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs sm:text-sm border border-sky-600 active:scale-95 transition'
-                    : 'med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
-            });
+            setActiveButtonGroup(
+                medAmtButtons,
+                btn => btn.dataset.medAmt === String(val),
+                'med-amt-btn py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs sm:text-sm border border-sky-600 active:scale-95 transition',
+                'med-amt-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition'
+            );
         }
 
-        // --- Recent History Rendering (Grouped by Day + Edit/Delete Buttons) ---
+        // ==================== 6. History Rendering ====================
         function formatDayHeading(dateStr) {
             const today = todayStr();
             const yesterday = dateDaysAgoStr(1);
@@ -2600,7 +2658,40 @@
             historyList.innerHTML = htmlParts.join('');
         }
 
-        // --- 2-Way Fetch & Sync ---
+        // ==================== 7. Network & 2-Way Sync ====================
+        function beginOptimisticMutation() {
+            const prevEntries = allEntries.slice();
+            syncVersion++;
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+            return prevEntries;
+        }
+
+        async function postGasAction(payload, { signal, timeoutMs = WRITE_TIMEOUT_MS, fallbackErrorKey = 'submitErrSheet' } = {}) {
+            const ownController = signal ? null : new AbortController();
+            const activeSignal = signal || ownController.signal;
+            const timeoutId = ownController ? setTimeout(() => ownController.abort(), timeoutMs) : null;
+            try {
+                const resp = await fetch(getGasUrl(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    signal: activeSignal,
+                    body: JSON.stringify({
+                        pin: getGasPin(),
+                        ...payload
+                    })
+                });
+                const res = await resp.json();
+                if (!res || !res.ok) {
+                    throw new Error((res && res.error) || t(fallbackErrorKey));
+                }
+                return res;
+            } finally {
+                if (timeoutId !== null) clearTimeout(timeoutId);
+            }
+        }
+
         function entriesSignature(list) {
             if (!Array.isArray(list) || list.length === 0) return '0';
             return `${list.length}|${list.map(e => `${e.id}:${e.date}:${e.time || ''}:${e.amount ?? ''}:${e.title || ''}:${e.notes || ''}`).join(';')}`;
@@ -2691,7 +2782,7 @@
             }
         }
 
-        // --- Delete Flow ---
+        // ==================== 8. CRUD Modals & Form Interactions ====================
         function openDeleteModal(id) {
             const target = allEntries.find(e => e.id === id);
             if (!target) return;
@@ -2712,30 +2803,20 @@
             deleteModal.classList.remove('flex');
         }
 
-        function sortEntriesDesc(list) {
-            return list.slice().sort((a, b) => {
-                if ((a.date || '') !== (b.date || '')) return (a.date || '') < (b.date || '') ? 1 : -1;
-                const ta = getEffectiveEntryTime(a) || '00:00';
-                const tb = getEffectiveEntryTime(b) || '00:00';
-                if (ta !== tb) return ta < tb ? 1 : -1;
-                if ((a.createdAt || '') !== (b.createdAt || '')) return (a.createdAt || '') < (b.createdAt || '') ? 1 : -1;
-                return 0;
-            });
-        }
-
         function highlightEditVolButton(val) {
-            editVolButtons.forEach(btn => {
-                btn.className = btn.dataset.editVol === String(val)
-                    ? 'edit-vol-btn py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs border border-amber-500 active:scale-95 transition'
-                    : 'edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition';
-            });
+            setActiveButtonGroup(
+                editVolButtons,
+                btn => btn.dataset.editVol === String(val),
+                'edit-vol-btn py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs border border-amber-500 active:scale-95 transition',
+                'edit-vol-btn py-1.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs border border-slate-200 active:scale-95 transition'
+            );
         }
 
         function inferPoopStatus(item) {
             if (item && item.category) return item.category;
             const title = String((item && item.title) || '');
             const m = title.match(/\(([^)]+)\)/);
-            return m ? m[1].trim() : 'Bình thường';
+            return m ? m[1].trim() : POOP_DEFAULT_STATUS;
         }
 
         function openEditModal(id) {
@@ -2767,9 +2848,9 @@
                 editMilkVolume.value = String(ml);
                 highlightEditVolButton(ml);
             } else if (mode === 'solids') {
-                const solidType = target.category || 'Bột / Cháo';
+                const solidType = target.category || SOLID_DEFAULT_TYPE;
                 const hasOpt = Array.from(editSolidsType.options).some(o => o.value === solidType);
-                editSolidsType.value = hasOpt ? solidType : 'Bột / Cháo';
+                editSolidsType.value = hasOpt ? solidType : SOLID_DEFAULT_TYPE;
                 editSolidsAmount.value = target.amount !== '' && target.amount !== undefined ? String(target.amount) : '';
                 const u = target.unit || 'g';
                 const hasUnit = Array.from(editSolidsUnit.options).some(o => o.value === u);
@@ -2780,11 +2861,11 @@
             } else if (mode === 'poop') {
                 const st = inferPoopStatus(target);
                 const hasSt = Array.from(editPoopStatus.options).some(o => o.value === st);
-                editPoopStatus.value = hasSt ? st : 'Bình thường';
+                editPoopStatus.value = hasSt ? st : POOP_DEFAULT_STATUS;
             } else if (mode === 'meds') {
                 const medCat = target.category || 'Doliprane';
                 const isPreset = PRESET_MED_TYPES.includes(medCat);
-                editMedType.value = isPreset ? medCat : 'Thuốc khác';
+                editMedType.value = isPreset ? medCat : MED_OTHER_TYPE;
                 editMedCustomNameWrap.classList.toggle('hidden', isPreset);
                 editMedCustomName.value = isPreset ? '' : medCat;
                 editMedAmount.value = target.amount !== '' && target.amount !== undefined ? String(target.amount) : '';
@@ -2813,7 +2894,7 @@
 
         editMilkVolume.addEventListener('input', () => highlightEditVolButton(editMilkVolume.value));
         editMedType.addEventListener('change', () => {
-            const isOther = editMedType.value === 'Thuốc khác';
+            const isOther = editMedType.value === MED_OTHER_TYPE;
             editMedCustomNameWrap.classList.toggle('hidden', !isOther);
             if (isOther) editMedCustomName.focus();
         });
@@ -2827,96 +2908,41 @@
             if (!pendingEditItem) return;
             const origItem = pendingEditItem;
             const mode = origItem.mode || 'milk';
-            const dateVal = editDate.value;
-            const timeVal = editTime.value;
-            const notesVal = editNotes.value.trim();
+            const validation = buildValidatedEntry(mode, {
+                date: editDate.value,
+                time: editTime.value,
+                notes: editNotes.value,
+                milkVolume: editMilkVolume.value,
+                solidsAmount: editSolidsAmount.value,
+                solidsUnit: editSolidsUnit.value,
+                solidsType: editSolidsType.value,
+                weightKg: editBabyWeight.value,
+                poopStatus: editPoopStatus.value,
+                medType: editMedType.value,
+                medCustomName: editMedCustomName.value,
+                medAmount: editMedAmount.value,
+                medUnit: editMedUnit.value
+            }, { errorPrefix: 'edit', existingItem: origItem });
 
-            if (!dateVal || !timeVal) {
-                showToast(t('editErrDateTime'));
+            if (!validation.ok) {
+                const editFocusMap = {
+                    milk: editMilkVolume,
+                    solids: editSolidsAmount,
+                    weight: editBabyWeight,
+                    medName: editMedCustomName,
+                    medAmount: editMedAmount
+                };
+                showToast(t(validation.errorKey));
+                if (validation.focusField && editFocusMap[validation.focusField]) {
+                    editFocusMap[validation.focusField].focus();
+                }
                 return;
             }
-
-            let amount = '';
-            let unit = '';
-            let category = '';
-            let title = '';
-
-            if (mode === 'milk') {
-                amount = parseInt(editMilkVolume.value, 10);
-                if (!amount || amount <= 0) {
-                    showToast(t('editErrMilk'));
-                    editMilkVolume.focus();
-                    return;
-                }
-                unit = 'ml';
-                title = `🍼 Sữa: ${amount} ml`;
-            } else if (mode === 'solids') {
-                amount = parseFloat(editSolidsAmount.value);
-                if (!amount || amount <= 0) {
-                    showToast(t('editErrSolids'));
-                    editSolidsAmount.focus();
-                    return;
-                }
-                unit = editSolidsUnit.value || 'g';
-                category = editSolidsType.value || 'Bột / Cháo';
-                title = `🥣 ${category}: ${amount} ${unit}`;
-            } else if (mode === 'weight') {
-                amount = parseFloat(editBabyWeight.value);
-                if (!amount || amount <= 0) {
-                    showToast(t('editErrWeight'));
-                    editBabyWeight.focus();
-                    return;
-                }
-                unit = 'kg';
-                title = `⚖️ Cân nặng: ${formatWeightNumber(amount)} kg`;
-            } else if (mode === 'poop') {
-                category = editPoopStatus.value || 'Bình thường';
-                title = category !== 'Bình thường' ? `💩 Đi ngoài (${category})` : '💩 Đi ngoài';
-            } else if (mode === 'meds') {
-                const medName = editMedType.value === 'Thuốc khác'
-                    ? editMedCustomName.value.trim()
-                    : editMedType.value;
-                if (!medName) {
-                    showToast(t('editErrMedName'));
-                    editMedCustomName.focus();
-                    return;
-                }
-                const rawAmt = editMedAmount.value.trim();
-                if (rawAmt !== '') {
-                    amount = parseFloat(rawAmt);
-                    if (!Number.isFinite(amount) || amount <= 0) {
-                        showToast(t('editErrMedDose'));
-                        editMedAmount.focus();
-                        return;
-                    }
-                    unit = editMedUnit.value || 'ml';
-                    title = `💊 ${medName}: ${amount} ${unit}`;
-                } else {
-                    amount = '';
-                    unit = '';
-                    title = `💊 ${medName}`;
-                }
-                category = medName;
-            }
-
-            const updatedEntry = {
-                id: origItem.id,
-                mode,
-                date: dateVal,
-                time: timeVal,
-                amount,
-                unit,
-                category,
-                title,
-                notes: notesVal,
-                createdAt: mode === 'weight' ? buildCreatedAtIso(dateVal, timeVal, origItem.createdAt) : (origItem.createdAt || new Date().toISOString())
-            };
+            const updatedEntry = validation.entry;
 
             if (!isSheetConnected()) {
-                const nextList = sortEntriesDesc(allEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
+                const nextList = sortEntriesNewest(allEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
                 saveCachedEntries(nextList);
-                const latestKg = computeLatestWeightFromEntries(nextList);
-                if (latestKg !== null) setLatestWeightKg(latestKg);
                 syncModeUI();
                 closeEditModal();
                 renderHistory();
@@ -2925,13 +2951,8 @@
                 return;
             }
 
-            const prevEntries = allEntries.slice();
-            syncVersion++;
-            if (activeFetchController) {
-                activeFetchController.abort();
-            }
-
-            const optimisticList = sortEntriesDesc(prevEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
+            const prevEntries = beginOptimisticMutation();
+            const optimisticList = sortEntriesNewest(prevEntries.map(e => (e.id === origItem.id ? updatedEntry : e)));
             saveCachedEntries(optimisticList);
             renderHistory();
 
@@ -2943,55 +2964,23 @@
             try {
                 let res;
                 if (serverSupportsUpdate) {
-                    const resp = await fetch(getGasUrl(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    res = await postGasAction({ action: 'update', ...updatedEntry }, {
                         signal: controller.signal,
-                        body: JSON.stringify({
-                            action: 'update',
-                            pin: getGasPin(),
-                            ...updatedEntry
-                        })
+                        fallbackErrorKey: 'editErrUpdate'
                     });
-                    res = await resp.json();
-                    if (!res || !res.ok) {
-                        throw new Error((res && res.error) || t('editErrUpdate'));
-                    }
                 } else {
                     const replacement = {
                         ...updatedEntry,
-                        id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+                        id: generateEntryId()
                     };
-                    const addResp = await fetch(getGasUrl(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    await postGasAction({ action: 'add', ...replacement }, {
                         signal: controller.signal,
-                        body: JSON.stringify({
-                            action: 'add',
-                            pin: getGasPin(),
-                            ...replacement
-                        })
+                        fallbackErrorKey: 'editErrAddFallback'
                     });
-                    const addRes = await addResp.json();
-                    if (!addRes || !addRes.ok) {
-                        throw new Error((addRes && addRes.error) || t('editErrAddFallback'));
-                    }
-
-                    const delResp = await fetch(getGasUrl(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    res = await postGasAction({ action: 'delete', id: origItem.id }, {
                         signal: controller.signal,
-                        body: JSON.stringify({
-                            action: 'delete',
-                            id: origItem.id,
-                            pin: getGasPin()
-                        })
+                        fallbackErrorKey: 'editErrDelFallback'
                     });
-                    const delRes = await delResp.json();
-                    if (!delRes || !delRes.ok) {
-                        throw new Error((delRes && delRes.error) || t('editErrDelFallback'));
-                    }
-                    res = delRes;
                 }
 
                 syncVersion++;
@@ -2999,9 +2988,6 @@
                 saveCachedEntries(finalItems);
                 if (res.latestWeightKg) {
                     setLatestWeightKg(res.latestWeightKg);
-                } else {
-                    const latestKg = computeLatestWeightFromEntries(finalItems);
-                    if (latestKg !== null) setLatestWeightKg(latestKg);
                 }
                 syncModeUI();
                 closeEditModal();
@@ -3055,27 +3041,11 @@
 
             confirmDeleteBtn.disabled = true;
             confirmDeleteBtn.textContent = t('deletingBtn');
-            syncVersion++;
-            if (activeFetchController) {
-                activeFetchController.abort();
-            }
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
+            beginOptimisticMutation();
             try {
-                const resp = await fetch(getGasUrl(), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    signal: controller.signal,
-                    body: JSON.stringify({
-                        action: 'delete',
-                        id: idToDelete,
-                        pin: getGasPin()
-                    })
+                const res = await postGasAction({ action: 'delete', id: idToDelete }, {
+                    fallbackErrorKey: 'deleteErrSheet'
                 });
-                const res = await resp.json();
-                if (!res || !res.ok) {
-                    throw new Error((res && res.error) || t('deleteErrSheet'));
-                }
                 syncVersion++;
                 if (Array.isArray(res.items)) {
                     saveCachedEntries(res.items);
@@ -3094,13 +3064,12 @@
                     showToast(t('deleteErrGeneric', { err: err.message || err }));
                 }
             } finally {
-                clearTimeout(timeoutId);
                 confirmDeleteBtn.disabled = false;
                 confirmDeleteBtn.textContent = t('deleteBtn');
             }
         });
 
-        // --- Dashboard & WHO Analytics ---
+        // ==================== 9. Dashboard Analytics & Canvas Charts ====================
         function interpolateWho(ageMonths) {
             const clamped = Math.max(0, Math.min(24, ageMonths));
             const i0 = Math.floor(clamped);
@@ -3192,21 +3161,68 @@
             return den ? num / den : null;
         }
 
-        function renderDashboard() {
-            const dailyAll = buildDailySeries();
-            const feedingAll = dailyAll.filter(r => r.feeds > 0);
-            const today = todayStr();
-
-            // 7-day rolling average on full feeding days (exclude 2026-09-05 partial start & today if partial)
-            const fullAll = feedingAll.filter(r => r.date !== '2026-09-05' && r.date !== today);
+        function computeMa7Map(dailyAll, today = todayStr()) {
+            const fullAll = dailyAll.filter(r => r.feeds > 0 && r.date !== PARTIAL_START_DATE && r.date !== today);
             const ma7Map = {};
             fullAll.forEach((r, idx) => {
                 const win = fullAll.slice(Math.max(0, idx - 6), idx + 1);
                 ma7Map[r.date] = win.reduce((s, x) => s + x.ml, 0) / win.length;
             });
+            return { fullAll, ma7Map };
+        }
+
+        function drawEmptyChartMessage(ctx, w, h, message) {
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(message, w / 2, h / 2);
+        }
+
+        function drawDualAxisGrid(ctx, pad, cw, ch, { tickFont, leftLabel, rightLabel }) {
+            ctx.font = tickFont;
+            for (let i = 0; i <= 4; i++) {
+                const ratio = i / 4;
+                const y = pad.t + ch - ratio * ch;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.moveTo(pad.l, y);
+                ctx.lineTo(pad.l + cw, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748B';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(leftLabel(ratio), pad.l - 5, y);
+
+                ctx.textAlign = 'left';
+                ctx.fillText(rightLabel(ratio), pad.l + cw + 5, y);
+            }
+        }
+
+        function drawLineSeries(ctx, points, { color, lineWidth = 2, dashed = null }) {
+            if (!points.length) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            if (dashed) ctx.setLineDash(dashed);
+            ctx.beginPath();
+            points.forEach((pt, i) => {
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function renderDashboard() {
+            const dailyAll = buildDailySeries();
+            const today = todayStr();
+
+            // 7-day rolling average on full feeding days (exclude PARTIAL_START_DATE & today if partial)
+            const { fullAll, ma7Map } = computeMa7Map(dailyAll, today);
 
             const rows = getDashboardFilteredDays(dailyAll);
-            const fullRows = rows.filter(r => r.date !== '2026-09-05' && r.date !== today);
+            const fullRows = rows.filter(r => r.date !== PARTIAL_START_DATE && r.date !== today);
             const statBase = fullRows.length ? fullRows : rows;
 
             // KPIs
@@ -3251,6 +3267,7 @@
                 dashKpiWeightSub.textContent = t('dashNoSheetWeight');
             }
 
+            lastDashState = { rows, ma7Map, today };
             drawDashMainChart(rows, ma7Map, today);
             drawDashWeightChart(weightPts, dailyAll, today);
             drawDashVelocityChart(weightPts, dailyAll, today);
@@ -3262,10 +3279,7 @@
             ctx.clearRect(0, 0, w, h);
 
             if (!rows.length) {
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t('chart1Empty'), w / 2, h / 2);
+                drawEmptyChartMessage(ctx, w, h, t('chart1Empty'));
                 return;
             }
 
@@ -3276,23 +3290,11 @@
             const maxFeeds = Math.max(10, ...rows.map(r => r.feeds)) + 1;
             const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = tickFont;
-            for (let i = 0; i <= 4; i++) {
-                const y = pad.t + ch - (i / 4) * ch;
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.beginPath();
-                ctx.moveTo(pad.l, y);
-                ctx.lineTo(pad.l + cw, y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#64748B';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 5, y);
-
-                ctx.textAlign = 'left';
-                ctx.fillText(`${Math.round((i / 4) * maxFeeds)}${t('feedAxisShort')}`, pad.l + cw + 5, y);
-            }
+            drawDualAxisGrid(ctx, pad, cw, ch, {
+                tickFont,
+                leftLabel: ratio => String(Math.round(ratio * maxMl)),
+                rightLabel: ratio => `${Math.round(ratio * maxFeeds)}${t('feedAxisShort')}`
+            });
 
             const stepX = cw / rows.length;
             const barW = Math.max(1.5, Math.min(18, stepX * 0.65));
@@ -3300,7 +3302,7 @@
             rows.forEach((r, i) => {
                 const cx = pad.l + (i + 0.5) * stepX;
                 const bh = (r.ml / maxMl) * ch;
-                const isPartial = (r.date === '2026-09-05' || r.date === today);
+                const isPartial = (r.date === PARTIAL_START_DATE || r.date === today);
                 ctx.save();
                 ctx.globalAlpha = isPartial ? 0.38 : (i === dashHoverIdx ? 1 : 0.85);
                 ctx.fillStyle = '#F59E0B';
@@ -3315,39 +3317,29 @@
             });
 
             // 7-day moving average line
-            ctx.strokeStyle = '#2563EB';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            let started = false;
+            const maPoints = [];
             rows.forEach((r, i) => {
                 const ma = ma7Map[r.date];
                 if (ma == null) return;
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (ma / maxMl) * ch;
-                if (!started) { ctx.moveTo(cx, y); started = true; }
-                else ctx.lineTo(cx, y);
+                maPoints.push({
+                    x: pad.l + (i + 0.5) * stepX,
+                    y: pad.t + ch - (ma / maxMl) * ch
+                });
             });
-            ctx.stroke();
+            drawLineSeries(ctx, maPoints, { color: '#2563EB', lineWidth: 2.2 });
 
             // Daily feed count line + dots
-            ctx.strokeStyle = '#EC4899';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            rows.forEach((r, i) => {
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (r.feeds / maxFeeds) * ch;
-                if (i === 0) ctx.moveTo(cx, y);
-                else ctx.lineTo(cx, y);
-            });
-            ctx.stroke();
+            const feedPoints = rows.map((r, i) => ({
+                x: pad.l + (i + 0.5) * stepX,
+                y: pad.t + ch - (r.feeds / maxFeeds) * ch
+            }));
+            drawLineSeries(ctx, feedPoints, { color: '#EC4899', lineWidth: 1.8 });
 
-            rows.forEach((r, i) => {
+            feedPoints.forEach((pt, i) => {
                 if (rows.length > 35 && i !== dashHoverIdx) return;
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (r.feeds / maxFeeds) * ch;
                 ctx.fillStyle = '#EC4899';
                 ctx.beginPath();
-                ctx.arc(cx, y, i === dashHoverIdx ? 4.2 : 2.3, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, i === dashHoverIdx ? 4.2 : 2.3, 0, Math.PI * 2);
                 ctx.fill();
             });
 
@@ -3370,10 +3362,7 @@
 
             const visiblePts = filterByDateRange(weightPts, chartRanges.weight);
             if (!visiblePts.length) {
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t('chart2Empty'), w / 2, h / 2);
+                drawEmptyChartMessage(ctx, w, h, t('chart2Empty'));
                 return;
             }
 
@@ -3386,8 +3375,8 @@
                 const win = [];
                 for (let k = 0; k < 3; k++) {
                     const dt = new Date(d1.getTime() - k * 86400000);
-                    const ks = `${dt.getFullYear()}-${padZero(dt.getMonth() + 1)}-${padZero(dt.getDate())}`;
-                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== '2026-09-05' && ks !== today) {
+                    const ks = formatLocalDate(dt);
+                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== PARTIAL_START_DATE && ks !== today) {
                         win.push(byDate[ks].ml);
                     }
                 }
@@ -3405,23 +3394,11 @@
             const minMk = 80, maxMk = 250;
             const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = tickFont;
-            for (let i = 0; i <= 4; i++) {
-                const y = pad.t + ch - (i / 4) * ch;
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.beginPath();
-                ctx.moveTo(pad.l, y);
-                ctx.lineTo(pad.l + cw, y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#64748B';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillText((minKg + (i / 4) * (maxKg - minKg)).toFixed(1), pad.l - 5, y);
-
-                ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round(minMk + (i / 4) * (maxMk - minMk))), pad.l + cw + 5, y);
-            }
+            drawDualAxisGrid(ctx, pad, cw, ch, {
+                tickFont,
+                leftLabel: ratio => (minKg + ratio * (maxKg - minKg)).toFixed(1),
+                rightLabel: ratio => String(Math.round(minMk + ratio * (maxMk - minMk)))
+            });
 
             const t0 = new Date(enriched[0].date + 'T00:00:00').getTime();
             const t1 = new Date(enriched[enriched.length - 1].date + 'T00:00:00').getTime();
@@ -3447,43 +3424,30 @@
                 }
                 ctx.closePath();
                 ctx.fill();
-
-                // WHO Median dashed line
-                ctx.strokeStyle = '#64748B';
-                ctx.lineWidth = 1.6;
-                ctx.setLineDash([5, 4]);
-                ctx.beginPath();
-                enriched.forEach((p, i) => {
-                    const x = xOf(p.date), y = yKgOf(p.who.median);
-                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                });
-                ctx.stroke();
                 ctx.restore();
+
+                drawLineSeries(
+                    ctx,
+                    enriched.map(p => ({ x: xOf(p.date), y: yKgOf(p.who.median) })),
+                    { color: '#64748B', lineWidth: 1.6, dashed: [5, 4] }
+                );
             }
 
             // ml/kg/day line
-            ctx.strokeStyle = '#10B981';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            let startedMk = false;
-            enriched.forEach(p => {
-                if (p.mlKg == null) return;
-                const x = xOf(p.date);
-                const y = pad.t + ch - ((Math.min(maxMk, Math.max(minMk, p.mlKg)) - minMk) / (maxMk - minMk)) * ch;
-                if (!startedMk) { ctx.moveTo(x, y); startedMk = true; }
-                else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
+            const mkPoints = enriched
+                .filter(p => p.mlKg != null)
+                .map(p => ({
+                    x: xOf(p.date),
+                    y: pad.t + ch - ((Math.min(maxMk, Math.max(minMk, p.mlKg)) - minMk) / (maxMk - minMk)) * ch
+                }));
+            drawLineSeries(ctx, mkPoints, { color: '#10B981', lineWidth: 1.8 });
 
             // Alice weight curve
-            ctx.strokeStyle = '#EC4899';
-            ctx.lineWidth = 2.6;
-            ctx.beginPath();
-            enriched.forEach((p, i) => {
-                const x = xOf(p.date), y = yKgOf(p.kg);
-                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            });
-            ctx.stroke();
+            drawLineSeries(
+                ctx,
+                enriched.map(p => ({ x: xOf(p.date), y: yKgOf(p.kg) })),
+                { color: '#EC4899', lineWidth: 2.6 }
+            );
 
             let lastLabelX = -Infinity;
             const lastIdx = enriched.length - 1;
@@ -3531,8 +3495,8 @@
                 const feedRows = [];
                 for (let k = 0; k < daysN; k++) {
                     const dt = new Date(d0.getTime() + k * 86400000);
-                    const ks = `${dt.getFullYear()}-${padZero(dt.getMonth() + 1)}-${padZero(dt.getDate())}`;
-                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== '2026-09-05' && ks !== today) {
+                    const ks = formatLocalDate(dt);
+                    if (byDate[ks] && byDate[ks].feeds > 0 && ks !== PARTIAL_START_DATE && ks !== today) {
                         feedRows.push(byDate[ks].ml);
                     }
                 }
@@ -3549,10 +3513,7 @@
             const visibleIntervals = filterByDateRange(intervals, chartRanges.velocity, it => it.endDate);
             if (visibleIntervals.length < 2) {
                 dashCorrBadge.textContent = t('chart3NeedIntervals');
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t('chart3Empty'), w / 2, h / 2);
+                drawEmptyChartMessage(ctx, w, h, t('chart3Empty'));
                 return;
             }
 
@@ -3566,23 +3527,11 @@
             const maxMk = Math.max(240, Math.ceil(Math.max(...visibleIntervals.map(x => x.mlKg)) / 20) * 20);
             const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = tickFont;
-            for (let i = 0; i <= 4; i++) {
-                const y = pad.t + ch - (i / 4) * ch;
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.beginPath();
-                ctx.moveTo(pad.l, y);
-                ctx.lineTo(pad.l + cw, y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#64748B';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(`${Math.round((i / 4) * maxG)}g`, pad.l - 5, y);
-
-                ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round((i / 4) * maxMk)), pad.l + cw + 5, y);
-            }
+            drawDualAxisGrid(ctx, pad, cw, ch, {
+                tickFont,
+                leftLabel: ratio => `${Math.round(ratio * maxG)}g`,
+                rightLabel: ratio => String(Math.round(ratio * maxMk))
+            });
 
             const stepX = cw / visibleIntervals.length;
             const bw = Math.max(6, Math.min(24, stepX * 0.6));
@@ -3610,21 +3559,15 @@
                 }
             });
 
-            ctx.strokeStyle = '#10B981';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            visibleIntervals.forEach((it, i) => {
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (it.mlKg / maxMk) * ch;
-                if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
-            });
-            ctx.stroke();
-            visibleIntervals.forEach((it, i) => {
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (it.mlKg / maxMk) * ch;
+            const velPoints = visibleIntervals.map((it, i) => ({
+                x: pad.l + (i + 0.5) * stepX,
+                y: pad.t + ch - (it.mlKg / maxMk) * ch
+            }));
+            drawLineSeries(ctx, velPoints, { color: '#10B981', lineWidth: 2.2 });
+            velPoints.forEach(pt => {
                 ctx.fillStyle = '#10B981';
                 ctx.beginPath();
-                ctx.arc(cx, y, 3.5, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
                 ctx.fill();
             });
         }
@@ -3635,10 +3578,7 @@
             ctx.clearRect(0, 0, w, h);
 
             if (fullAll.length < 2) {
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t('chart4Empty'), w / 2, h / 2);
+                drawEmptyChartMessage(ctx, w, h, t('chart4Empty'));
                 return;
             }
 
@@ -3657,36 +3597,24 @@
 
             const visibleWeeks = filterByDateRange(weeks, chartRanges.weekly, wk => wk.endDate);
             if (!visibleWeeks.length) {
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = '12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t('chart4Empty'), w / 2, h / 2);
+                drawEmptyChartMessage(ctx, w, h, t('chart4Empty'));
                 return;
             }
 
             const pad = { l: 34, r: 30, t: 16, b: 24 };
             const cw = w - pad.l - pad.r;
             const ch = h - pad.t - pad.b;
-            const maxMl = 800, maxPerFeed = 160;
+            const maxObservedMl = Math.max(0, ...visibleWeeks.map(wk => wk.avgMl));
+            const maxObservedPerFeed = Math.max(0, ...visibleWeeks.map(wk => wk.avgPerFeed));
+            const maxMl = Math.max(800, Math.ceil(maxObservedMl / 50) * 50);
+            const maxPerFeed = Math.max(160, Math.ceil(maxObservedPerFeed / 20) * 20);
             const tickFont = w < 380 ? '10px sans-serif' : '11px sans-serif';
 
-            ctx.font = tickFont;
-            for (let i = 0; i <= 4; i++) {
-                const y = pad.t + ch - (i / 4) * ch;
-                ctx.strokeStyle = '#E2E8F0';
-                ctx.beginPath();
-                ctx.moveTo(pad.l, y);
-                ctx.lineTo(pad.l + cw, y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#64748B';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(String(Math.round((i / 4) * maxMl)), pad.l - 5, y);
-
-                ctx.textAlign = 'left';
-                ctx.fillText(String(Math.round((i / 4) * maxPerFeed)), pad.l + cw + 5, y);
-            }
+            drawDualAxisGrid(ctx, pad, cw, ch, {
+                tickFont,
+                leftLabel: ratio => String(Math.round(ratio * maxMl)),
+                rightLabel: ratio => String(Math.round(ratio * maxPerFeed))
+            });
 
             const stepX = cw / visibleWeeks.length;
             const bw = Math.max(6, Math.min(24, stepX * 0.58));
@@ -3705,22 +3633,15 @@
                 }
             });
 
-            ctx.strokeStyle = '#2563EB';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            visibleWeeks.forEach((wk, i) => {
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
-                if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
-            });
-            ctx.stroke();
-
-            visibleWeeks.forEach((wk, i) => {
-                const cx = pad.l + (i + 0.5) * stepX;
-                const y = pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch;
+            const wkPoints = visibleWeeks.map((wk, i) => ({
+                x: pad.l + (i + 0.5) * stepX,
+                y: pad.t + ch - (wk.avgPerFeed / maxPerFeed) * ch
+            }));
+            drawLineSeries(ctx, wkPoints, { color: '#2563EB', lineWidth: 2.2 });
+            wkPoints.forEach(pt => {
                 ctx.fillStyle = '#2563EB';
                 ctx.beginPath();
-                ctx.arc(cx, y, 3.2, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
                 ctx.fill();
             });
         }
@@ -3730,8 +3651,7 @@
             const x = clientX - rect.left;
             const padL = 34, padR = 30;
             const cw = rect.width - padL - padR;
-            const dailyAll = buildDailySeries();
-            const rows = getDashboardFilteredDays(dailyAll);
+            const { rows, ma7Map, today } = lastDashState;
 
             if (!rows.length || x < padL || x > padL + cw) {
                 dashHoverIdx = -1;
@@ -3747,13 +3667,6 @@
                     avg: avgF
                 });
             }
-            const today = todayStr();
-            const fullAll = dailyAll.filter(r => r.feeds > 0 && r.date !== '2026-09-05' && r.date !== today);
-            const ma7Map = {};
-            fullAll.forEach((r, idx) => {
-                const win = fullAll.slice(Math.max(0, idx - 6), idx + 1);
-                ma7Map[r.date] = win.reduce((s, item) => s + item.ml, 0) / win.length;
-            });
             drawDashMainChart(rows, ma7Map, today);
         }
 
@@ -3762,7 +3675,7 @@
         dashMainChart.addEventListener('mouseleave', () => {
             dashHoverIdx = -1;
             dashHoverReadout.textContent = t('hoverHint');
-            renderDashboard();
+            drawDashMainChart(lastDashState.rows, lastDashState.ma7Map, lastDashState.today);
         });
 
         // --- Event Listeners ---
@@ -3805,10 +3718,12 @@
         solidTypeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedSolidType = btn.dataset.solidType;
-                solidTypeButtons.forEach(b => {
-                    b.className = 'solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
-                });
-                btn.className = 'solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition';
+                setActiveButtonGroup(
+                    solidTypeButtons,
+                    b => b === btn,
+                    'solid-type-btn py-2 px-2.5 rounded-xl bg-emerald-500/15 border-2 border-emerald-600 text-emerald-950 font-bold text-xs sm:text-sm active:scale-95 transition',
+                    'solid-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition'
+                );
             });
         });
 
@@ -3816,11 +3731,12 @@
             btn.addEventListener('click', () => {
                 selectedSolidUnit = btn.dataset.unit;
                 solidsUnitLabel.textContent = localizeUnit(selectedSolidUnit);
-                solidUnitButtons.forEach(b => {
-                    b.className = b.dataset.unit === selectedSolidUnit
-                        ? 'solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white'
-                        : 'solid-unit-btn px-2 py-0.5 rounded-md text-slate-600';
-                });
+                setActiveButtonGroup(
+                    solidUnitButtons,
+                    b => b.dataset.unit === selectedSolidUnit,
+                    'solid-unit-btn px-2 py-0.5 rounded-md bg-emerald-600 text-white',
+                    'solid-unit-btn px-2 py-0.5 rounded-md text-slate-600'
+                );
             });
         });
 
@@ -3836,21 +3752,25 @@
         poopButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedPoopStatus = btn.dataset.poop;
-                poopButtons.forEach(b => {
-                    b.className = 'poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition';
-                });
-                btn.className = 'poop-btn py-2.5 px-1 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-[12px] sm:text-sm leading-tight active:scale-95 transition';
+                setActiveButtonGroup(
+                    poopButtons,
+                    b => b === btn,
+                    'poop-btn py-2.5 px-1 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-[12px] sm:text-sm leading-tight active:scale-95 transition',
+                    'poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition'
+                );
             });
         });
 
         medTypeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedMedType = btn.dataset.medType;
-                medTypeButtons.forEach(b => {
-                    b.className = 'med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
-                });
-                btn.className = 'med-type-btn py-2 px-2.5 rounded-xl bg-sky-500/15 border-2 border-sky-600 text-sky-950 font-bold text-xs sm:text-sm active:scale-95 transition';
-                const isOther = selectedMedType === 'Thuốc khác';
+                setActiveButtonGroup(
+                    medTypeButtons,
+                    b => b === btn,
+                    'med-type-btn py-2 px-2.5 rounded-xl bg-sky-500/15 border-2 border-sky-600 text-sky-950 font-bold text-xs sm:text-sm active:scale-95 transition',
+                    'med-type-btn py-2 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition'
+                );
+                const isOther = selectedMedType === MED_OTHER_TYPE;
                 medCustomNameWrap.classList.toggle('hidden', !isOther);
                 if (isOther) {
                     medCustomNameInput.focus();
@@ -3874,78 +3794,65 @@
         });
         medAmountInput.addEventListener('input', () => highlightMedAmtButton(medAmountInput.value));
 
+        function resetFormAfterSubmit(mode) {
+            lastSubmitAt = Date.now();
+            hasManuallyEditedDateTime = false;
+            entryNotesInput.value = '';
+            if (mode === 'meds') {
+                medAmountInput.value = '';
+                highlightMedAmtButton('');
+                medCustomNameInput.value = '';
+            }
+            if (mode === 'weight') {
+                weightInputDirty = false;
+            }
+        }
+
         // Submit Entry
         submitBtn.addEventListener('click', async () => {
-            const dateVal = entryDateInput.value;
-            const timeVal = entryTimeInput.value;
-            if (!dateVal || !timeVal) {
-                showToast(t('editErrDateTime'));
+            const validation = buildValidatedEntry(currentTab, {
+                date: entryDateInput.value,
+                time: entryTimeInput.value,
+                notes: entryNotesInput.value,
+                milkVolume: milkVolumeInput.value,
+                solidsAmount: solidsAmountInput.value,
+                solidsUnit: selectedSolidUnit,
+                solidsType: selectedSolidType,
+                weightKg: babyWeightInput.value,
+                poopStatus: selectedPoopStatus,
+                medType: selectedMedType,
+                medCustomName: medCustomNameInput.value,
+                medAmount: medAmountInput.value,
+                medUnit: selectedMedUnit
+            }, { errorPrefix: 'submit' });
+
+            if (!validation.ok) {
+                const submitFocusMap = {
+                    milk: milkVolumeInput,
+                    solids: solidsAmountInput,
+                    weight: babyWeightInput,
+                    medName: medCustomNameInput,
+                    medAmount: medAmountInput
+                };
+                showToast(t(validation.errorKey));
+                if (validation.focusField && submitFocusMap[validation.focusField]) {
+                    submitFocusMap[validation.focusField].focus();
+                }
                 return;
-            }
-            if (currentTab === 'milk') {
-                const vol = parseInt(milkVolumeInput.value, 10);
-                if (!vol || vol <= 0) {
-                    showToast(t('submitErrMilk'));
-                    milkVolumeInput.focus();
-                    return;
-                }
-            } else if (currentTab === 'solids') {
-                const amt = parseFloat(solidsAmountInput.value);
-                if (!amt || amt <= 0) {
-                    showToast(t('submitErrSolids'));
-                    solidsAmountInput.focus();
-                    return;
-                }
-            } else if (currentTab === 'weight') {
-                const w = parseFloat(babyWeightInput.value);
-                if (!w || w <= 0) {
-                    showToast(t('submitErrWeight'));
-                    babyWeightInput.focus();
-                    return;
-                }
-            } else if (currentTab === 'meds') {
-                if (selectedMedType === 'Thuốc khác' && !medCustomNameInput.value.trim()) {
-                    showToast(t('submitErrMedName'));
-                    medCustomNameInput.focus();
-                    return;
-                }
-                const rawMedAmt = medAmountInput.value.trim();
-                if (rawMedAmt !== '') {
-                    const mAmt = parseFloat(rawMedAmt);
-                    if (!Number.isFinite(mAmt) || mAmt <= 0) {
-                        showToast(t('submitErrMedDose'));
-                        medAmountInput.focus();
-                        return;
-                    }
-                }
             }
 
             if (isSubmitting) return;
-            const entry = getCurrentEntryPayload();
+            const entry = validation.entry;
 
             if (!isSheetConnected()) {
                 saveCachedEntries([entry, ...allEntries]);
-                lastSubmitAt = Date.now();
-                hasManuallyEditedDateTime = false;
-                entryNotesInput.value = '';
-                if (currentTab === 'meds') {
-                    medAmountInput.value = '';
-                    highlightMedAmtButton('');
-                    medCustomNameInput.value = '';
-                }
-                if (currentTab === 'weight') {
-                    weightInputDirty = false;
-                }
+                resetFormAfterSubmit(entry.mode);
                 renderHistory();
                 showToast(t('submitSavedLocal', { title: formatEntryTitleForDisplay(entry) }), 'success');
                 return;
             }
 
-            const prevEntries = allEntries.slice();
-            syncVersion++;
-            if (activeFetchController) {
-                activeFetchController.abort();
-            }
+            const prevEntries = beginOptimisticMutation();
 
             isSubmitting = true;
             submitBtnText.textContent = t('savingSync');
@@ -3953,34 +3860,13 @@
             saveCachedEntries([entry, ...prevEntries]);
             renderHistory();
 
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), WRITE_TIMEOUT_MS);
-
             try {
-                const resp = await fetch(getGasUrl(), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    signal: controller.signal,
-                    body: JSON.stringify({
-                        action: 'add',
-                        pin: getGasPin(),
-                        ...entry
-                    })
+                const res = await postGasAction({ action: 'add', ...entry }, {
+                    fallbackErrorKey: 'submitErrSheet'
                 });
-                const res = await resp.json();
-                if (!res || !res.ok) {
-                    throw new Error((res && res.error) || t('submitErrSheet'));
-                }
 
                 syncVersion++;
-                lastSubmitAt = Date.now();
-                hasManuallyEditedDateTime = false;
-                entryNotesInput.value = '';
-                if (entry.mode === 'meds') {
-                    medAmountInput.value = '';
-                    highlightMedAmtButton('');
-                    medCustomNameInput.value = '';
-                }
+                resetFormAfterSubmit(entry.mode);
 
                 if (Array.isArray(res.items)) {
                     saveCachedEntries(res.items);
@@ -3988,9 +3874,6 @@
                     saveCachedEntries([entry, ...prevEntries]);
                 }
                 if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
-                if (entry.mode === 'weight') {
-                    weightInputDirty = false;
-                }
                 renderHistory();
                 showToast(t('submitSavedSync', { title: formatEntryTitleForDisplay(entry) }), 'success');
             } catch (err) {
@@ -4002,7 +3885,6 @@
                     showToast(t('submitErrGeneric', { err: err.message || err }));
                 }
             } finally {
-                clearTimeout(timeoutId);
                 isSubmitting = false;
                 submitBtn.classList.remove('opacity-80', 'pointer-events-none');
                 syncModeUI();
@@ -4051,7 +3933,7 @@
             });
         });
 
-        // Settings Modal
+        // ==================== 10. Settings, Deep-Link Config & Lifecycle ====================
         function showSettingsStatus(msg, isOk) {
             settingsStatus.textContent = msg;
             settingsStatus.className = isOk
@@ -4100,7 +3982,7 @@
         saveSettingsBtn.addEventListener('click', async () => {
             const url = gasUrlInput.value.trim();
             const pin = familyPinInput.value.trim();
-            if (!url || !url.startsWith('https://script.google.com/')) {
+            if (!url || !url.startsWith(GAS_URL_PREFIX)) {
                 showSettingsStatus(t('settingsErrInvalidUrl'), false);
                 return;
             }
@@ -4185,8 +4067,16 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeLangMenu();
+            if (e.key !== 'Escape') return;
+            closeLangMenu();
+            if (!editModal.classList.contains('hidden') && !confirmEditBtn.disabled) {
+                closeEditModal();
+            }
+            if (!deleteModal.classList.contains('hidden') && !confirmDeleteBtn.disabled) {
+                closeDeleteModal();
+            }
+            if (!settingsModal.classList.contains('hidden')) {
+                closeSettingsModal();
             }
         });
 
@@ -4199,7 +4089,7 @@
                 const pin = (params.get('pin') || '').trim();
                 const solids = params.get('solids');
                 const meds = params.get('meds');
-                if (gas && gas.startsWith('https://script.google.com/')) {
+                if (gas && gas.startsWith(GAS_URL_PREFIX)) {
                     localStorage.setItem(GAS_URL_KEY, gas);
                     localStorage.setItem(GAS_PIN_KEY, pin);
                     if (solids === '1' || solids === '0') {
@@ -4248,7 +4138,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedLang = localStorage.getItem(LANG_KEY);
-            applyLanguage(I18N[savedLang] ? savedLang : 'vi', false);
+            currentLang = I18N[savedLang] ? savedLang : 'vi';
             applyHashConfigIfPresent();
             allEntries = loadCachedEntries();
 

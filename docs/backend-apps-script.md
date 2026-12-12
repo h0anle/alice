@@ -11,6 +11,7 @@ Backend chạy dưới dạng Google Apps Script Web App gắn với Google Shee
   - `FAMILY_PIN`: Mã PIN gia đình kiểm tra qua `verifyPin_(pin)`.
   - `HEADERS`: `['id', 'mode', 'date', 'time', 'amount', 'unit', 'category', 'title', 'notes', 'createdAt']` (10 cột).
   - `CACHE_KEY = 'alice_entries_snapshot_v1'`, `CACHE_TTL_SEC = 15`.
+  - `DEFAULT_TIMEZONE = 'Europe/Paris'`, `ALICE_BIRTH_DATE = '2026-09-04'`, `PARTIAL_START_DATE = '2026-09-05'`, `SUMMARY_COLS = 8`.
 
 - **Tab `Entries`:**
   - Hàng 1: `HEADERS` (đóng băng hàng 1).
@@ -31,10 +32,10 @@ Backend chạy dưới dạng Google Apps Script Web App gắn với Google Shee
 
 ### `doPost(e)`
 - Dùng `LockService.getScriptLock().waitLock(15000)` để tránh xung đột ghi đồng thời từ 2 thiết bị.
-- Đọc JSON từ `e.postData.contents`, xác thực `pin`:
-  - `action === 'add'` (mặc định): Chèn dòng mới vào hàng 2, cập nhật `Summary` và snapshot cache, trả về `item`, `items`, `latestWeightKg`.
-  - `action === 'update'`: Tìm hàng theo `id`, cập nhật toàn bộ 10 cột, cập nhật `Summary` và snapshot cache.
-  - `action === 'delete'`: Tìm hàng theo `id`, gọi `deleteRow`, cập nhật `Summary` và snapshot cache.
+- Đọc JSON từ `e.postData.contents`, xác thực `pin`, và điều phối qua 3 handler tách biệt (đều gọi `refreshSnapshotAndSummary_()` để đọc lại dữ liệu, cập nhật tab `Summary` và làm mới `CacheService`):
+  - `handleAddAction_()` (`action === 'add'`, mặc định): Chuẩn hóa qua `normalizeAmount_()` & `entryToRow_()`, chèn dòng mới vào hàng 2.
+  - `handleUpdateAction_()` (`action === 'update'`): Tìm hàng qua `findRowIndexById_()`, cập nhật toàn bộ 10 cột.
+  - `handleDeleteAction_()` (`action === 'delete'`): Tìm hàng qua `findRowIndexById_()`, gọi `deleteRow`.
 
 ## 3. Hàm chạy thủ công trong Apps Script Editor
 
