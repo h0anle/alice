@@ -53,6 +53,22 @@
             text-align: left;
             margin: 0;
         }
+        /* Ô số dùng nút + / − riêng nên ẩn mũi tên mặc định của trình duyệt */
+        input.no-spin::-webkit-outer-spin-button,
+        input.no-spin::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input.no-spin {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .stepper-btn {
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
     </style>
 </head>
 <body id="appBody" class="bg-amber-50/80 text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300">
@@ -206,10 +222,16 @@
                     <label for="milkVolume" data-i18n="milkAmountLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Lượng sữa (ml)
                     </label>
-                    <div class="relative flex items-center">
-                        <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="120" min="5" max="1000" step="5"
-                            class="w-full bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
-                        <span class="absolute right-3.5 text-base font-extrabold text-amber-600 select-none">ml</span>
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex items-center w-36 min-w-0 shrink">
+                            <input type="number" id="milkVolume" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="120" min="5" max="1000" step="5"
+                                class="no-spin w-full min-w-0 bg-amber-50/70 border-2 border-amber-300 rounded-xl pl-3.5 pr-9 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                            <span class="absolute right-3 text-base font-extrabold text-amber-600 select-none">ml</span>
+                        </div>
+                        <button type="button" id="milkMinusBtn" aria-label="-5 ml"
+                            class="stepper-btn shrink-0 w-[52px] h-[56px] rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-900 text-3xl font-extrabold leading-none flex items-center justify-center active:scale-95 active:bg-amber-200 transition">−</button>
+                        <button type="button" id="milkPlusBtn" aria-label="+5 ml"
+                            class="stepper-btn shrink-0 w-[52px] h-[56px] rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-900 text-3xl font-extrabold leading-none flex items-center justify-center active:scale-95 active:bg-amber-200 transition">+</button>
                     </div>
 
                     <div class="grid grid-cols-5 gap-1.5 mt-2.5" id="quickVolumeGroup">
@@ -276,14 +298,24 @@
                     <label for="babyWeight" data-i18n="weightCurrentLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Cân nặng hiện tại (kg)
                     </label>
-                    <div class="relative flex items-center">
-                        <input type="number" id="babyWeight" inputmode="decimal" step="0.001" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
-                            class="w-full bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-12 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
-                        <span class="absolute right-3.5 text-base font-extrabold text-pink-600 select-none">kg</span>
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex items-center w-40 min-w-0 shrink">
+                            <input type="number" id="babyWeight" inputmode="decimal" step="0.001" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="5.65" min="1" max="30"
+                                class="no-spin w-full min-w-0 bg-pink-50/70 border-2 border-pink-300 rounded-xl pl-3.5 pr-10 py-2.5 text-2xl font-extrabold text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-400 transition">
+                            <span class="absolute right-3 text-base font-extrabold text-pink-600 select-none">kg</span>
+                        </div>
+                        <button type="button" id="weightMinusBtn" aria-label="-10 g"
+                            class="stepper-btn shrink-0 w-[52px] h-[56px] rounded-xl bg-pink-100 border-2 border-pink-300 text-pink-900 text-3xl font-extrabold leading-none flex items-center justify-center active:scale-95 active:bg-pink-200 transition">−</button>
+                        <button type="button" id="weightPlusBtn" aria-label="+10 g"
+                            class="stepper-btn shrink-0 w-[52px] h-[56px] rounded-xl bg-pink-100 border-2 border-pink-300 text-pink-900 text-3xl font-extrabold leading-none flex items-center justify-center active:scale-95 active:bg-pink-200 transition">+</button>
                     </div>
-                    <p data-i18n-html="weightHintHtml" class="text-[11px] text-slate-400 mt-1.5">
-                        Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.
-                    </p>
+                    <div class="grid grid-cols-4 gap-1.5 mt-2.5" id="quickWeightGroup">
+                        <button type="button" data-weight-add="50" class="weight-add-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 active:bg-pink-100 transition">+50 g</button>
+                        <button type="button" data-weight-add="100" class="weight-add-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 active:bg-pink-100 transition">+100 g</button>
+                        <button type="button" data-weight-add="200" class="weight-add-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 active:bg-pink-100 transition">+200 g</button>
+                        <button type="button" data-weight-add="300" class="weight-add-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 active:bg-pink-100 transition">+300 g</button>
+                    </div>
+                    <p id="weightInfo" class="text-[11px] text-slate-500 mt-1.5"></p>
                 </div>
             </div>
 
@@ -293,19 +325,26 @@
                     <span data-i18n="poopQuickLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                         Tình trạng nhanh
                     </span>
-                    <div class="grid grid-cols-2 gap-2" id="poopQuickGroup">
-                        <button type="button" data-poop="Bình thường" data-i18n="poopNormal" class="poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition">
-                            👍 Bình thường
-                        </button>
-                        <button type="button" data-poop="Hơi lỏng" data-i18n="poopLoose" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
-                            💧 Hơi lỏng
-                        </button>
-                        <button type="button" data-poop="Táo bón / Đặc" data-i18n="poopConstipated" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
-                            🧱 Táo bón / Đặc
-                        </button>
-                        <button type="button" data-poop="Nhiều" data-i18n="poopHeavy" class="poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition">
-                            💥 Rất nhiều
-                        </button>
+                    <div class="space-y-1.5" id="poopQuickGroup">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-poop="Ít" data-i18n="poopLight" class="poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition">
+                                🌱 Ít
+                            </button>
+                            <button type="button" data-poop="Bình thường" data-i18n="poopNormal" class="poop-btn py-2.5 px-1 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-[12px] sm:text-sm leading-tight active:scale-95 transition">
+                                👍 Bình thường
+                            </button>
+                            <button type="button" data-poop="Nhiều" data-i18n="poopHeavy" class="poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition">
+                                💥 Nhiều
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" data-poop="Táo bón / Đặc" data-i18n="poopConstipated" class="poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition">
+                                🧱 Táo bón
+                            </button>
+                            <button type="button" data-poop="Hơi lỏng" data-i18n="poopLoose" class="poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition">
+                                💧 Hơi lỏng
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -638,10 +677,11 @@
                 <label for="editPoopStatus" data-i18n="editPoopLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Tình trạng</label>
                 <select id="editPoopStatus"
                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <option value="Ít" data-i18n="poopLight">🌱 Ít</option>
                     <option value="Bình thường" data-i18n="poopNormal">👍 Bình thường</option>
+                    <option value="Nhiều" data-i18n="poopHeavy">💥 Nhiều</option>
+                    <option value="Táo bón / Đặc" data-i18n="poopConstipated">🧱 Táo bón</option>
                     <option value="Hơi lỏng" data-i18n="poopLoose">💧 Hơi lỏng</option>
-                    <option value="Táo bón / Đặc" data-i18n="poopConstipated">🧱 Táo bón / Đặc</option>
-                    <option value="Nhiều" data-i18n="poopHeavy">💥 Rất nhiều</option>
                 </select>
             </div>
 
@@ -833,12 +873,15 @@
                 unitSachet: 'gói',
                 unitDose: 'liều',
                 weightCurrentLabel: 'Cân nặng hiện tại (kg)',
+                weightLastMeasured: 'Lần đo trước: {kg} kg ({date})',
+                weightNoPrevious: 'Chưa có lần đo trước — hãy nhập cân nặng hiện tại',
                 weightHintHtml: 'Ví dụ: Nhập <strong class="text-slate-600">5.65</strong> cho 5 cân 650g.',
                 poopQuickLabel: 'Tình trạng nhanh',
+                poopLight: '🌱 Ít',
                 poopNormal: '👍 Bình thường',
                 poopLoose: '💧 Hơi lỏng',
-                poopConstipated: '🧱 Táo bón / Đặc',
-                poopHeavy: '💥 Rất nhiều',
+                poopConstipated: '🧱 Táo bón',
+                poopHeavy: '💥 Nhiều',
                 notesOptionalLabel: 'Ghi chú thêm (tùy chọn)',
                 milkNotePlaceholder: 'VD: Vitamin D, bú ngủ, trớ ít...',
                 solidsNotePlaceholder: 'VD: Bí đỏ nghiền, ăn hết, thích thú...',
@@ -933,6 +976,7 @@
                 allDay: 'Cả ngày',
                 feedsUnit: 'cữ',
                 medsUnit: 'lần thuốc',
+                poopUnit: 'lần',
                 feedAxisShort: 'c',
                 weekPrefix: 'T',
                 titleMilk: '🍼 Sữa: {amount} ml',
@@ -1044,12 +1088,15 @@
                 unitSachet: 'sachet',
                 unitDose: 'dose',
                 weightCurrentLabel: 'Current weight (kg)',
+                weightLastMeasured: 'Last weigh-in: {kg} kg ({date})',
+                weightNoPrevious: 'No previous weigh-in yet — enter the current weight',
                 weightHintHtml: 'Example: Enter <strong class="text-slate-600">5.65</strong> for 5 kg 650 g.',
                 poopQuickLabel: 'Condition',
+                poopLight: '🌱 Small',
                 poopNormal: '👍 Normal',
                 poopLoose: '💧 Slightly loose',
                 poopConstipated: '🧱 Firm / Constipated',
-                poopHeavy: '💥 Heavy / Blowout',
+                poopHeavy: '💥 Heavy',
                 notesOptionalLabel: 'Additional notes (optional)',
                 milkNotePlaceholder: 'e.g. Vitamin D, sleepy feed, mild spit-up...',
                 solidsNotePlaceholder: 'e.g. Mashed pumpkin, finished all, loved it...',
@@ -1144,6 +1191,7 @@
                 allDay: 'All day',
                 feedsUnit: 'feeds',
                 medsUnit: 'meds',
+                poopUnit: 'poops',
                 feedAxisShort: 'f',
                 weekPrefix: 'W',
                 titleMilk: '🍼 Milk: {amount} ml',
@@ -1255,12 +1303,15 @@
                 unitSachet: 'sachet',
                 unitDose: 'dose',
                 weightCurrentLabel: 'Poids actuel (kg)',
+                weightLastMeasured: 'Dernière pesée : {kg} kg ({date})',
+                weightNoPrevious: 'Aucune pesée précédente — saisissez le poids actuel',
                 weightHintHtml: 'Exemple : Saisissez <strong class="text-slate-600">5.65</strong> pour 5 kg 650 g.',
                 poopQuickLabel: 'Aspect',
+                poopLight: '🌱 Peu',
                 poopNormal: '👍 Normal',
                 poopLoose: '💧 Un peu liquide',
                 poopConstipated: '🧱 Dur / Constipé',
-                poopHeavy: '💥 Très abondant',
+                poopHeavy: '💥 Abondant',
                 notesOptionalLabel: 'Notes complémentaires (optionnel)',
                 milkNotePlaceholder: 'ex. Vitamine D, tétée endormie, régurgitation...',
                 solidsNotePlaceholder: 'ex. Purée potiron, tout fini, a adoré...',
@@ -1355,6 +1406,7 @@
                 allDay: 'Toute la journée',
                 feedsUnit: 'bib.',
                 medsUnit: 'prises',
+                poopUnit: 'selles',
                 feedAxisShort: 'b',
                 weekPrefix: 'S',
                 titleMilk: '🍼 Lait : {amount} ml',
@@ -1588,6 +1640,12 @@
         const solidsAmountInput = document.getElementById('solidsAmount');
         const solidsUnitLabel = document.getElementById('solidsUnitLabel');
         const babyWeightInput = document.getElementById('babyWeight');
+        const milkMinusBtn = document.getElementById('milkMinusBtn');
+        const milkPlusBtn = document.getElementById('milkPlusBtn');
+        const weightMinusBtn = document.getElementById('weightMinusBtn');
+        const weightPlusBtn = document.getElementById('weightPlusBtn');
+        const weightAddButtons = document.querySelectorAll('.weight-add-btn');
+        const weightInfo = document.getElementById('weightInfo');
         const poopButtons = document.querySelectorAll('.poop-btn');
         const medTypeButtons = document.querySelectorAll('.med-type-btn');
         const medCustomNameWrap = document.getElementById('medCustomNameWrap');
@@ -1675,6 +1733,7 @@
         let currentLang = 'vi';
         let currentTab = 'milk';
         let selectedPoopStatus = 'Bình thường';
+        let weightInputDirty = false;
         let selectedSolidType = 'Bột / Cháo';
         let selectedSolidUnit = 'g';
         let selectedMedType = 'Doliprane';
@@ -1751,6 +1810,7 @@
 
         function localizePoopStatus(raw) {
             const map = {
+                'Ít': 'poopLight',
                 'Bình thường': 'poopNormal',
                 'Hơi lỏng': 'poopLoose',
                 'Táo bón / Đặc': 'poopConstipated',
@@ -1852,6 +1912,7 @@
 
             updateHeaderSubtitle();
             updateLastEntryBanner();
+            updateWeightInfo();
             syncModeUI();
             renderHistory();
             if (currentTab === 'dashboard') {
@@ -2164,6 +2225,10 @@
             if (latestKg !== null) setLatestWeightKg(latestKg);
             else updateHeaderSubtitle();
             updateLastEntryBanner();
+            if (currentTab === 'weight') {
+                if (!weightInputDirty) syncWeightDefault();
+                else updateWeightInfo();
+            }
         }
 
         function syncModeUI() {
@@ -2302,6 +2367,7 @@
                 if (tabKey === 'weight') {
                     hasManuallyEditedDateTime = false;
                     setDefaultDateTimeForTab('weight');
+                    syncWeightDefault();
                 } else if (!hasManuallyEditedDateTime) {
                     setDefaultDateTimeForTab(tabKey);
                 }
@@ -2317,6 +2383,92 @@
                     ? 'vol-btn py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm border border-amber-500 active:scale-95 transition'
                     : 'vol-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-200 active:scale-95 transition';
             });
+        }
+
+        // --- Nút + / − (bấm giữ để tăng/giảm liên tục) ---
+        function attachStepper(btn, onStep) {
+            let delayTimer = null;
+            let repeatTimer = null;
+            const stop = () => {
+                clearTimeout(delayTimer);
+                clearInterval(repeatTimer);
+                delayTimer = null;
+                repeatTimer = null;
+            };
+            btn.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                stop();
+                onStep();
+                delayTimer = setTimeout(() => {
+                    repeatTimer = setInterval(onStep, 90);
+                }, 400);
+            });
+            ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => btn.addEventListener(ev, stop));
+            btn.addEventListener('contextmenu', (e) => e.preventDefault());
+            // detail === 0: kích hoạt bằng bàn phím (Enter/Space); chuột/cảm ứng đã xử lý ở pointerdown
+            btn.addEventListener('click', (e) => {
+                if (e.detail === 0) onStep();
+            });
+        }
+
+        function stepMilkVolume(delta) {
+            const cur = parseInt(milkVolumeInput.value, 10);
+            const base = Number.isFinite(cur) ? cur : 0;
+            const next = Math.min(1000, Math.max(5, base + delta));
+            milkVolumeInput.value = String(next);
+            highlightVolumeButton(next);
+        }
+
+        function getWeightInputGrams() {
+            const v = parseFloat(babyWeightInput.value);
+            return Number.isFinite(v) ? Math.round(v * 1000) : null;
+        }
+
+        function getLatestWeightEntry() {
+            return allEntries.find(e => e.mode === 'weight' && parseWeightKg(e) !== null) || null;
+        }
+
+        function getWeightBaselineKg() {
+            const latest = getLatestWeightEntry();
+            return latest ? parseWeightKg(latest) : getLatestWeightKg();
+        }
+
+        function updateWeightInfo() {
+            if (!weightInfo) return;
+            const latest = getLatestWeightEntry();
+            if (!latest) {
+                weightInfo.textContent = t('weightNoPrevious');
+                return;
+            }
+            const baseKg = parseWeightKg(latest);
+            let html = escapeHtml(t('weightLastMeasured', {
+                kg: formatWeightNumber(baseKg),
+                date: shortDateLabel(latest.date)
+            }));
+            const cur = getWeightInputGrams();
+            if (cur !== null) {
+                const diff = cur - Math.round(baseKg * 1000);
+                if (diff !== 0) {
+                    const sign = diff > 0 ? '+' : '−';
+                    html += ` • <strong class="text-pink-600">${sign}${Math.abs(diff)} g</strong>`;
+                }
+            }
+            weightInfo.innerHTML = html;
+        }
+
+        function syncWeightDefault() {
+            babyWeightInput.value = getWeightBaselineKg().toFixed(3);
+            weightInputDirty = false;
+            updateWeightInfo();
+        }
+
+        function stepWeightGrams(deltaG) {
+            const cur = getWeightInputGrams();
+            const baseG = cur !== null ? cur : Math.round(getWeightBaselineKg() * 1000);
+            const next = Math.min(30000, Math.max(1000, baseG + deltaG));
+            babyWeightInput.value = (next / 1000).toFixed(3);
+            weightInputDirty = true;
+            updateWeightInfo();
         }
 
         function highlightSolidAmtButton(val) {
@@ -2381,6 +2533,7 @@
                 let dayMilkCount = 0;
                 let daySolidsG = 0;
                 let dayMedsCount = 0;
+                let dayPoopCount = 0;
                 items.forEach(it => {
                     if (it.mode === 'milk') {
                         dayMilkCount += 1;
@@ -2389,12 +2542,15 @@
                         daySolidsG += Number(it.amount);
                     } else if (it.mode === 'meds') {
                         dayMedsCount += 1;
+                    } else if (it.mode === 'poop') {
+                        dayPoopCount += 1;
                     }
                 });
 
                 const summaryParts = [];
                 if (dayMilkCount > 0) summaryParts.push(`🍼 ${dayMilkMl} ml • ${dayMilkCount} ${t('feedsUnit')}`);
                 if (daySolidsG > 0) summaryParts.push(`🥣 ${daySolidsG} g`);
+                if (dayPoopCount > 0) summaryParts.push(`💩 ${dayPoopCount} ${t('poopUnit')}`);
                 if (dayMedsCount > 0) summaryParts.push(`💊 ${dayMedsCount} ${t('medsUnit')}`);
 
                 const cardsHtml = items.map(item => {
@@ -2434,7 +2590,7 @@
                     <div class="space-y-1.5">
                         <div class="pt-1 pb-0.5 text-center space-y-1">
                             <div class="text-xs font-bold text-slate-500">${escapeHtml(formatDayHeading(dateStr))}</div>
-                            ${summaryParts.length ? `<div class="inline-flex items-center justify-center text-sm sm:text-base font-extrabold px-3.5 py-1 rounded-full bg-white border border-amber-300 text-slate-900 shadow-sm">${escapeHtml(summaryParts.join(' • '))}</div>` : ''}
+                            ${summaryParts.length ? `<div class="inline-flex items-center justify-center max-w-full text-center leading-snug text-sm sm:text-base font-extrabold px-3.5 py-1 rounded-2xl bg-white border border-amber-300 text-slate-900 shadow-sm">${escapeHtml(summaryParts.join(' • '))}</div>` : ''}
                         </div>
                         <div class="space-y-1.5">${cardsHtml}</div>
                     </div>
@@ -3633,6 +3789,19 @@
         });
         milkVolumeInput.addEventListener('input', () => highlightVolumeButton(milkVolumeInput.value));
 
+        attachStepper(milkMinusBtn, () => stepMilkVolume(-5));
+        attachStepper(milkPlusBtn, () => stepMilkVolume(5));
+
+        attachStepper(weightMinusBtn, () => stepWeightGrams(-10));
+        attachStepper(weightPlusBtn, () => stepWeightGrams(10));
+        weightAddButtons.forEach(btn => {
+            btn.addEventListener('click', () => stepWeightGrams(parseInt(btn.dataset.weightAdd, 10) || 0));
+        });
+        babyWeightInput.addEventListener('input', () => {
+            weightInputDirty = true;
+            updateWeightInfo();
+        });
+
         solidTypeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedSolidType = btn.dataset.solidType;
@@ -3668,9 +3837,9 @@
             btn.addEventListener('click', () => {
                 selectedPoopStatus = btn.dataset.poop;
                 poopButtons.forEach(b => {
-                    b.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm active:scale-95 transition';
+                    b.className = 'poop-btn py-2.5 px-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[12px] sm:text-sm leading-tight active:scale-95 transition';
                 });
-                btn.className = 'poop-btn py-2.5 px-2.5 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-xs sm:text-sm active:scale-95 transition';
+                btn.className = 'poop-btn py-2.5 px-1 rounded-xl bg-amber-900/10 border-2 border-amber-800 text-amber-950 font-bold text-[12px] sm:text-sm leading-tight active:scale-95 transition';
             });
         });
 
@@ -3764,6 +3933,9 @@
                     highlightMedAmtButton('');
                     medCustomNameInput.value = '';
                 }
+                if (currentTab === 'weight') {
+                    weightInputDirty = false;
+                }
                 renderHistory();
                 showToast(t('submitSavedLocal', { title: formatEntryTitleForDisplay(entry) }), 'success');
                 return;
@@ -3816,6 +3988,9 @@
                     saveCachedEntries([entry, ...prevEntries]);
                 }
                 if (res.latestWeightKg) setLatestWeightKg(res.latestWeightKg);
+                if (entry.mode === 'weight') {
+                    weightInputDirty = false;
+                }
                 renderHistory();
                 showToast(t('submitSavedSync', { title: formatEntryTitleForDisplay(entry) }), 'success');
             } catch (err) {
