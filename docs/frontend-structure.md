@@ -1,6 +1,6 @@
-# Cấu trúc Frontend (`index.html` & `Sổ Chăm Sóc Alice.html`)
+# Cấu trúc Frontend (`index.html` & `js/*.js`)
 
-Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% nội dung. File gồm 2 phần chính: giao diện HTML/Tailwind CSS và toàn bộ logic ứng dụng trong thẻ `<script>`.
+Giao diện HTML và Tailwind CSS nằm trong `index.html`, còn toàn bộ logic JavaScript được tách thành 13 ES modules thuần trình duyệt dưới thư mục `js/` và nạp qua `<script type="module" src="./js/app.js"></script>`.
 
 ## 1. Cấu trúc giao diện HTML
 
@@ -54,20 +54,20 @@ Hai file `index.html` và `Sổ Chăm Sóc Alice.html` luôn đồng bộ 100% n
   - `alice_history_days_v1` (`HISTORY_DAYS_KEY`): Số ngày hiển thị lịch sử.
   - `alice_lang_v1` (`LANG_KEY`): `'vi' | 'en' | 'fr'`.
 
-## 3. Các nhóm hàm chính trong `<script>`
+## 3. Phân rã module trong `js/`
 
-Mã nguồn trong `<script>` được tổ chức thành 10 nhóm rõ ràng:
-1. **Constants, Config & Reference Data:** `ALICE_BIRTH_DATE`, `PARTIAL_START_DATE`, `GAS_URL_PREFIX`, `POOP_DEFAULT_STATUS`, `SOLID_DEFAULT_TYPE`, `MED_OTHER_TYPE`, `I18N`, `WHO_GIRLS_WEIGHT`, `TAB_CONFIG`.
-2. **DOM References & Application State:** `currentLang`, `currentTab`, `dashRange` (`'7'`), `chartRanges` (`{ weight: 'all', velocity: 'all', weekly: 'all' }`), `lastDashState`, `allEntries`, `syncVersion`, `isSubmitting`, `isRefreshing`.
-3. **Pure Utilities:** `escapeHtml`, `padZero`, `formatLocalDate`, `generateEntryId`, `todayStr`, `dateDaysAgoStr`, `shortDateLabel`, `formatAliceAge`, `formatWeightNumber`, `formatWeightKgG`, `parseWeightKg`, `parseMilkMl`, `getEffectiveEntryTime`, `buildCreatedAtIso`, `sortEntriesNewest`, `buildValidatedEntry`.
-4. **Localization:** `t(key, params)`, `localizeSolidType`, `localizeMedName`, `localizeUnit`, `localizePoopStatus`, `formatEntryTitleForDisplay`, `applyLanguage(lang, persist)`.
-5. **Storage & UI State Helpers:** `setActiveButtonGroup`, `switchTab`, `attachStepper`, `stepMilkVolume`, `stepWeightGrams`, `syncModeUI`.
-6. **History Rendering:** `renderHistory` (nhóm theo ngày, tổng kết sữa/ăn dặm/đi ngoài/thuốc trong ngày).
-7. **Network & 2-Way Sync:** `beginOptimisticMutation`, `postGasAction`, `fetchEntries`, `entriesSignature`.
-8. **CRUD Modals & Form Interactions:** `openDeleteModal`, `openEditModal`, `confirmEditBtn` & `submitBtn` (dùng chung `buildValidatedEntry` và `postGasAction`), `resetFormAfterSubmit`, đóng modal bằng phím `Escape`.
-9. **Dashboard & Canvas Charts:**
-   - `buildDailySeries()`, `buildWeightSeries()`, `computeMa7Map()`, `filterByDateRange(items, rangeKey, getDate)`
-   - `setupCanvas()`, `drawEmptyChartMessage()`, `drawDualAxisGrid()`, `drawLineSeries()`
-   - `renderDashboard()` cập nhật `lastDashState` và gọi `drawDashMainChart()`, `drawDashWeightChart()`, `drawDashVelocityChart()`, `drawDashWeeklyChart()`
-   - `handleDashPointer()` tái sử dụng `lastDashState` khi hover/touch trên biểu đồ chính.
-10. **Settings, Deep-Link Config & Lifecycle:** `openSettingsModal`, `applyHashConfigIfPresent`, `triggerResumeSync`, `DOMContentLoaded`.
+Đồ thị phụ thuộc hoàn toàn một chiều (acyclic DAG, từ trên xuống dưới):
+
+1. **`js/config.js`:** Hằng số (`ALICE_BIRTH_DATE`, `PARTIAL_START_DATE`, `GAS_URL_PREFIX`, `POOP_DEFAULT_STATUS`, `SOLID_DEFAULT_TYPE`, `MED_OTHER_TYPE`, timeouts), `localStorage` keys, `PRESET_MED_TYPES`, `WHO_GIRLS_WEIGHT`, `TAB_CONFIG`.
+2. **`js/i18n-data.js`:** Từ điển đa ngôn ngữ `I18N` (`vi`, `en`, `fr`).
+3. **`js/entries.js`:** Pure helpers (`escapeHtml`, `padZero`, `formatLocalDate`, `generateEntryId`, `todayStr`, `dateDaysAgoStr`, `shortDateLabel`, `formatWeightNumber`, `formatWeightKgG`, `parseWeightKg`, `parseMilkMl`, `inferPoopStatus`, `getEffectiveEntryTime`, `buildCreatedAtIso`, `sortEntriesNewest`, `computeLatestWeightFromEntries`, `buildValidatedEntry`, `entriesSignature`, `filterByDateRange`).
+4. **`js/i18n.js`:** Trạng thái `currentLang` và các hàm dịch/bản địa hóa (`t`, `localizeSolidType`, `localizeMedName`, `localizeUnit`, `localizePoopStatus`, `formatAliceAge`, `formatEntryTitleForDisplay`).
+5. **`js/analytics.js`:** Pure analytics (`interpolateWho`, `ageInMonthsAt`, `buildDailySeries`, `buildWeightSeries`, `pearsonCorr`, `computeMa7Map`).
+6. **`js/store.js`:** Object `state` tập trung (`currentTab`, `dashRange`, `chartRanges`, `lastDashState`, `allEntries`, `syncVersion`, `isSubmitting`, `isRefreshing`, ...) và các hàm đọc `localStorage` (`getGasUrl`, `getGasPin`, `isSheetConnected`, `isSolidsEnabled`, `isMedsEnabled`, `getSheetUrl`, `getLatestWeightKg`, `loadCachedEntries`).
+7. **`js/dom.js`:** Khởi tạo và lưu trữ tập trung toàn bộ tham chiếu DOM (`dom`, `initDom()`).
+8. **`js/ui.js`:** Helper cập nhật UI nhập liệu & phản hồi (`setLatestWeightKg`, `updateHeaderSubtitle`, `showToast`, `setActiveButtonGroup`, `updateRangeButtonsUI`, `updateLastEntryBanner`, `saveCachedEntries`, `attachStepper`, `stepMilkVolume`, `stepWeightGrams`, `resetFormAfterSubmit`).
+9. **`js/history.js`:** `formatDayHeading` và `renderHistory` (nhóm theo ngày, tổng kết sữa/ăn dặm/đi ngoài/thuốc trong ngày).
+10. **`js/charts.js`:** `setupCanvas`, `drawEmptyChartMessage`, `drawDualAxisGrid`, `drawLineSeries`, `renderDashboard`, `drawDashMainChart`, `drawDashWeightChart`, `drawDashVelocityChart`, `drawDashWeeklyChart`, `handleDashPointer`, `initChartListeners`.
+11. **`js/sync.js`:** `switchTab`, `syncModeUI`, `applyLanguage`, `beginOptimisticMutation`, `postGasAction`, `fetchEntries`.
+12. **`js/modals.js`:** `openDeleteModal`, `openEditModal`, `openSettingsModal`, `initModalListeners` (dùng chung `buildValidatedEntry` và `postGasAction`).
+13. **`js/app.js`:** `applyHashConfigIfPresent`, `triggerResumeSync`, `initFormListeners` (kể cả phím `Escape` đóng modal), `initApp()` và lắng nghe `DOMContentLoaded`.

@@ -4,20 +4,15 @@ Tài liệu này quy định các nguyên tắc lập trình, đồng bộ tệp
 
 ---
 
-## 1. Nguyên tắc cấu trúc & đồng bộ tệp
+## 1. Nguyên tắc cấu trúc & module
 
-1. **Giữ đồng bộ 2 file HTML:**
-   - `index.html` và `Sổ Chăm Sóc Alice.html` **bắt buộc phải giống hệt nhau từng byte**.
-   - Sau khi sửa `index.html`, luôn đồng bộ sang bản còn lại và kiểm tra:
-     ```bash
-     cp index.html "Sổ Chăm Sóc Alice.html"
-     diff -q index.html "Sổ Chăm Sóc Alice.html"
-     ```
-2. **Kiến trúc Single-file:**
+1. **Kiến trúc Native ES Modules (Zero build step):**
+   - Frontend gồm [`index.html`](index.html) (HTML + Tailwind CSS CDN) nạp `<script type="module" src="./js/app.js"></script>`.
+   - Tách module rõ ràng trong thư mục `js/` với import tương đối `./...` và không tạo circular imports.
    - Không thêm build step (`webpack`, `vite`, `npm`...) trừ khi người dùng yêu cầu rõ ràng.
-   - Giữ frontend tự chứa trong `index.html` (Tailwind CSS CDN + Vanilla JS + Canvas 2D).
+2. **Preview cục bộ:** Vì trình duyệt chặn ES module qua `file://`, khi cần chạy cục bộ hãy mở bằng static server (ví dụ `python3 -m http.server 8000`).
 3. **Cập nhật tài liệu:**
-   - Khi thay đổi cấu trúc UI, biểu đồ, `localStorage` keys, API hoặc schema Google Sheet, cập nhật các file tương ứng trong `docs/`.
+   - Khi thay đổi cấu trúc UI, module `js/`, biểu đồ, `localStorage` keys, API hoặc schema Google Sheet, cập nhật các file tương ứng trong `docs/`.
 
 ---
 
@@ -45,13 +40,13 @@ Tài liệu này quy định các nguyên tắc lập trình, đồng bộ tệp
 
 Mỗi khi chỉnh sửa code, bắt buộc chạy các bước kiểm tra sau trước khi commit:
 
-1. Kiểm tra đồng bộ 2 file HTML:
+1. Kiểm tra cú pháp ES modules:
    ```bash
-   diff -q index.html "Sổ Chăm Sóc Alice.html"
+   node --check js/*.js
    ```
-2. Kiểm tra cú pháp JavaScript trong `index.html`:
+2. Chạy toàn bộ test suite (`tests/frontend.test.mjs` và `tests/backend.test.mjs`):
    ```bash
-   node -e 'const fs=require("fs"); const html=fs.readFileSync("index.html","utf8"); const m=html.match(/<script>([\s\S]*?)<\/script>/g); m.forEach(s=>new Function(s.replace(/<\/?script>/g,""))); console.log("JS OK:", m.length);'
+   node --test
    ```
 3. Kiểm tra `git status` và `git diff` để chắc chắn không lẫn file rác (như `.DS_Store`) hoặc thay đổi ngoài ý muốn.
 
@@ -64,8 +59,8 @@ GitHub Pages của dự án (`https://github.com/h0anle/alice.git`) được dep
 1. **Khi hoàn tất mỗi chỉnh sửa (và đã chạy bước kiểm tra ở mục 3):**
    - Stage đúng các file đã sửa (tránh `git add .` nếu có `.DS_Store` hoặc file tạm chưa track):
      ```bash
-     git add index.html "Sổ Chăm Sóc Alice.html"
-     # cộng thêm các file khác nếu có chỉnh sửa: google-apps-script.gs docs/ AGENT.MD GEMINI.MD ...
+     git add index.html js/
+     # cộng thêm các file khác nếu có chỉnh sửa: google-apps-script.gs tests/ docs/ AGENT.MD GEMINI.MD ...
      ```
    - Commit với thông điệp rõ ràng, súc tích theo phong cách lịch sử repo (tiếng Anh ngắn gọn mô tả thay đổi, ví dụ: `Default dashboard to 7 days and add per-chart range filters`):
      ```bash

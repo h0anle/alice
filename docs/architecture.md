@@ -6,8 +6,21 @@
 
 ```text
 ALICE/
-├── index.html                   # Ứng dụng web chính (HTML + Tailwind CDN + Vanilla JS)
-├── Sổ Chăm Sóc Alice.html       # Bản sao giống hệt index.html để mở cục bộ / lưu trữ
+├── index.html                   # Ứng dụng web chính (HTML + Tailwind CDN + nạp ./js/app.js)
+├── js/                          # Các ES module thuần trình duyệt (zero build step)
+│   ├── config.js                # Hằng số, localStorage keys, WHO_GIRLS_WEIGHT, TAB_CONFIG
+│   ├── i18n-data.js             # Từ điển đa ngôn ngữ vi / en / fr
+│   ├── entries.js               # Pure helpers: định dạng, parse, sắp xếp, validate & lọc ngày
+│   ├── i18n.js                  # Hàm t(), formatAliceAge, bản địa hóa nhãn & tiêu đề bản ghi
+│   ├── analytics.js             # Chuỗi ngày/cân nặng, nội suy WHO, tương quan Pearson, MA7
+│   ├── store.js                 # State ứng dụng & truy cập cấu hình localStorage
+│   ├── dom.js                   # Tham chiếu DOM tập trung (dom + initDom)
+│   ├── ui.js                    # Banner, toast, stepper, bộ chọn nhanh & cập nhật UI nhập liệu
+│   ├── history.js               # Render danh sách lịch sử nhóm theo ngày
+│   ├── charts.js                # Dashboard KPIs & vẽ 4 biểu đồ Canvas 2D
+│   ├── sync.js                  # Đồng bộ 2 chiều với Apps Script, chuyển tab & đổi ngôn ngữ
+│   ├── modals.js                # Modal Sửa, Xóa, Cài đặt & chia sẻ link nhanh
+│   └── app.js                   # Entrypoint khởi tạo ứng dụng, form listeners & auto-sync
 ├── google-apps-script.gs        # Backend Google Apps Script (Web App API + đồng bộ Sheet)
 ├── manifest.webmanifest         # Cấu hình PWA (name, icons, display standalone)
 ├── .nojekyll                    # Tắt Jekyll processing khi deploy lên GitHub Pages
@@ -16,23 +29,21 @@ ALICE/
 ├── icons/                       # Bộ icon PWA (favicon-32, icon-192, icon-512, apple-touch-icon)
 ├── docs/                        # Tài liệu cấu trúc code
 │   ├── architecture.md          # Tổng quan kiến trúc & luồng dữ liệu
-│   ├── frontend-structure.md    # Chi tiết cấu trúc index.html
+│   ├── frontend-structure.md    # Chi tiết cấu trúc index.html & js/*.js
 │   └── backend-apps-script.md   # Chi tiết API & cấu trúc google-apps-script.gs
 ├── tests/                       # Bộ kiểm thử tự động không phụ thuộc ngoài (node --test)
-│   ├── frontend.test.mjs        # Kiểm thử logic frontend, I18N, đồng bộ HTML & Canvas analytics
+│   ├── frontend.test.mjs        # Kiểm thử ES modules, đồ thị import, DOM IDs, I18N & analytics
 │   └── backend.test.mjs         # Kiểm thử Apps Script (mock Sheet/Cache/Lock)
 ├── .gitignore                   # Bỏ qua .DS_Store
-├── AGENT.MD                     # Quy tắc coding, đồng bộ & commit/push/deploy cho AI Agent
+├── AGENT.MD                     # Quy tắc coding, module & commit/push/deploy cho AI Agent
 └── GEMINI.MD                    # Quy tắc tương đương dành riêng cho Gemini / Antigravity
 ```
 
-> **Lưu ý quan trọng:** `index.html` và `Sổ Chăm Sóc Alice.html` luôn phải giữ nội dung giống hệt nhau (`diff -q index.html "Sổ Chăm Sóc Alice.html"`).
-
 ## 2. Công nghệ sử dụng
 
-- **Frontend:** Single-file HTML (`index.html`), không dùng build tool hay bundler:
+- **Frontend:** HTML (`index.html`) + Native Browser ES Modules (`js/*.js`), không dùng build tool hay bundler:
   - **UI Styling:** Tailwind CSS qua CDN (`https://cdn.tailwindcss.com`) + font `Inter` từ Google Fonts.
-  - **Logic & Biểu đồ:** Vanilla JavaScript + HTML5 `<canvas>` 2D (tự scale theo `devicePixelRatio` qua `setupCanvas`).
+  - **Logic & Biểu đồ:** Vanilla JavaScript ES modules + HTML5 `<canvas>` 2D (tự scale theo `devicePixelRatio` qua `setupCanvas`).
   - **Lưu trữ cục bộ:** `localStorage` để cache danh sách bản ghi và cấu hình kết nối.
   - **PWA:** `manifest.webmanifest` với đường dẫn gốc `/alice/` (phù hợp GitHub Pages repo `h0anle/alice`).
 - **Backend:** Google Apps Script (`google-apps-script.gs`) gắn với một Google Sheet:
@@ -59,6 +70,6 @@ ALICE/
 - **Frontend (GitHub Pages):**
   - Remote: `https://github.com/h0anle/alice.git`, nhánh `main`.
   - Mỗi lần push lên `origin main`, GitHub Pages tự động publish `index.html` và tài nguyên tĩnh tại `/alice/`.
-- **Kiểm thử tự động:** Chạy `node --test` để kiểm tra đồng bộ 2 file HTML, cú pháp JS, đối chiếu khóa `I18N` (`vi`/`en`/`fr`), helper thuần túy và mô phỏng endpoint Apps Script.
+- **Kiểm thử tự động:** Chạy `node --check js/*.js && node --test` để kiểm tra cú pháp ES module, đồ thị phụ thuộc không vòng lặp, ánh xạ DOM IDs, đối chiếu khóa `I18N` (`vi`/`en`/`fr`), helper thuần túy và mô phỏng endpoint Apps Script.
 - **Backend (Google Apps Script):**
   - Khi chỉnh sửa `google-apps-script.gs`, cần dán code mới vào trình soạn thảo Apps Script trên Google Sheet và chọn **Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy**.

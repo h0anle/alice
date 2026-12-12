@@ -6,8 +6,12 @@ Tệp này cung cấp ngữ cảnh và quy tắc bắt buộc cho Gemini / Antig
 
 ## 1. Bản đồ mã nguồn
 
-- [`index.html`](index.html) & [`Sổ Chăm Sóc Alice.html`](Sổ%20Chăm%20Sóc%20Alice.html): Toàn bộ giao diện, CSS (Tailwind CDN), i18n (`vi`/`en`/`fr`), logic đồng bộ và vẽ 4 biểu đồ Canvas 2D. **Hai file này luôn phải giống hệt nhau.**
+- [`index.html`](index.html): Giao diện HTML + Tailwind CSS CDN, nạp entrypoint ES module [`js/app.js`](js/app.js).
+- `js/`: Các ES module thuần trình duyệt (zero build step, đồ thị phụ thuộc không vòng lặp):
+  - `config.js`, `i18n-data.js`, `entries.js`, `i18n.js`, `analytics.js` (pure modules)
+  - `store.js`, `dom.js`, `ui.js`, `history.js`, `charts.js`, `sync.js`, `modals.js`, `app.js` (runtime & UI modules)
 - [`google-apps-script.gs`](google-apps-script.gs): Backend Web App (`doGet`, `doPost`), đọc/ghi tab `Entries`, tự động cập nhật tab `Summary` (Tab #1 để Gemini đọc nhanh).
+- [`tests/`](tests/): Bộ kiểm thử `node --test` không phụ thuộc ngoài (`frontend.test.mjs`, `backend.test.mjs`).
 - [`manifest.webmanifest`](manifest.webmanifest) & `icons/`: Cấu hình PWA cho GitHub Pages (`/alice/`).
 - `docs/`:
   - [`docs/architecture.md`](docs/architecture.md): Kiến trúc tổng thể, luồng đồng bộ & deploy.
@@ -18,16 +22,15 @@ Tệp này cung cấp ngữ cảnh và quy tắc bắt buộc cho Gemini / Antig
 
 ## 2. Coding Rules
 
-1. **Đồng bộ HTML:** Sửa ở `index.html` rồi luôn chạy `cp index.html "Sổ Chăm Sóc Alice.html"` và kiểm tra `diff -q index.html "Sổ Chăm Sóc Alice.html"`.
-2. **Không thêm bundler/framework nặng:** Giữ kiến trúc single-file HTML + Tailwind CDN + Vanilla JS.
-3. **Đa ngôn ngữ đầy đủ:** Mọi text UI mới/sửa đều phải có đủ `vi`, `en`, `fr` trong `I18N`.
-4. **Hạn chế trùng lặp code:** Dùng helper chung (`filterByDateRange`, `updateRangeButtonsUI`, `setupCanvas`, `t`, `escapeHtml`).
-5. **Bảo vệ dữ liệu & UI:**
+1. **Kiến trúc ES Modules thuần (không bundler/framework):** Giữ `index.html` + Tailwind CDN + native ES modules trong `js/*.js` (import tương đối `./...`, không vòng lặp phụ thuộc, không thêm `npm` hay build step).
+2. **Đa ngôn ngữ đầy đủ:** Mọi text UI mới/sửa đều phải có đủ `vi`, `en`, `fr` trong `I18N` (`js/i18n-data.js`).
+3. **Hạn chế trùng lặp code:** Dùng helper chung (`filterByDateRange`, `updateRangeButtonsUI`, `setupCanvas`, `t`, `escapeHtml`, `buildValidatedEntry`, `postGasAction`).
+4. **Bảo vệ dữ liệu & UI:**
    - Luôn `escapeHtml()` khi chèn chuỗi vào HTML.
    - Giữ `autocomplete="off" data-lpignore="true" data-1p-ignore="true"` trên input nhập liệu.
    - Bảo toàn `syncVersion`, `LockService`, định dạng `'@'` cho cột `date`/`time`, và `updateSummarySheet_()`.
    - Không đưa bí mật/PIN thực tế của người dùng vào git.
-6. **Cập nhật docs:** Khi thay đổi kiến trúc, schema, key lưu trữ hoặc hành vi chính, cập nhật tài liệu trong `docs/`.
+5. **Cập nhật docs:** Khi thay đổi kiến trúc, schema, key lưu trữ hoặc hành vi chính, cập nhật tài liệu trong `docs/`.
 
 ---
 
@@ -37,9 +40,8 @@ Mỗi khi có chỉnh sửa code trong dự án, thực hiện đầy đủ trì
 
 1. **Kiểm tra trước khi commit:**
    ```bash
-   cp index.html "Sổ Chăm Sóc Alice.html"
-   diff -q index.html "Sổ Chăm Sóc Alice.html"
-   node -e 'const fs=require("fs"); const html=fs.readFileSync("index.html","utf8"); const m=html.match(/<script>([\s\S]*?)<\/script>/g); m.forEach(s=>new Function(s.replace(/<\/?script>/g,""))); console.log("JS OK:", m.length);'
+   node --check js/*.js
+   node --test
    git status -s
    ```
 2. **Commit các thay đổi hợp lệ (loại trừ `.DS_Store`):**
