@@ -35,10 +35,13 @@ import {
 } from './store.js';
 import { dom } from './dom.js';
 import {
+    attachStepper,
     highlightEditVolButton,
     saveCachedEntries,
     setLatestWeightKg,
-    showToast
+    showToast,
+    stepMilkVolume,
+    stepWeightInputGrams
 } from './ui.js';
 import { renderHistory } from './history.js';
 import { renderDashboard } from './charts.js';
@@ -165,6 +168,10 @@ export function initModalListeners() {
     });
 
     dom.editMilkVolume.addEventListener('input', () => highlightEditVolButton(dom.editMilkVolume.value));
+    attachStepper(dom.editMilkMinusBtn, () => stepMilkVolume(-5, dom.editMilkVolume, highlightEditVolButton));
+    attachStepper(dom.editMilkPlusBtn, () => stepMilkVolume(5, dom.editMilkVolume, highlightEditVolButton));
+    attachStepper(dom.editWeightMinusBtn, () => stepWeightInputGrams(dom.editBabyWeight, -10));
+    attachStepper(dom.editWeightPlusBtn, () => stepWeightInputGrams(dom.editBabyWeight, 10));
     dom.editMedType.addEventListener('change', () => {
         const isOther = dom.editMedType.value === MED_OTHER_TYPE;
         dom.editMedCustomNameWrap.classList.toggle('hidden', !isOther);

@@ -197,16 +197,16 @@ export function attachStepper(btn, onStep) {
     });
 }
 
-export function stepMilkVolume(delta) {
-    const cur = parseInt(dom.milkVolumeInput.value, 10);
+export function stepMilkVolume(delta, inputEl = dom.milkVolumeInput, highlightFn = highlightVolumeButton) {
+    const cur = parseInt(inputEl.value, 10);
     const base = Number.isFinite(cur) ? cur : 0;
     const next = Math.min(1000, Math.max(5, base + delta));
-    dom.milkVolumeInput.value = String(next);
-    highlightVolumeButton(next);
+    inputEl.value = String(next);
+    if (highlightFn) highlightFn(next);
 }
 
-export function getWeightInputGrams() {
-    const v = parseFloat(dom.babyWeightInput.value);
+export function getWeightInputGrams(inputEl = dom.babyWeightInput) {
+    const v = parseFloat(inputEl.value);
     return Number.isFinite(v) ? Math.round(v * 1000) : null;
 }
 
@@ -248,11 +248,15 @@ export function syncWeightDefault() {
     updateWeightInfo();
 }
 
-export function stepWeightGrams(deltaG) {
-    const cur = getWeightInputGrams();
+export function stepWeightInputGrams(inputEl, deltaG) {
+    const cur = getWeightInputGrams(inputEl);
     const baseG = cur !== null ? cur : Math.round(getWeightBaselineKg() * 1000);
     const next = Math.min(30000, Math.max(1000, baseG + deltaG));
-    dom.babyWeightInput.value = (next / 1000).toFixed(3);
+    inputEl.value = (next / 1000).toFixed(3);
+}
+
+export function stepWeightGrams(deltaG) {
+    stepWeightInputGrams(dom.babyWeightInput, deltaG);
     state.weightInputDirty = true;
     updateWeightInfo();
 }
