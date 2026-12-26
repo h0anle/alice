@@ -59,6 +59,11 @@ test('index.html loads js/app.js as an ES module and preserves /alice/ PWA paths
     for (const s of inlineScripts) {
         assert.doesNotThrow(() => new Function(s));
     }
+
+    const navMatch = indexHtml.match(/<nav id="mainNav"[\s\S]*?<\/nav>/);
+    assert.ok(navMatch, 'Missing #mainNav element');
+    const tabOrder = [...navMatch[0].matchAll(/data-tab="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(tabOrder, ['milk', 'solids', 'poop', 'meds', 'weight', 'dashboard']);
 });
 
 test('ES module graph under js/ has valid imports and zero circular dependencies', () => {

@@ -11,9 +11,9 @@ Giao diện HTML và Tailwind CSS nằm trong `index.html`, còn toàn bộ logi
   - 4, 5 hoặc 6 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`) và Uống thuốc (`MEDS_ENABLED_KEY`):
     - `milk` (`🍼 Uống sữa`)
     - `solids` (`🥣 Ăn dặm`, ẩn mặc định nếu chưa bật trong Cài đặt)
-    - `weight` (`⚖️ Cân nặng`)
     - `poop` (`💩 Đi ngoài`)
     - `meds` (`💊 Uống thuốc`, ẩn mặc định nếu chưa bật trong Cài đặt)
+    - `weight` (`⚖️ Cân nặng`)
     - `dashboard` (`📊 Tổng quan`)
 - **Layout nhập liệu & Lịch sử (`#loggingLayout`, grid 12 cột trên desktop):**
   - `#mainCard` (`lg:col-span-5`, sticky trên desktop):
