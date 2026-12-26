@@ -1,6 +1,6 @@
 # Cấu trúc Frontend (`index.html` & `js/*.js`)
 
-Giao diện HTML và Tailwind CSS nằm trong `index.html`, còn toàn bộ logic JavaScript được tách thành 13 ES modules thuần trình duyệt dưới thư mục `js/` và nạp qua `<script type="module" src="./js/app.js"></script>`.
+Giao diện HTML và Tailwind CSS nằm trong `index.html`, còn toàn bộ logic JavaScript được tách thành 13 ES modules thuần trình duyệt dưới thư mục `js/` và nạp qua `<script type="importmap">` + `<script type="module" src="./js/app.js?v=5"></script>` để đồng bộ cache-busting toàn bộ đồ thị module trên GitHub Pages.
 
 ## 1. Cấu trúc giao diện HTML
 

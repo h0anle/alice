@@ -7,8 +7,9 @@ Tài liệu này quy định các nguyên tắc lập trình, đồng bộ tệp
 ## 1. Nguyên tắc cấu trúc & module
 
 1. **Kiến trúc Native ES Modules (Zero build step):**
-   - Frontend gồm [`index.html`](index.html) (HTML + Tailwind CSS CDN) nạp `<script type="module" src="./js/app.js"></script>`.
+   - Frontend gồm [`index.html`](index.html) (HTML + Tailwind CSS CDN) nạp toàn bộ `js/*.js` qua `<script type="importmap">` + `<script type="module" src="./js/app.js?v=...">`.
    - Tách module rõ ràng trong thư mục `js/` với import tương đối `./...` và không tạo circular imports.
+   - Mỗi khi sửa `js/*.js` hoặc đổi/xóa DOM ID trong `index.html`, bắt buộc tăng phiên bản `?v=...` đồng bộ trong `<script type="importmap">` và thẻ `<script type="module">` ở `index.html` để tránh trình duyệt/PWA dùng JS cache cũ với HTML mới.
    - Không thêm build step (`webpack`, `vite`, `npm`...) trừ khi người dùng yêu cầu rõ ràng.
 2. **Preview cục bộ:** Vì trình duyệt chặn ES module qua `file://`, khi cần chạy cục bộ hãy mở bằng static server (ví dụ `python3 -m http.server 8000`).
 3. **Cập nhật tài liệu:**

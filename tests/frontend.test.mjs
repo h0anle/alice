@@ -47,8 +47,25 @@ const DOM_PATH = path.join(JS_DIR, 'dom.js');
 
 const indexHtml = fs.readFileSync(INDEX_PATH, 'utf8');
 
-test('index.html loads js/app.js as an ES module and preserves /alice/ PWA paths', () => {
-    assert.match(indexHtml, /<script type="module" src="\.\/js\/app\.js"><\/script>/);
+test('index.html loads versioned ES modules via importmap and preserves /alice/ PWA paths', () => {
+    const entryMatch = indexHtml.match(/<script type="module" src="\.\/js\/app\.js\?v=([^"]+)"><\/script>/);
+    assert.ok(entryMatch, 'index.html must load ./js/app.js with a ?v=<version> cache-busting query');
+    const assetVersion = entryMatch[1];
+
+    const importMapMatch = indexHtml.match(/<script type="importmap">([\s\S]*?)<\/script>/);
+    assert.ok(importMapMatch, 'index.html must declare an importmap to cache-bust all ES modules atomically');
+    assert.ok(
+        indexHtml.indexOf('<script type="importmap">') < indexHtml.indexOf('<script type="module"'),
+        'importmap must appear before <script type="module">'
+    );
+
+    const importMap = JSON.parse(importMapMatch[1]);
+    const jsFiles = fs.readdirSync(JS_DIR).filter((f) => f.endsWith('.js')).sort();
+    const expectedImports = Object.fromEntries(
+        jsFiles.map((f) => [`./js/${f}`, `./js/${f}?v=${assetVersion}`])
+    );
+    assert.deepEqual(importMap.imports, expectedImports, 'importmap must map every js/*.js module to the same ?v= version');
+
     assert.match(indexHtml, /href="\/alice\/manifest\.webmanifest\?v=4"/);
     assert.match(indexHtml, /href="\/alice\/icons\/favicon-32\.png\?v=4"/);
     assert.match(indexHtml, /href="\/alice\/icons\/icon-192\.png\?v=4"/);

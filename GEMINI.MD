@@ -22,7 +22,7 @@ Tệp này cung cấp ngữ cảnh và quy tắc bắt buộc cho Gemini / Antig
 
 ## 2. Coding Rules
 
-1. **Kiến trúc ES Modules thuần (không bundler/framework):** Giữ `index.html` + Tailwind CDN + native ES modules trong `js/*.js` (import tương đối `./...`, không vòng lặp phụ thuộc, không thêm `npm` hay build step).
+1. **Kiến trúc ES Modules thuần (không bundler/framework):** Giữ `index.html` + Tailwind CDN + native ES modules trong `js/*.js` (import tương đối `./...`, không vòng lặp phụ thuộc, không thêm `npm` hay build step). Mỗi khi sửa `js/*.js` hoặc đổi/xóa DOM ID trong `index.html`, tăng đồng bộ `?v=...` trong `<script type="importmap">` và `<script type="module" src="./js/app.js?v=...">` ở `index.html` để tránh lỗi cache JS cũ với HTML mới trên GitHub Pages.
 2. **Đa ngôn ngữ đầy đủ:** Mọi text UI mới/sửa đều phải có đủ `vi`, `en`, `fr` trong `I18N` (`js/i18n-data.js`).
 3. **Hạn chế trùng lặp code:** Dùng helper chung (`filterByDateRange`, `updateRangeButtonsUI`, `setupCanvas`, `t`, `escapeHtml`, `buildValidatedEntry`, `postGasAction`).
 4. **Bảo vệ dữ liệu & UI:**
