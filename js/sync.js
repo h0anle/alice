@@ -40,8 +40,6 @@ export function switchTab(tabKey) {
     dom.metaThemeColor.setAttribute('content', cfg.metaColor);
     dom.appBody.className = `${cfg.bodyBg} text-slate-800 font-sans min-h-screen flex flex-col justify-between transition-colors duration-300`;
 
-    dom.headerIcon.textContent = cfg.icon;
-    dom.headerIcon.className = `w-10 h-10 shrink-0 rounded-xl ${cfg.headerBg} flex items-center justify-center text-xl shadow-sm border transition-colors duration-300`;
     dom.mainCard.className = `lg:col-span-5 lg:sticky lg:top-4 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 ${cfg.cardBorder} space-y-3.5 transition-colors duration-300`;
     dom.nowBtn.className = `text-[11px] font-extrabold ${cfg.nowBtnColor} whitespace-nowrap shrink-0 active:scale-95 transition`;
 

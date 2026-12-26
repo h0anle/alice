@@ -5,7 +5,7 @@ Giao diện HTML và Tailwind CSS nằm trong `index.html`, còn toàn bộ logi
 ## 1. Cấu trúc giao diện HTML
 
 - **Header (`<header>`):**
-  - Icon động theo tab (`#headerIcon`), tiêu đề ứng dụng và `#headerSubtitle` hiển thị tuổi chính xác của Alice + cân nặng mới nhất (định dạng `X,XXX kg`).
+  - Tiêu đề ứng dụng và `#headerSubtitle` hiển thị tuổi chính xác của Alice + cân nặng mới nhất (định dạng `X,XXX kg`).
   - Nút làm mới dùng chung (`#globalRefreshBtn`), menu chọn ngôn ngữ (`#langMenuWrap`: `vi`, `en`, `fr`) và nút Cài đặt (`#settingsBtn`, có `#autoSyncDot` báo trạng thái đã nối Google Sheet).
 - **Thanh điều hướng Tab (`#mainNav`):**
   - 4, 5 hoặc 6 tab tùy trạng thái bật Ăn dặm (`SOLIDS_ENABLED_KEY`) và Uống thuốc (`MEDS_ENABLED_KEY`):

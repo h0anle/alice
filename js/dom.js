@@ -4,7 +4,6 @@ export function initDom() {
     Object.assign(dom, {
         appBody: document.getElementById('appBody'),
         metaThemeColor: document.getElementById('metaThemeColor'),
-        headerIcon: document.getElementById('headerIcon'),
         headerSubtitle: document.getElementById('headerSubtitle'),
         langMenuWrap: document.getElementById('langMenuWrap'),
         langMenuBtn: document.getElementById('langMenuBtn'),
